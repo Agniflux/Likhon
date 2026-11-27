@@ -1,46 +1,60 @@
-# Likhon for Linux (IBus)
+# Likhon for Linux (IBus and Fcitx5)
 
-An IBus engine written in C around the Rust typing engine (`Source/crates/likhon-ffi`). Packaged as
-`ibus-likhon_<version>_amd64.deb` for Debian and Ubuntu, and `ibus-likhon-<version>-1.fc44.x86_64.rpm` for Fedora.
-A pre-release version uses a tilde in the RPM file name: `0.2.1-alpha.1` becomes
-`ibus-likhon-0.2.1~alpha.1-1.fc44.x86_64.rpm`.
+An IBus engine written in C and a Fcitx5 addon written in C++, both around the Rust typing engine
+(`Source/crates/likhon-ffi`). The shared data is in `likhon-common`. Packages: `likhon-common` and `ibus-likhon`
+for Debian and Ubuntu (`.deb`) and Fedora (`.rpm`), and `fcitx5-likhon` for Fedora (`.rpm`).
+A pre-release version uses a tilde in the RPM file names: `0.2.1-alpha.1` becomes `0.2.1~alpha.1`.
 
 | File | What |
 | --- | --- |
 | `ibus-engine/likhon-ibus.c` | The engine: keys in, preedit and committed text out, the suggestion list (IBus lookup table) |
 | `ibus-engine/likhon.xml.in` | The IBus component file (the engine's name, language, symbol) |
 | `build.sh` | Builds `out/ibus-engine-likhon` (needs a C compiler, pkg-config, `libibus-1.0-dev` on Debian and Ubuntu or `ibus-devel` on Fedora, Rust) |
-| `stage-tree.sh` | Stages the payload both packages install under `/usr`. |
-| `build-deb.sh` | Builds the `.deb` into `Product/Linux/` (needs `dpkg-dev`) |
-| `ibus-likhon.spec.in` | The RPM spec; `build-rpm.sh` fills in the version |
-| `build-rpm.sh` | Builds the `.rpm` into `Product/Linux/` (needs `rpm-build` and `redhat-rpm-config`) |
+| `stage-common.sh` | Stages the shared dictionary, agreement, delete command, and licences under `/usr`. |
+| `stage-tree.sh` | Stages the IBus engine and component file. |
+| `build-deb.sh` | Builds `likhon-common` and `ibus-likhon` into `Product/Linux/` (needs `dpkg-dev`) |
+| `ibus-likhon.spec.in` | The IBus RPM spec; `build-rpm.sh` fills in the version |
+| `build-rpm.sh` | Builds the common and IBus RPMs into `Product/Linux/` (needs `rpm-build` and `redhat-rpm-config`) |
+| `fcitx5/likhon.cpp` | The Fcitx5 addon: keys in, preedit and committed text out, the suggestion list |
+| `build-fcitx5.sh` | Builds `out-fcitx5/liblikhon.so` (needs `fcitx5-devel`, CMake, a C++20 compiler, Rust) |
+| `fcitx5-likhon.spec.in` | The Fcitx5 RPM spec; `build-rpm-fcitx5.sh` fills in the version |
+| `build-rpm-fcitx5.sh` | Builds the Fcitx5 RPM into `Product/Linux/` |
 | `write-sums.sh` | Writes `Product/Linux/SHA256SUMS.txt` for the packages in the folder |
 | `tests/headless-typing.sh` | Types through a real `ibus-daemon` into a GTK box on a virtual display |
+| `tests/fcitx5-typing.sh` | Types through a real Fcitx5 daemon into a GTK box on a virtual display |
 
 ## Using it
 
-In the folder with the downloaded package:
-
-On Debian and Ubuntu:
+In the folder with the downloaded packages:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
-sudo dpkg -i ibus-likhon_<version>_amd64.deb
 ```
 
-On Fedora:
+IBus on Debian and Ubuntu:
 
 ```sh
-sha256sum -c SHA256SUMS.txt
-sudo dnf install ./ibus-likhon-<version>-1.fc44.x86_64.rpm
+sudo dpkg -i likhon-common_<version>_all.deb ibus-likhon_<version>_amd64.deb
 ```
 
-Then Settings > Keyboard > Input Sources > + > Bangla > Likhon (GNOME), or `ibus-setup` on other desktops. If it does not
-show, `ibus restart` or log out and in.
+IBus on Fedora:
+
+```sh
+sudo dnf install ./likhon-common-<version>-1.fc44.noarch.rpm ./ibus-likhon-<version>-1.fc44.x86_64.rpm
+```
+
+Fcitx5 on Fedora:
+
+```sh
+sudo dnf install ./likhon-common-<version>-1.fc44.noarch.rpm ./fcitx5-likhon-<version>-1.fc44.x86_64.rpm
+```
+
+For IBus: Settings > Keyboard > Input Sources > + > Bangla > Likhon (GNOME), or `ibus-setup` on other desktops. If it
+does not show, `ibus restart` or log out and in. For Fcitx5: add Likhon in the Fcitx5 configuration and restart Fcitx5.
 
 ## Settings
 
-There is no settings window yet. The engine reads `~/.config/likhon/settings.json`, the same names as the Windows
+There is no settings window yet. The engines read `~/.config/likhon/settings.json`, the same names as the Windows
 app's `settings.json`, and re-reads it when a text box gets focus if the file changed. Missing keys keep the defaults.
 
 ```json
@@ -62,7 +76,7 @@ app's `settings.json`, and re-reads it when a text box gets focus if the file ch
 ## What it keeps
 
 - Your learned words and "my words": `~/.local/share/likhon/user.sqlite` (this user only). Words are learned only
-  when a word ends, only Bangla letters, and **never in password or PIN fields** (IBus tells the engine which
+  when a word ends, only Bangla letters, and **never in password or PIN fields** (IBus and Fcitx5 tell the engine which
   fields those are). Turn it off with `"typing.learn": false`; delete the file to forget everything.
 - Nothing else is stored, and nothing is sent anywhere.
 
@@ -73,6 +87,7 @@ autocorrect, Down then Space picking another row, learning, the settings file (c
 a password box. The installed `.deb` passes the same run.
 
 In a Fedora 44 container with IBus 1.5.34: the source build, the installed `.rpm` and the headless typing test pass.
+In a Fedora 44 container with Fcitx5 5.1.23: the addon source build, the installed `.rpm` and `tests/fcitx5-typing.sh` pass.
 
 ## Not done or not checked
 
@@ -80,4 +95,5 @@ In a Fedora 44 container with IBus 1.5.34: the source build, the installed `.rpm
 - A settings window; layouts other than Probhat and Jatiya (the rest are library items on Windows).
 - Alt+Backspace to delete a word, the English-word candidate, and next-word predictions.
 - Number keys are wired (Settings, `typing.number_pick`) but only unit-tested, not typed through IBus.
-- arm64 packages and signing; the RPM is unsigned and no dnf repository exists yet.
+- A Fcitx5 package for Debian and Ubuntu.
+- arm64 packages and signing; the RPMs are unsigned and no dnf repository exists yet.
