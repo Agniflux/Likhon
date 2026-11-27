@@ -46,7 +46,7 @@ jobs:
         run: bash ./build-deb.sh
         working-directory: Linux
       - name: UniJoy must not be in the package
-        run: "! dpkg-deb -c Product/Linux/*.deb | grep -i unijoy"
+        run: "! for d in Product/Linux/*.deb; do dpkg-deb -c \"$d\"; done | grep -i unijoy"
       - uses: actions/upload-artifact@v4
         with:
           name: likhon-linux
@@ -84,8 +84,9 @@ jobs:
         run: |
           dnf -y install ../Product/Linux/*.rpm
           LIKHON_INSTALLED=1 bash tests/headless-typing.sh
-          dnf -y remove -y ibus-likhon
+          dnf -y remove -y ibus-likhon likhon-common
           ! rpm -q ibus-likhon
+          ! rpm -q likhon-common
           test ! -e /usr/share/ibus/component/likhon.xml
       - uses: actions/upload-artifact@v4
         with:
