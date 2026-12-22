@@ -290,6 +290,9 @@ when you ask it to, and it does nothing in the background.
 Likhon is developed by [Agniflux Enterprise](https://www.agniflux.com), Dhaka. Likhon's own code is under the
 [Mozilla Public License 2.0](LICENSE).
 
+The Fedora version (the `.rpm` packages, the shared `likhon-common` package and the Fcitx5 addon) was built by
+**Ashik** ([ashik-maybe](https://github.com/ashik-maybe)).
+
 It stands on other people's work, each under its own license: **Avro Keyboard** (OmicronLab, MPL-2.0) for the word
 list, autocorrect list, layouts and themes in `Source/assets/`, each folder with its own `LICENSE` and `SOURCE.md`;
 **okkhor** (MIT) for the phonetic rules; **Khipro** (MIT); **Hind Siliguri** (Indian Type Foundry, SIL OFL 1.1) for the
