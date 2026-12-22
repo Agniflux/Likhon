@@ -104,5 +104,7 @@ of a word types it exactly once.
 - A settings window; layouts other than Probhat and Jatiya (the rest are library items on Windows).
 - Alt+Backspace to delete a word, the English-word candidate, and next-word predictions.
 - Number keys are wired (Settings, `typing.number_pick`) but only unit-tested, not typed through IBus.
-- A Fcitx5 package for Debian and Ubuntu.
+- A Fcitx5 package for Debian and Ubuntu: planned for every version after 0.2.2 (`fcitx5-likhon_<version>_amd64.deb`,
+  built on Ubuntu 24.04, needing `likhon-common` like `ibus-likhon`, tested by `tests/fcitx5-typing.sh` in CI, and
+  checked on Kubuntu with Plasma on Wayland).
 - arm64 packages and signing; the RPMs are unsigned and no dnf repository exists yet.

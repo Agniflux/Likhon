@@ -35,4 +35,5 @@ honest. Nothing here is promised for a date.
 - A settings window. Settings are a file for now.
 - More testing: Wayland, KDE, Qt apps, Firefox and Chrome, and a real look at the candidate window.
 - A package for ARM64 and signed apt and dnf (Copr) repositories, so `apt install` and `dnf install` work.
-- A Fcitx5 package for Debian and Ubuntu (the Fedora addon is done).
+- **Planned from the next version on:** a Fcitx5 package for Debian, Ubuntu and Kubuntu, built and tested with every
+  release like the others (the Fedora addon is done; 0.2.2 ships without the `.deb`).
