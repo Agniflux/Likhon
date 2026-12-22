@@ -3,9 +3,9 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg"><img src=".github/readme/light/hero.svg" width="1200" alt="Likhon, লিখন: free Bangla typing for Windows, macOS and Linux. Type likhi and get লিখি, with suggestions."></picture></p>
 
 <p align="center">
-<a href="https://likhon.agniflux.com/windows"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-windows.svg"><img src=".github/readme/light/get-windows.svg" width="300" alt="Download for Windows"></picture></a>
-<a href="https://likhon.agniflux.com/macos"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-macos.svg"><img src=".github/readme/light/get-macos.svg" width="300" alt="Download for Mac"></picture></a>
-<a href="https://likhon.agniflux.com/linux"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-linux.svg"><img src=".github/readme/light/get-linux.svg" width="300" alt="Download for Linux"></picture></a>
+<a href="https://likhon.agniflux.com/windows"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-windows.svg"><img src=".github/readme/light/get-windows.svg" width="262" alt="Download for Windows"></picture></a>
+<a href="https://likhon.agniflux.com/macos"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-macos.svg"><img src=".github/readme/light/get-macos.svg" width="262" alt="Download for Mac"></picture></a>
+<a href="https://likhon.agniflux.com/linux"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-linux.svg"><img src=".github/readme/light/get-linux.svg" width="262" alt="Download for Linux"></picture></a>
 </p>
 
 <p align="center">

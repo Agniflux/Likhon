@@ -198,10 +198,10 @@ def hero(c):
     b.append(text(BOLD, 'Likhon', 76, 178, 196, c['ink']))
     b.append(text(BOLD, 'লিখন', 76, 64 + 0, 312, c['accent']))
     b.append(text(SEMI, 'Free Bangla typing for Windows, macOS and Linux.', 25, 64, 372, c['ink']))
-    b.append(text(REG, 'Type English letters as they sound and get Bangla, with suggestions.', 19, 64, 408, c['muted']))
+    b.append(text(REG, 'Type English letters as they sound; get Bangla, with suggestions.', 21, 64, 410, c['muted']))
     x = 64
     for label in ('No account', 'No tracking', 'Works offline', 'Open source, MPL-2.0'):
-        p, w = pill(x, 440, label, c, c['surface'], c['muted'], REG, 15)
+        p, w = pill(x, 438, label, c, c['surface'], c['muted'], REG, 17, 36)
         b.append(p.replace('/>', f' stroke="{c["line"]}"/>', 1))
         x += w + 10
     # the window
@@ -268,7 +268,7 @@ FEATURES = [
 
 
 def features(c, icons):
-    W, cols, cw, ch, gap, m = 1200, 4, 270, 176, 24, 36
+    W, cols, cw, ch, gap, m = 1200, 3, 360, 184, 24, 36
     rows = (len(FEATURES) + cols - 1) // cols
     H = m * 2 + rows * ch + (rows - 1) * gap
     b = []
@@ -278,11 +278,11 @@ def features(c, icons):
         b.append(f'<rect x="{x + 20}" y="{y + 20}" width="48" height="48" rx="12" fill="{c["sel"]}"/>')
         b.append(inline_icon(icons[ic], x + 28, y + 28, 1.333))
         if win:
-            p, w = pill(0, 0, 'Windows', c, c['surface2'], c['muted'], SEMI, 13, 24)
-            b.append(f'<g transform="translate({x + cw - 20 - w:.1f} {y + 32})">{p}</g>')
-        b.append(text(SEMI, title, 19, x + 20, y + 100, c['ink']))
+            p, w = pill(0, 0, 'Windows', c, c['surface2'], c['muted'], SEMI, 15, 28)
+            b.append(f'<g transform="translate({x + cw - 20 - w:.1f} {y + 30})">{p}</g>')
+        b.append(text(SEMI, title, 23, x + 20, y + 106, c['ink']))
         for j, l in enumerate(lines):
-            b.append(text(REG, l, 15, x + 20, y + 128 + j * 22, c['muted']))
+            b.append(text(REG, l, 19, x + 20, y + 138 + j * 26, c['muted']))
     return svg(W, H, 'Likhon features: phonetic typing, suggestions, layouts, your words, digits, privacy, old fonts, tools, Windows keyboard, emoji, themes, offline', ''.join(b), c)
 
 
@@ -294,8 +294,8 @@ def stats(c):
         cx = 150 + i * 300
         if i:
             b.append(f'<path d="M{cx - 150} 36V114" stroke="{c["line"]}" stroke-width="1.5"/>')
-        b.append(text(BOLD, n, 46, cx, 82, c['accent'], 'middle'))
-        b.append(text(REG, l, 16, cx, 114, c['muted'], 'middle'))
+        b.append(text(BOLD, n, 52, cx, 84, c['accent'], 'middle'))
+        b.append(text(REG, l, 20, cx, 120, c['muted'], 'middle'))
     return svg(W, H, '836,000 words; 3 systems plus the website; 1 Rust engine; 0 accounts or trackers', ''.join(b), c)
 
 
