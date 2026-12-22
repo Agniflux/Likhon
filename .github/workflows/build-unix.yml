@@ -106,7 +106,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Packages
-        run: dnf -y install gcc gcc-c++ make cmake pkgconf-pkg-config fcitx5-devel fcitx5 fcitx5-gtk xorg-x11-server-Xvfb xdotool dbus-x11 dbus-tools python3-gobject gtk3 rust cargo rpm-build redhat-rpm-config
+        run: dnf -y install gcc gcc-c++ make cmake pkgconf-pkg-config fcitx5-devel ibus-devel fcitx5 fcitx5-gtk xorg-x11-server-Xvfb xdotool dbus-x11 dbus-tools python3-gobject gtk3 rust cargo rpm-build redhat-rpm-config
       - name: Build the addon
         run: bash ./build-fcitx5.sh
         working-directory: Linux
