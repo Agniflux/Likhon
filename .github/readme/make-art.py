@@ -180,15 +180,155 @@ def platforms(c, icons):
     return svg(W, 388, 'One Rust typing engine shared by the Windows app, the Mac and Linux input methods and the website', ''.join(b), c)
 
 
-def divider(c):
-    b = [f'<path d="M0 12H210M270 12H480" stroke="{c["line"]}" stroke-width="1.5"/>',
-         f'<rect x="228" y="0" width="24" height="24" rx="6" fill="{c["accent"]}"/>', mark(228, 0, 24, c['on'])]
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="24" viewBox="0 0 480 24" aria-hidden="true">{"".join(b)}</svg>\n'
+
+def pill(x, y, label, c, fill, ink, face=SEMI, size=15, h=32):
+    w = face.width(label, size) + 28
+    return (f'<rect x="{x}" y="{y}" width="{w:.1f}" height="{h}" rx="{h / 2}" fill="{fill}"/>'
+            + text(face, label, size, x + 14, y + h / 2 + size * 0.36, ink)), w
+
+
+def hero(c):
+    """The landing banner: name, promise, and a window with Bangla being typed."""
+    W, H = 1200, 520
+    b = [f'<circle cx="1010" cy="120" r="300" fill="{c["sel"]}" opacity="0.55"/>',
+         f'<circle cx="1150" cy="470" r="150" fill="{c["sel"]}" opacity="0.4"/>']
+    p, _ = pill(64, 64, 'New in 0.2.2: Fedora packages and Fcitx5', c, c['sel'], c['accent'])
+    b.append(p)
+    b.append(f'<rect x="64" y="122" width="92" height="92" rx="22" fill="{c["accent"]}"/>' + mark(64, 122, 92, c['on']))
+    b.append(text(BOLD, 'Likhon', 76, 178, 196, c['ink']))
+    b.append(text(BOLD, 'লিখন', 76, 64 + 0, 312, c['accent']))
+    b.append(text(SEMI, 'Free Bangla typing for Windows, macOS and Linux.', 25, 64, 372, c['ink']))
+    b.append(text(REG, 'Type English letters as they sound and get Bangla, with suggestions.', 19, 64, 408, c['muted']))
+    x = 64
+    for label in ('No account', 'No tracking', 'Works offline', 'Open source, MPL-2.0'):
+        p, w = pill(x, 440, label, c, c['surface'], c['muted'], REG, 15)
+        b.append(p.replace('/>', f' stroke="{c["line"]}"/>', 1))
+        x += w + 10
+    # the window
+    X, Y, WW, WH = 700, 96, 440, 330
+    b.append(f'<rect x="{X + 8}" y="{Y + 14}" width="{WW}" height="{WH}" rx="16" fill="{c["ink"]}" opacity="0.06"/>')
+    b.append(f'<rect x="{X}" y="{Y}" width="{WW}" height="{WH}" rx="16" fill="{c["surface"]}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    b.append(f'<path d="M{X} {Y + 44}H{X + WW}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    for i in range(3):
+        b.append(f'<circle cx="{X + 24 + i * 18}" cy="{Y + 22}" r="5.5" fill="{c["line"]}"/>')
+    b.append(text(SEMI, 'Any app', 15, X + WW / 2, Y + 28, c['muted'], 'middle'))
+    b.append(text(REG, 'আমি বাংলায়', 30, X + 28, Y + 104, c['ink']))
+    x0 = X + 28 + REG.width('আমি বাংলায় ', 30)
+    b.append(text(REG, 'লিখি', 30, x0, Y + 104, c['ink']))
+    w = REG.width('লিখি', 30)
+    b.append(f'<rect x="{x0:.1f}" y="{Y + 112}" width="{w:.1f}" height="2.5" rx="1" fill="{c["accent"]}"/>')
+    b.append(f'<rect x="{x0 + w + 4:.1f}" y="{Y + 74}" width="2" height="36" rx="1" fill="{c["ink"]}"/>')
+    rows = ['লিখি', 'লিখিত', 'লিখিনি']
+    px, py = x0 - 12, Y + 130
+    b.append(f'<rect x="{px:.1f}" y="{py}" width="210" height="{12 + 40 * len(rows)}" rx="12" fill="{c["surface"]}" stroke="{c["line"]}" stroke-width="1.5"/>')
+    for i, r in enumerate(rows):
+        y = py + 6 + i * 40
+        if i == 0:
+            b.append(f'<rect x="{px + 6:.1f}" y="{y}" width="198" height="36" rx="8" fill="{c["sel"]}"/>')
+        b.append(text(SEMI, str(i + 1), 15, px + 24, y + 24, c['accent'] if i == 0 else c['muted'], 'middle'))
+        b.append(text(SEMI if i == 0 else REG, r, 22, px + 44, y + 26, c['accent'] if i == 0 else c['ink']))
+    # what was typed
+    kx, ky = X + 28, Y + WH - 58
+    b.append(text(SEMI, 'You typed', 14, kx, ky - 10, c['muted']))
+    for i, k in enumerate('likhi'):
+        b.append(f'<rect x="{kx + i * 34}" y="{ky}" width="28" height="30" rx="6" fill="{c["surface2"]}" stroke="{c["line"]}"/>')
+        b.append(text(SEMI, k, 17, kx + i * 34 + 14, ky + 21, c['ink'], 'middle'))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="Likhon, লিখন: free Bangla typing for Windows, macOS and Linux"><title>Likhon: free Bangla typing</title>'
+            f'<clipPath id="r"><rect width="{W}" height="{H}" rx="20"/></clipPath><g clip-path="url(#r)">'
+            f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>{"".join(b)}</g>'
+            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="20" fill="none" stroke="{c["line"]}"/></svg>\n')
+
+
+def button(c, icon_svg, title, sub):
+    W, H = 360, 96
+    b = [f'<rect x="0" y="0" width="{W}" height="{H}" rx="16" fill="{c["accent"]}"/>',
+         f'<rect x="16" y="18" width="60" height="60" rx="14" fill="{c["on"]}" opacity="0.14"/>',
+         inline_icon(icon_svg, 28, 30, 1.5),
+         text(BOLD, title, 21, 92, 46, c['on']),
+         text(REG, sub, 15, 92, 72, c['on'])]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{title}">'
+            f'<title>{title}</title>{"".join(b)}</svg>\n')
+
+
+FEATURES = [
+    ('phonetic', 'Phonetic typing', ['Avro-style rules: ami gives আমি,', 'bangladesh gives বাংলাদেশ.'], False),
+    ('list', 'Suggestions', ['About 836,000 words, with', 'common slips fixed as you type.'], False),
+    ('keyboard', 'Fixed layouts', ['Probhat and Jatiya by key position,', 'more from the library on Windows.'], False),
+    ('user', 'Learns your words', ['Your words come first next time,', 'never from password fields.'], False),
+    ('bangla-digits', 'Digits and punctuation', ['Bangla or Latin digits, and', 'a choice for what : types.'], False),
+    ('shield-check', 'Private', ['What you type stays on your', 'computer and is never logged.'], False),
+    ('legacy-mark', 'Old fonts', ['Unicode to Bijoy or Proshika and', 'back, or type into an old font.'], True),
+    ('wrench', 'Tools', ['Converter, cleaner, Taka in words,', 'dates, symbols and more.'], True),
+    ('list-checks', 'Win+Space keyboard', ['Add Likhon to the Windows list;', 'it works in every app.'], True),
+    ('smile', 'Emoji by name', [':hashi: or :smile: types', 'a smiling face.'], True),
+    ('palette', 'Themes, two languages', ['Default, Paper and Green, light', 'and dark; English or Bangla.'], True),
+    ('wifi-off', 'Offline by default', ['No telemetry. It goes online', 'only when you ask it to.'], False),
+]
+
+
+def features(c, icons):
+    W, cols, cw, ch, gap, m = 1200, 4, 270, 176, 24, 36
+    rows = (len(FEATURES) + cols - 1) // cols
+    H = m * 2 + rows * ch + (rows - 1) * gap
+    b = []
+    for i, (ic, title, lines, win) in enumerate(FEATURES):
+        x, y = m + (i % cols) * (cw + gap), m + (i // cols) * (ch + gap)
+        b.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="16" fill="{c["surface"]}" stroke="{c["line"]}" stroke-width="1.5"/>')
+        b.append(f'<rect x="{x + 20}" y="{y + 20}" width="48" height="48" rx="12" fill="{c["sel"]}"/>')
+        b.append(inline_icon(icons[ic], x + 28, y + 28, 1.333))
+        if win:
+            p, w = pill(0, 0, 'Windows', c, c['surface2'], c['muted'], SEMI, 13, 24)
+            b.append(f'<g transform="translate({x + cw - 20 - w:.1f} {y + 32})">{p}</g>')
+        b.append(text(SEMI, title, 19, x + 20, y + 100, c['ink']))
+        for j, l in enumerate(lines):
+            b.append(text(REG, l, 15, x + 20, y + 128 + j * 22, c['muted']))
+    return svg(W, H, 'Likhon features: phonetic typing, suggestions, layouts, your words, digits, privacy, old fonts, tools, Windows keyboard, emoji, themes, offline', ''.join(b), c)
+
+
+def stats(c):
+    W, H = 1200, 150
+    items = [('836,000', 'words in the dictionary'), ('3', 'systems, plus the website'), ('1', 'typing engine, in Rust'), ('0', 'accounts or trackers')]
+    b = []
+    for i, (n, l) in enumerate(items):
+        cx = 150 + i * 300
+        if i:
+            b.append(f'<path d="M{cx - 150} 36V114" stroke="{c["line"]}" stroke-width="1.5"/>')
+        b.append(text(BOLD, n, 46, cx, 82, c['accent'], 'middle'))
+        b.append(text(REG, l, 16, cx, 114, c['muted'], 'middle'))
+    return svg(W, H, '836,000 words; 3 systems plus the website; 1 Rust engine; 0 accounts or trackers', ''.join(b), c)
+
+
+def swatches(c, theme):
+    names = ['bg', 'surface', 'surface2', 'line', 'muted', 'ink', 'sel', 'accent', 'amber', 'green', 'red']
+    W, H, sw = 1200, 172, 92
+    gap = (W - 72 - len(names) * sw) / (len(names) - 1)
+    b = [text(SEMI, f'{theme.capitalize()} theme', 15, 36, 38, c['muted'])]
+    for i, n in enumerate(names):
+        x = 36 + i * (sw + gap)
+        b.append(f'<rect x="{x:.1f}" y="56" width="{sw}" height="56" rx="12" fill="{c[n]}" stroke="{c["line"]}"/>')
+        b.append(text(SEMI, n, 14, x + sw / 2, 136, c['ink'], 'middle'))
+        b.append(text(REG, c[n].upper(), 13, x + sw / 2, 156, c['muted'], 'middle'))
+    return svg(W, H, f'Likhon {theme} colours: ' + ', '.join(f'{n} {c[n]}' for n in names), ''.join(b), c)
+
+
+def cta(c):
+    W, H = 1200, 220
+    b = [f'<rect x="0" y="0" width="{W}" height="{H}" rx="20" fill="{c["accent"]}"/>',
+         f'<circle cx="1120" cy="30" r="160" fill="{c["on"]}" opacity="0.07"/>',
+         f'<circle cx="80" cy="230" r="120" fill="{c["on"]}" opacity="0.07"/>',
+         mark(64, 58, 104, c['on']),
+         text(BOLD, 'Start typing Bangla.', 40, 200, 104, c['on']),
+         text(REG, 'Free, with no account and no paid tier. Pick your system on the website.', 19, 200, 142, c['on'])]
+    p, w = pill(0, 0, 'likhon.agniflux.com', c, c['on'], c['accent'], BOLD, 17, 40)
+    b.append(f'<g transform="translate(200 160)">{p}</g>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="Start typing Bangla at likhon.agniflux.com"><title>Start typing Bangla</title>{"".join(b)}</svg>\n')
 
 
 ICONS = ['wand-sparkles', 'phonetic', 'list', 'keyboard', 'user', 'bangla-digits', 'legacy-mark', 'wrench', 'smile',
          'command', 'palette', 'wifi-off', 'download', 'monitor', 'terminal', 'settings', 'file-down', 'code', 'columns',
-         'book-open', 'shield-check', 'hand-heart', 'app-window', 'layout', 'list-checks', 'scale', 'languages']
+         'book-open', 'shield-check', 'hand-heart', 'app-window', 'layout', 'list-checks', 'scale', 'languages', 'play']
 
 for theme, c in THEMES.items():
     d = OUT / theme
@@ -198,5 +338,14 @@ for theme, c in THEMES.items():
         (d / 'icons' / f'{name}.svg').write_text(s, encoding='utf-8')
     (d / 'typing.svg').write_text(typing(c), encoding='utf-8')
     (d / 'platforms.svg').write_text(platforms(c, icons), encoding='utf-8')
-    (d / 'divider.svg').write_text(divider(c), encoding='utf-8')
+    (d / 'hero.svg').write_text(hero(c), encoding='utf-8')
+    (d / 'features.svg').write_text(features(c, icons), encoding='utf-8')
+    (d / 'stats.svg').write_text(stats(c), encoding='utf-8')
+    (d / 'colours.svg').write_text(swatches(c, theme), encoding='utf-8')
+    (d / 'start.svg').write_text(cta(c), encoding='utf-8')
+    white = icon_svgs(['monitor', 'command', 'terminal'], c['on'], c['accent'])
+    for key, ic, title, sub in [('windows', 'monitor', 'Download for Windows', '10 and 11 · Portable or installer'),
+                                ('macos', 'command', 'Download for Mac', 'macOS 13 or later · Apple Silicon, Intel'),
+                                ('linux', 'terminal', 'Download for Linux', 'Debian, Ubuntu, Fedora · IBus, Fcitx5')]:
+        (d / f'get-{key}.svg').write_text(button(c, white[ic], title, sub), encoding='utf-8')
 print('Wrote', OUT)

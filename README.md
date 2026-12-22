@@ -1,12 +1,18 @@
 <a id="top"></a>
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg"><img src=".github/readme/light/hero.svg" width="1200" alt="Likhon, লিখন: free Bangla typing for Windows, macOS and Linux. Type likhi and get লিখি, with suggestions."></picture></p>
+
+<p align="center">
+<a href="https://likhon.agniflux.com/windows"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-windows.svg"><img src=".github/readme/light/get-windows.svg" width="300" alt="Download for Windows"></picture></a>
+<a href="https://likhon.agniflux.com/macos"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-macos.svg"><img src=".github/readme/light/get-macos.svg" width="300" alt="Download for Mac"></picture></a>
+<a href="https://likhon.agniflux.com/linux"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-linux.svg"><img src=".github/readme/light/get-linux.svg" width="300" alt="Download for Linux"></picture></a>
+</p>
+
+<p align="center">
+<a href="#downloads">All files and checksums</a> · <a href="#build">Build from source</a> · <a href="https://likhon.agniflux.com/tools">Try the tools in your browser</a>
+</p>
+
 <div align="center">
-
-<img src="Reference/design-v2/assets/likhon-icon.svg" width="120" alt="Likhon">
-
-# Likhon · লিখন
-
-**Free Bangla typing for Windows, macOS and Linux.** Type `ami`, get আমি.
 
 ![Version 0.2.2](https://img.shields.io/badge/version-0.2.2-2747C4?style=flat-square)
 ![Alpha](https://img.shields.io/badge/status-alpha-8A5200?style=flat-square)
@@ -17,43 +23,32 @@
 ![Rust](https://img.shields.io/badge/engine-Rust-1B2230?style=flat-square&logo=rust&logoColor=white)
 [![Build Linux and macOS](https://img.shields.io/github/actions/workflow/status/Agniflux/Likhon/build-unix.yml?style=flat-square&label=build)](https://github.com/Agniflux/Likhon/actions/workflows/build-unix.yml)
 
-No account · No tracking · No paid tier · Works offline
-
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="16" height="16" alt=""></picture> [Features](#features) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/download.svg"><img src=".github/readme/light/icons/download.svg" width="16" height="16" alt=""></picture> [Install](#install) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/file-down.svg"><img src=".github/readme/light/icons/file-down.svg" width="16" height="16" alt=""></picture> [Downloads](#downloads) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/code.svg"><img src=".github/readme/light/icons/code.svg" width="16" height="16" alt=""></picture> [Build](#build) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="16" height="16" alt=""></picture> [Design](#design) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/hand-heart.svg"><img src=".github/readme/light/icons/hand-heart.svg" width="16" height="16" alt=""></picture> [Credits](#credits)
-
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/divider.svg"><img src=".github/readme/light/divider.svg" width="480" height="24" alt=""></picture>
 
 </div>
 
----
-
-Free Bangla typing. You write English letters (`ami`) and Likhon gives you Bangla (আমি), shows spelling suggestions as
-you type, and learns the words you use. There is no account, no tracking and no paid tier, and the same Rust typing
-engine runs on all three systems and in the browser tools on the website.
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/typing.svg"><img src=".github/readme/light/typing.svg" width="960" alt="You type ami in English letters; Likhon writes আমি and lists suggestions under it"></picture></p>
-
-On Windows you get the full app, with a tray icon, a top bar, a suggestion window and a Settings window, as Portable
-(one file, nothing to install) or an installer. On Mac it is an input method, one download for Apple Silicon and Intel.
-On Linux it is an IBus engine as a `.deb` or `.rpm` package, and a Fcitx5 addon as a Fedora `.rpm`.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/stats.svg"><img src=".github/readme/light/stats.svg" width="1200" alt="836,000 words in the dictionary; 3 systems plus the website; 1 typing engine, in Rust; 0 accounts or trackers"></picture></p>
 
 > [!IMPORTANT]
 > Everything in Likhon is **alpha**: it works and we use it, and it still has rough edges. What is not done yet is in
 > [ENHANCEMENTS.md](ENHANCEMENTS.md). The Mac version has never been run on a real Mac.
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="20" height="20" alt=""></picture> Supported systems
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/play.svg"><img src=".github/readme/light/icons/play.svg" width="20" height="20" alt=""></picture> See it in action
 
-| System | Version | Notes |
-| --- | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows** | 10 and 11, 64-bit | Portable (`likhon.exe`) or the installer |
-| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="16" height="16" alt=""></picture>&nbsp;**macOS** | 13 (Ventura) or later | Apple Silicon and Intel, one `.dmg` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Linux** | IBus 1.5 or later; Fcitx5 5.1 or later on Fedora | 64-bit Intel or AMD. The `.deb` needs glibc 2.31 or later (Ubuntu 20.04 or Debian 11 and newer); tested on Ubuntu 24.04. The `.rpm` is built and tested in a Fedora 44 container. The Fcitx5 addon is Fedora RPM only for now. |
+Free Bangla typing. You write English letters (`ami`) and Likhon gives you Bangla (আমি), shows spelling suggestions as
+you type, and learns the words you use. There is no account, no tracking and no paid tier, and the same Rust typing
+engine runs on all three systems and in the browser tools on the website.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/platforms.svg"><img src=".github/readme/light/platforms.svg" width="960" alt="One Rust typing engine shared by the Windows app, the Mac and Linux input methods and the website"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/typing.svg"><img src=".github/readme/light/typing.svg" width="1200" alt="You type ami in English letters; Likhon writes আমি and lists suggestions under it"></picture></p>
 
 <a id="features"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="20" height="20" alt=""></picture> Features
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="20" height="20" alt=""></picture> Everything you need to write Bangla
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/features.svg"><img src=".github/readme/light/features.svg" width="1200" alt="Features: phonetic typing, suggestions, fixed layouts, learns your words, digits and punctuation, private, old fonts, tools, Win+Space keyboard, emoji by name, themes and two languages, offline by default"></picture></p>
+
+<details>
+<summary><b>Every feature in detail</b></summary>
 
 | Feature | What it does |
 | --- | --- |
@@ -69,11 +64,30 @@ On Linux it is an IBus engine as a `.deb` or `.rpm` package, and a Fcitx5 addon 
 | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="16" height="16" alt=""></picture>&nbsp;**Themes and languages**<br>*Windows* | Default, Paper and Green, each light and dark, and an English and Bangla interface that switches at once. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wifi-off.svg"><img src=".github/readme/light/icons/wifi-off.svg" width="16" height="16" alt=""></picture>&nbsp;**Offline by default** | Likhon uses the internet only when you ask it to (check for updates, open the library, download the dictionary, donate words). No telemetry and no background connections. |
 
+</details>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/layout.svg"><img src=".github/readme/light/icons/layout.svg" width="20" height="20" alt=""></picture> One engine, everywhere
+
+On Windows you get the full app, with a tray icon, a top bar, a suggestion window and a Settings window, as Portable
+(one file, nothing to install) or an installer. On Mac it is an input method, one download for Apple Silicon and Intel.
+On Linux it is an IBus engine as a `.deb` or `.rpm` package, and a Fcitx5 addon as a Fedora `.rpm`.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/platforms.svg"><img src=".github/readme/light/platforms.svg" width="1200" alt="One Rust typing engine shared by the Windows app, the Mac and Linux input methods and the website"></picture></p>
+
+| System | Version | Notes |
+| --- | --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows** | 10 and 11, 64-bit | Portable (`likhon.exe`) or the installer |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="16" height="16" alt=""></picture>&nbsp;**macOS** | 13 (Ventura) or later | Apple Silicon and Intel, one `.dmg` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Linux** | IBus 1.5 or later; Fcitx5 5.1 or later on Fedora | 64-bit Intel or AMD. The `.deb` needs glibc 2.31 or later (Ubuntu 20.04 or Debian 11 and newer); tested on Ubuntu 24.04. The `.rpm` is built and tested in a Fedora 44 container. The Fcitx5 addon is Fedora RPM only for now. |
+
 <a id="install"></a>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/download.svg"><img src=".github/readme/light/icons/download.svg" width="20" height="20" alt=""></picture> Getting started
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/download.svg"><img src=".github/readme/light/icons/download.svg" width="20" height="20" alt=""></picture> Install in a minute
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="20" height="20" alt=""></picture> Windows
+Pick your system. Each one opens to the steps.
+
+<details open>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="20" height="20" alt=""></picture> <b>Windows</b></summary>
 
 1. Download **Portable** (`likhon.exe`, one file) or **Full** (the installer) from likhon.agniflux.com.
 2. Portable: put `likhon.exe` anywhere, a folder or a USB stick, and run it. It keeps its settings and your words
@@ -88,7 +102,10 @@ from the Windows keyboard list, open Settings › General and add the Likhon key
 permission once, because it only reads keyboards from a system folder. Likhon cannot type into windows running as
 administrator; that is a Windows rule. Tools are under `Ctrl` + `Alt` + `T`.
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="20" height="20" alt=""></picture> Mac
+</details>
+
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="20" height="20" alt=""></picture> <b>Mac</b></summary>
 
 1. Open the `.dmg` and then **Install Likhon.pkg**. This build is not signed with an Apple Developer ID yet, so macOS
    may say it cannot be opened. Control-click the file, choose **Open**, then **Open** again. Or go to System Settings →
@@ -99,7 +116,10 @@ administrator; that is a Windows rule. Tools are under `Ctrl` + `Alt` + `T`.
 Switch with the Input menu in the menu bar, or `Control` + `Space`. Apps that cannot show a word being typed (some
 terminals, Google Docs, Electron apps) may need more work.
 
-### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="20" height="20" alt=""></picture> Linux
+</details>
+
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="20" height="20" alt=""></picture> <b>Linux</b></summary>
 
 Download every file from the Linux artifact, then check them:
 
@@ -139,6 +159,8 @@ Wayland, KDE, Qt apps, Firefox and Chrome are still to be checked.
 To remove it, run `sudo apt remove likhon-common` (Debian and Ubuntu) or `sudo dnf remove likhon-common` (Fedora);
 that also removes `ibus-likhon` and `fcitx5-likhon`, which depend on it. Your learned words stay in your home folder;
 run `likhon-delete-words` first, while `likhon-common` is still installed, if you want them gone too.
+
+</details>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/settings.svg"><img src=".github/readme/light/icons/settings.svg" width="20" height="20" alt=""></picture> Settings
 
@@ -280,6 +302,8 @@ duotone icon set. **Hind Siliguri** is the typeface for Bangla and Latin text.
 `Reference/` holds a snapshot of the tokens, the icon set and the artwork the builds read, so this repository builds
 on its own.
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/colours.svg"><img src=".github/readme/light/colours.svg" width="1200" alt="The Likhon colour tokens, light and dark"></picture></p>
+
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/columns.svg"><img src=".github/readme/light/icons/columns.svg" width="20" height="20" alt=""></picture> Project structure
 
 ```
@@ -348,13 +372,11 @@ list, autocorrect list, layouts and themes in `Source/assets/`, each folder with
 typeface; and Rust crates, mostly MIT or Apache-2.0, listed in the app's *About* page (`Source/assets/licenses/`).
 Product and brand names belong to their owners, and Likhon is not made or endorsed by them.
 
----
+<p align="center"><a href="https://likhon.agniflux.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/start.svg"><img src=".github/readme/light/start.svg" width="1200" alt="Start typing Bangla at likhon.agniflux.com"></picture></a></p>
 
 <div align="center">
 
-<img src="Reference/design-v2/assets/likhon-icon.svg" width="40" alt="">
-
-**Likhon** · by [Agniflux Enterprise](https://www.agniflux.com), Dhaka · [MPL-2.0](LICENSE)
+**Likhon** · by [Agniflux Enterprise](https://www.agniflux.com), Dhaka · [MPL-2.0](LICENSE) · [Website](https://likhon.agniflux.com) · [News](https://likhon.agniflux.com/news) · [Support](https://likhon.agniflux.com/support)
 
 <sub>The pictures and icons in this README are drawn from Likhon's own design files by <code>.github/readme/make-art.py</code>.</sub>
 
