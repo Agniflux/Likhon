@@ -3,7 +3,8 @@
 # not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 # Builds the Likhon Fcitx5 addon: the Rust static library and the C++ addon.
 #   ./build-fcitx5.sh             builds into Linux/out-fcitx5/
-# Needs: rustup, cmake, a C++17 compiler, pkg-config, and fcitx5-devel.
+# Needs: Rust (rustup, or the rust and cargo packages on Fedora), cmake, a C++20 compiler, pkg-config, and the
+# Fcitx5 headers (fcitx5-devel on Fedora). Builds against Fcitx5 5.1.7 (Ubuntu 24.04) and later.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 src="$here/../Source"

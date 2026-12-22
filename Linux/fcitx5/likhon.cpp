@@ -17,6 +17,7 @@
 #include <fcitx/inputpanel.h>
 #include <fcitx/instance.h>
 #include <fcitx/text.h>
+#include <fcitx/userinterface.h>
 #include <fcitx-utils/capabilityflags.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/keysym.h>
@@ -170,6 +171,7 @@ public:
 private:
     void show(fcitx::InputContext *ic, LikhonSession *session, const char *commit, const char *preedit);
     void endWord(fcitx::InputContext *ic, LikhonSession *session);
+    void clearPanel(fcitx::InputContext *ic);
 
     fcitx::Instance *instance_;
     fcitx::SimpleInputContextPropertyFactory<LikhonState> factory_;
@@ -184,7 +186,12 @@ void LikhonEngine::show(fcitx::InputContext *ic, LikhonSession *session, const c
         for (int i = 0; i < rows; i++) {
             list->append<fcitx::DisplayOnlyCandidateWord>(fcitx::Text(likhon_session_row(session, i)));
         }
-        list->setCursorIndex(likhon_session_selected(session));
+        // setGlobalCursorIndex and setPage exist in every Fcitx5 5.1 release; setCursorIndex only from 5.1.9.
+        int selected = likhon_session_selected(session);
+        if (selected >= 0 && selected < rows) {
+            list->setGlobalCursorIndex(selected);
+            list->setPage(selected / list->pageSize());
+        }
         panel.setCandidateList(std::move(list));
     } else {
         panel.setCandidateList(nullptr);
@@ -193,14 +200,29 @@ void LikhonEngine::show(fcitx::InputContext *ic, LikhonSession *session, const c
     if (commit && *commit) {
         ic->commitString(commit);
     }
+    // The word being typed is underlined, as in the IBus engine: GTK and Qt draw no underline unless the text asks for
+    // one. An application that cannot show it in place gets it in the Fcitx5 panel instead.
+    fcitx::Text text;
     if (preedit && *preedit) {
-        fcitx::Text text(preedit);
-        text.setCursor(std::strlen(preedit));
+        text.append(preedit, fcitx::TextFormatFlag::Underline);
+        text.setCursor(static_cast<int>(std::strlen(preedit)));
+    }
+    if (ic->capabilityFlags().test(fcitx::CapabilityFlag::Preedit)) {
         panel.setClientPreedit(text);
+        panel.setPreedit(fcitx::Text());
     } else {
         panel.setClientPreedit(fcitx::Text());
+        panel.setPreedit(text);
     }
     ic->updatePreedit();
+    // Fcitx5 redraws the suggestion list only when asked.
+    ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+}
+
+void LikhonEngine::clearPanel(fcitx::InputContext *ic) {
+    ic->inputPanel().reset();
+    ic->updatePreedit();
+    ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
 }
 
 void LikhonEngine::endWord(fcitx::InputContext *ic, LikhonSession *session) {
@@ -241,9 +263,7 @@ void LikhonEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEven
             const char *pendingCommit = nullptr;
             const char *pendingPreedit = nullptr;
             likhon_session_cancel(session, &pendingCommit, &pendingPreedit);
-            ic->inputPanel().setClientPreedit(fcitx::Text());
-            ic->inputPanel().setCandidateList(nullptr);
-            ic->updatePreedit();
+            clearPanel(ic);
         }
         state->setPrivateField(privateField);
         likhon_session_set_private(session, privateField ? 1 : 0);
@@ -327,9 +347,21 @@ void LikhonEngine::deactivate(const fcitx::InputMethodEntry &entry, fcitx::Input
     FCITX_UNUSED(entry);
     fcitx::InputContext *ic = event.inputContext();
     auto *state = ic->propertyFor(&factory_);
-    if (state && state->session()) {
-        endWord(ic, state->session());
+    if (!state || !state->session()) {
+        return;
     }
+    // Switching input method: the word ends and is typed, as in the IBus engine.
+    // Focus out: Fcitx5, or the application itself (ClientUnfocusCommit), already types the word shown in place, so
+    // typing it here as well would put it in twice. The word still ends here, so it is learned.
+    const bool shownInPlace = ic->capabilityFlags().test(fcitx::CapabilityFlag::Preedit);
+    if (event.type() == fcitx::EventType::InputContextFocusOut && shownInPlace) {
+        const char *commit = nullptr;
+        const char *preedit = nullptr;
+        likhon_session_reset(state->session(), &commit, &preedit);
+        clearPanel(ic);
+        return;
+    }
+    endWord(ic, state->session());
 }
 
 void LikhonEngine::reset(const fcitx::InputMethodEntry &entry, fcitx::InputContextEvent &event) {
@@ -342,9 +374,7 @@ void LikhonEngine::reset(const fcitx::InputMethodEntry &entry, fcitx::InputConte
     const char *commit = nullptr;
     const char *preedit = nullptr;
     likhon_session_cancel(state->session(), &commit, &preedit);
-    ic->inputPanel().setClientPreedit(fcitx::Text());
-    ic->inputPanel().setCandidateList(nullptr);
-    ic->updatePreedit();
+    clearPanel(ic);
 }
 
 std::vector<fcitx::InputMethodEntry> LikhonEngine::listInputMethods() {
@@ -364,4 +394,10 @@ public:
 
 } // namespace
 
-FCITX_ADDON_FACTORY_V2(likhon, LikhonFactory)
+// Fcitx5 5.1.12 and later look up a factory named after the addon, and older releases only the unnamed one. Built
+// against 5.1.12 or later, export both, so the addon also loads in an older Fcitx5 5.1.
+#ifdef FCITX_ADDON_FACTORY_V2_BACKWARDS
+FCITX_ADDON_FACTORY_V2_BACKWARDS(likhon, LikhonFactory)
+#else
+FCITX_ADDON_FACTORY(LikhonFactory)
+#endif

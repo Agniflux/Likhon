@@ -15,6 +15,7 @@ Product/Mac/*
 !Product/Portable/.gitkeep
 !Product/Setup/.gitkeep
 Linux/out/
+Linux/out-fcitx5/
 Mac/build/
 Source/shared/icons/svg/
 
