@@ -23,7 +23,8 @@ struct _IBusLikhonEngine {
     IBusEngine parent;
     LikhonSession *session;
     IBusLookupTable *table;
-    gint64 settings_mtime; /* of ~/.config/likhon/settings.json when last read; 0 = none */
+    gint64 settings_mtime; /* of ~/.config/likhon/settings.json when last read, in nanoseconds; 0 = none */
+    gboolean in_word;      /* a word is being typed (the preedit is showing) */
 };
 
 struct _IBusLikhonEngineClass {
@@ -36,14 +37,15 @@ G_DEFINE_TYPE(IBusLikhonEngine, ibus_likhon_engine, IBUS_TYPE_ENGINE)
 
 #define DICTIONARY_PATH "/usr/share/likhon/words.sqlite"
 
-/* ~/.config/likhon/settings.json (the same names as the Windows app's settings.json). Read when the engine starts
- * and again at each focus-in if the file changed, so an edit applies without restarting IBus. */
+/* ~/.config/likhon/settings.json (the same names as the Windows app's settings.json). Read when the engine starts,
+ * and again at each focus-in and before each new word if the file changed, so an edit applies without restarting
+ * IBus and without depending on a focus change. */
 static void load_settings(IBusLikhonEngine *e) {
     gchar *path = g_build_filename(g_get_user_config_dir(), "likhon", "settings.json", NULL);
     GStatBuf st;
     gint64 mtime = 0;
     if (g_stat(path, &st) == 0)
-        mtime = (gint64)st.st_mtime;
+        mtime = (gint64)st.st_mtim.tv_sec * G_GINT64_CONSTANT(1000000000) + st.st_mtim.tv_nsec;
     if (mtime != e->settings_mtime) {
         e->settings_mtime = mtime;
         gchar *text = NULL;
@@ -75,6 +77,7 @@ static void show_rows(IBusLikhonEngine *e) {
 /* Shows `commit` (if any), the preedit (or hides it) and the suggestion list. */
 static void show(IBusLikhonEngine *e, const char *commit, const char *preedit) {
     IBusEngine *engine = IBUS_ENGINE(e);
+    e->in_word = preedit && *preedit;
     show_rows(e);
     if (commit && *commit)
         ibus_engine_commit_text(engine, ibus_text_new_from_string(commit));
@@ -134,6 +137,10 @@ static gboolean process_key_event(IBusEngine *engine, guint keyval, guint keycod
 
     if (state & IBUS_RELEASE_MASK)
         return FALSE;
+
+    /* Between words, pick up an edited settings file (a stat; read only when it changed). */
+    if (!e->in_word)
+        load_settings(e);
 
     /* Shortcuts belong to the application: end the word and let the key through. */
     if (state & (IBUS_CONTROL_MASK | IBUS_MOD1_MASK | IBUS_MOD4_MASK | IBUS_SUPER_MASK)) {
@@ -202,6 +209,7 @@ static void focus_out(IBusEngine *engine) {
     IBusLikhonEngine *e = (IBusLikhonEngine *)engine;
     const char *commit = NULL, *preedit = NULL;
     likhon_session_reset(e->session, &commit, &preedit);
+    e->in_word = FALSE;
     ibus_engine_hide_preedit_text(engine);
     ibus_engine_hide_lookup_table(engine);
 }
@@ -211,6 +219,7 @@ static void reset(IBusEngine *engine) {
     /* The application moved the caret or changed the text: whatever was being typed is not ours to commit. */
     const char *commit = NULL, *preedit = NULL;
     likhon_session_cancel(e->session, &commit, &preedit);
+    e->in_word = FALSE;
     ibus_engine_hide_preedit_text(engine);
 }
 

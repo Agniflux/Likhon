@@ -130,6 +130,9 @@ stop_entry
 printf '{"typing.visarga": false, "typing.bangla_digits": true}' >"$XDG_CONFIG_HOME/likhon/settings.json"
 start_entry
 check "settings file: colon and Bangla digits" "$(typed "ami 12: ")" "আমি ১২: "
+# Edited while the box keeps the focus: the next word uses the new settings.
+printf '{"typing.visarga": true, "typing.bangla_digits": false}' >"$XDG_CONFIG_HOME/likhon/settings.json"
+check "settings file edited between words" "$(typed "12: ")" "আমি ১২: 12ঃ "
 stop_entry
 
 # 3. A password field: nothing is learned.

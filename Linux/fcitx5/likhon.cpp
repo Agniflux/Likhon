@@ -138,21 +138,37 @@ public:
         loadSettings();
     }
 
+    // ~/.config/likhon/settings.json, read again only when it changed (as in the IBus engine): at activation and
+    // before each new word, so an edit applies without restarting Fcitx5 and without depending on a focus change.
     void loadSettings() {
         if (!session_) {
             return;
         }
-        std::string json = readFile(configHome() + "/likhon/settings.json");
+        std::string path = configHome() + "/likhon/settings.json";
+        struct stat st {};
+        int64_t mtime = 0;
+        if (stat(path.c_str(), &st) == 0) {
+            mtime = static_cast<int64_t>(st.st_mtim.tv_sec) * 1000000000 + st.st_mtim.tv_nsec;
+        }
+        if (mtime == settingsMtime_) {
+            return;
+        }
+        settingsMtime_ = mtime;
+        std::string json = mtime ? readFile(path) : std::string();
         likhon_session_apply_settings(session_, json.empty() ? "{}" : json.c_str());
     }
 
     LikhonSession *session() const { return session_; }
+    bool inWord() const { return inWord_; }
+    void setInWord(bool value) { inWord_ = value; }
     bool privateField() const { return privateField_; }
     void setPrivateField(bool value) { privateField_ = value; }
 
 private:
     LikhonSession *session_ = nullptr;
     bool privateField_ = false;
+    bool inWord_ = false;
+    int64_t settingsMtime_ = 0;
 };
 
 class LikhonEngine : public fcitx::InputMethodEngineV2 {
@@ -179,6 +195,9 @@ private:
 
 void LikhonEngine::show(fcitx::InputContext *ic, LikhonSession *session, const char *commit, const char *preedit) {
     auto &panel = ic->inputPanel();
+    if (auto *state = ic->propertyFor(&factory_)) {
+        state->setInWord(preedit && *preedit);
+    }
     int rows = likhon_session_row_count(session);
     if (rows > 0) {
         auto list = std::make_unique<fcitx::CommonCandidateList>();
@@ -220,6 +239,9 @@ void LikhonEngine::show(fcitx::InputContext *ic, LikhonSession *session, const c
 }
 
 void LikhonEngine::clearPanel(fcitx::InputContext *ic) {
+    if (auto *state = ic->propertyFor(&factory_)) {
+        state->setInWord(false);
+    }
     ic->inputPanel().reset();
     ic->updatePreedit();
     ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
@@ -255,6 +277,9 @@ void LikhonEngine::keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEven
     if (!agreementAccepted()) {
         askAgreementOnce();
         return;
+    }
+    if (!state->inWord()) {
+        state->loadSettings();
     }
 
     bool privateField = ic->capabilityFlags().testAny(fcitx::CapabilityFlag::PasswordOrSensitive);

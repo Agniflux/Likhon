@@ -59,7 +59,7 @@ before removing `likhon-common` to delete them.
 ## Settings
 
 There is no settings window yet. The engines read `~/.config/likhon/settings.json`, the same names as the Windows
-app's `settings.json`, and re-reads it when a text box gets focus if the file changed. Missing keys keep the defaults.
+app's `settings.json`, and re-read it when a text box gets focus or a new word starts, if the file changed. Missing keys keep the defaults.
 
 ```json
 {

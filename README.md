@@ -123,7 +123,7 @@ On **Windows**, everything is in the Settings window (tray icon → Open setting
 and library items are added from there, and only when you click.
 
 On **Mac and Linux** there is no settings window yet. Linux reads `~/.config/likhon/settings.json`, with the same
-names as the Windows app, and picks up a change the next time a text box gets focus:
+names as the Windows app, and picks up a change the next time a text box gets focus or a new word starts:
 
 ```json
 {

@@ -26,6 +26,9 @@ if [ "${LIKHON_INSTALLED:-0}" != 1 ]; then
   export LIKHON_DICTIONARY="$here/../Source/assets/dict/mpl/words.sqlite"
 fi
 export GTK_IM_MODULE=ibus XMODIFIERS=@im=ibus QT_IM_MODULE=ibus
+# The agreement dialog is not part of this test (the file above accepts it). Installed, the engine would otherwise
+# open it for the no-agreement check, and the dialog could take the focus and the last keys.
+export LIKHON_LIBEXEC=/nonexistent
 # Fedora does not build ibus-memconf: use it when the host provides it, and run without a config module otherwise.
 if [ -x /usr/libexec/ibus-memconf ]; then
   config=(--config /usr/libexec/ibus-memconf)
@@ -80,6 +83,9 @@ stop_entry
 printf '{"typing.visarga": false, "typing.bangla_digits": true}' > "$XDG_CONFIG_HOME/likhon/settings.json"
 start_entry
 check "settings file: colon and Bangla digits" "$(typed "ami 12: ")" "আমি ১২: "
+# Edited while the box keeps the focus: the next word uses the new settings.
+printf '{"typing.visarga": true, "typing.bangla_digits": false}' >"$XDG_CONFIG_HOME/likhon/settings.json"
+check "settings file edited between words" "$(typed "12: ")" "আমি ১২: 12ঃ "
 stop_entry
 
 # 3. Settings file: Probhat layout types by key position (kaTimR is কাঠিমড় there, and something else in phonetic).
