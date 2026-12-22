@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="palette-title">
+  <title id="palette-title">Palette</title>
+  <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.75-.75 1.75-1.6 0-.45-.2-.8-.45-1.1-.25-.3-.45-.65-.45-1.05 0-.85.7-1.5 1.55-1.5H16.5a4.5 4.5 0 0 0 4.5-4.5C21 6.6 17 3 12 3z" fill="#E6EBFB" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="7.5" cy="11" r="1.094" fill="#2747C4"/>
+  <circle cx="9.5" cy="7.5" r="1.094" fill="#2747C4"/>
+  <circle cx="14" cy="7" r="1.094" fill="#2747C4"/>
+  <circle cx="17" cy="10.5" r="1.094" fill="#2747C4"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="terminal-title">
+  <title id="terminal-title">Terminal</title>
+  <rect x="2.5" y="4" width="19" height="16" rx="2.5" fill="#263063" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7 9.5l3 2.5-3 2.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.5 15h4.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

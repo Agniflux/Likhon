@@ -1,56 +1,79 @@
-# Likhon (লিখন)
+<a id="top"></a>
+
+<div align="center">
 
 <img src="Reference/design-v2/assets/likhon-icon.svg" width="120" alt="Likhon">
 
-**Version 0.2.2** · alpha · [MPL-2.0](LICENSE)
+# Likhon · লিখন
 
-**Supported systems**
+**Free Bangla typing for Windows, macOS and Linux.** Type `ami`, get আমি.
 
-- **Windows** 10 and 11 (64-bit)
-- **macOS** 13 (Ventura) or later, on Apple Silicon and Intel
-- **Linux** with IBus 1.5 or later, or Fcitx5 5.1 or later on Fedora. 64-bit Intel or AMD. The `.deb` needs glibc
-  2.31 or later (Ubuntu 20.04 or Debian 11 and newer); tested on Ubuntu 24.04. The `.rpm` is built and tested in a
-  Fedora 44 container. The Fcitx5 addon is Fedora RPM only for now.
+![Version 0.2.2](https://img.shields.io/badge/version-0.2.2-2747C4?style=flat-square)
+![Alpha](https://img.shields.io/badge/status-alpha-8A5200?style=flat-square)
+[![MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-1F7A4D?style=flat-square)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-5B6474?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-13%2B-5B6474?style=flat-square&logo=apple&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-IBus%20%7C%20Fcitx5-5B6474?style=flat-square&logo=linux&logoColor=white)
+![Rust](https://img.shields.io/badge/engine-Rust-1B2230?style=flat-square&logo=rust&logoColor=white)
+[![Build Linux and macOS](https://img.shields.io/github/actions/workflow/status/Agniflux/Likhon/build-unix.yml?style=flat-square&label=build)](https://github.com/Agniflux/Likhon/actions/workflows/build-unix.yml)
+
+No account · No tracking · No paid tier · Works offline
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="16" height="16" alt=""></picture> [Features](#features) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/download.svg"><img src=".github/readme/light/icons/download.svg" width="16" height="16" alt=""></picture> [Install](#install) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/file-down.svg"><img src=".github/readme/light/icons/file-down.svg" width="16" height="16" alt=""></picture> [Downloads](#downloads) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/code.svg"><img src=".github/readme/light/icons/code.svg" width="16" height="16" alt=""></picture> [Build](#build) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="16" height="16" alt=""></picture> [Design](#design) · <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/hand-heart.svg"><img src=".github/readme/light/icons/hand-heart.svg" width="16" height="16" alt=""></picture> [Credits](#credits)
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/divider.svg"><img src=".github/readme/light/divider.svg" width="480" height="24" alt=""></picture>
+
+</div>
+
+---
 
 Free Bangla typing. You write English letters (`ami`) and Likhon gives you Bangla (আমি), shows spelling suggestions as
 you type, and learns the words you use. There is no account, no tracking and no paid tier, and the same Rust typing
 engine runs on all three systems and in the browser tools on the website.
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/typing.svg"><img src=".github/readme/light/typing.svg" width="960" alt="You type ami in English letters; Likhon writes আমি and lists suggestions under it"></picture></p>
+
 On Windows you get the full app, with a tray icon, a top bar, a suggestion window and a Settings window, as Portable
 (one file, nothing to install) or an installer. On Mac it is an input method, one download for Apple Silicon and Intel.
 On Linux it is an IBus engine as a `.deb` or `.rpm` package, and a Fcitx5 addon as a Fedora `.rpm`.
 
-Everything in Likhon is **alpha**: it works and we use it, and it still has rough edges. What is not done yet is in
-[ENHANCEMENTS.md](ENHANCEMENTS.md). The Mac version has never been run on a real Mac.
+> [!IMPORTANT]
+> Everything in Likhon is **alpha**: it works and we use it, and it still has rough edges. What is not done yet is in
+> [ENHANCEMENTS.md](ENHANCEMENTS.md). The Mac version has never been run on a real Mac.
 
-## Features
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="20" height="20" alt=""></picture> Supported systems
 
-- **Phonetic typing**: Avro-style rules. `ami` gives আমি, `bangladesh` gives বাংলাদেশ, `.` gives ।, and `..` gives
-  a full stop. The word you are typing stays underlined until it ends.
-- **Suggestions**: a list under the word, from a built-in dictionary of about 836,000 words, with common slips fixed
-  as you type (`account` becomes অ্যাকাউন্ট). Easily confused letters (ি and ী, স, শ and ষ) are offered as spellings.
-  `Space` types the selected row; `Up`, `Down` and `Enter` choose another.
-- **Fixed layouts**: Probhat and Jatiya, typed by key position. On Windows, more layouts and themes (UniJoy, Khipro,
-  Munir, Avro Easy) are added from the library with one click.
-- **Your words**: finished words are remembered on your computer so they come up first next time, and are never
-  learned in password fields. On Windows you can see, export and delete them, and Likhon can predict the next word.
-- **Digits and punctuation**: Bangla or Latin digits, and a choice for what `:` types (a visarga ঃ or a plain colon).
-- **Old fonts and encodings** (Windows): convert between Unicode and Bijoy or Proshika in both directions, type straight
-  into an old font, or convert text you already have with one shortcut.
-- **Tools** (Windows): the converter, a cleaner for pasted text, Taka in words, Bangla numbers and dates, "How do I type
-  this word?", a symbol palette, an on-screen keyboard and a printable layout chart. The same tools run in the browser
-  at likhon.agniflux.com with no text sent anywhere.
-- **Emoji by name** (Windows): `:hashi:` or `:smile:` gives 😀.
-- **Windows keyboard list** (Windows): add Likhon to `Win` + `Space` from any copy, so it works in every app and
-  shows its own suggestions.
-- **Themes and languages** (Windows): Default, Paper and Green, each light and dark, and an English and Bangla
-  interface that switches at once.
-- **Offline by default**: Likhon uses the internet only when you ask it to (check for updates, open the library,
-  download the dictionary, donate words). No telemetry and no background connections.
+| System | Version | Notes |
+| --- | --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows** | 10 and 11, 64-bit | Portable (`likhon.exe`) or the installer |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="16" height="16" alt=""></picture>&nbsp;**macOS** | 13 (Ventura) or later | Apple Silicon and Intel, one `.dmg` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Linux** | IBus 1.5 or later; Fcitx5 5.1 or later on Fedora | 64-bit Intel or AMD. The `.deb` needs glibc 2.31 or later (Ubuntu 20.04 or Debian 11 and newer); tested on Ubuntu 24.04. The `.rpm` is built and tested in a Fedora 44 container. The Fcitx5 addon is Fedora RPM only for now. |
 
-## Getting started
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/platforms.svg"><img src=".github/readme/light/platforms.svg" width="960" alt="One Rust typing engine shared by the Windows app, the Mac and Linux input methods and the website"></picture></p>
 
-### Windows
+<a id="features"></a>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="20" height="20" alt=""></picture> Features
+
+| Feature | What it does |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/phonetic.svg"><img src=".github/readme/light/icons/phonetic.svg" width="16" height="16" alt=""></picture>&nbsp;**Phonetic typing** | Avro-style rules. `ami` gives আমি, `bangladesh` gives বাংলাদেশ, `.` gives ।, and `..` gives a full stop. The word you are typing stays underlined until it ends. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/list.svg"><img src=".github/readme/light/icons/list.svg" width="16" height="16" alt=""></picture>&nbsp;**Suggestions** | A list under the word, from a built-in dictionary of about 836,000 words, with common slips fixed as you type (`account` becomes অ্যাকাউন্ট). Easily confused letters (ি and ী, স, শ and ষ) are offered as spellings. `Space` types the selected row; `Up`, `Down` and `Enter` choose another. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/keyboard.svg"><img src=".github/readme/light/icons/keyboard.svg" width="16" height="16" alt=""></picture>&nbsp;**Fixed layouts** | Probhat and Jatiya, typed by key position. On Windows, more layouts and themes (UniJoy, Khipro, Munir, Avro Easy) are added from the library with one click. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/user.svg"><img src=".github/readme/light/icons/user.svg" width="16" height="16" alt=""></picture>&nbsp;**Your words** | Finished words are remembered on your computer so they come up first next time, and are never learned in password fields. On Windows you can see, export and delete them, and Likhon can predict the next word. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/bangla-digits.svg"><img src=".github/readme/light/icons/bangla-digits.svg" width="16" height="16" alt=""></picture>&nbsp;**Digits and punctuation** | Bangla or Latin digits, and a choice for what `:` types (a visarga ঃ or a plain colon). |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/legacy-mark.svg"><img src=".github/readme/light/icons/legacy-mark.svg" width="16" height="16" alt=""></picture>&nbsp;**Old fonts and encodings**<br>*Windows* | Convert between Unicode and Bijoy or Proshika in both directions, type straight into an old font, or convert text you already have with one shortcut. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wrench.svg"><img src=".github/readme/light/icons/wrench.svg" width="16" height="16" alt=""></picture>&nbsp;**Tools**<br>*Windows* | The converter, a cleaner for pasted text, Taka in words, Bangla numbers and dates, "How do I type this word?", a symbol palette, an on-screen keyboard and a printable layout chart. The same tools run in the browser at likhon.agniflux.com with no text sent anywhere. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/smile.svg"><img src=".github/readme/light/icons/smile.svg" width="16" height="16" alt=""></picture>&nbsp;**Emoji by name**<br>*Windows* | `:hashi:` or `:smile:` gives 😀. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/list-checks.svg"><img src=".github/readme/light/icons/list-checks.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows keyboard list**<br>*Windows* | Add Likhon to `Win` + `Space` from any copy, so it works in every app and shows its own suggestions. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="16" height="16" alt=""></picture>&nbsp;**Themes and languages**<br>*Windows* | Default, Paper and Green, each light and dark, and an English and Bangla interface that switches at once. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wifi-off.svg"><img src=".github/readme/light/icons/wifi-off.svg" width="16" height="16" alt=""></picture>&nbsp;**Offline by default** | Likhon uses the internet only when you ask it to (check for updates, open the library, download the dictionary, donate words). No telemetry and no background connections. |
+
+<a id="install"></a>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/download.svg"><img src=".github/readme/light/icons/download.svg" width="20" height="20" alt=""></picture> Getting started
+
+### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="20" height="20" alt=""></picture> Windows
 
 1. Download **Portable** (`likhon.exe`, one file) or **Full** (the installer) from likhon.agniflux.com.
 2. Portable: put `likhon.exe` anywhere, a folder or a USB stick, and run it. It keeps its settings and your words
@@ -65,7 +88,7 @@ from the Windows keyboard list, open Settings › General and add the Likhon key
 permission once, because it only reads keyboards from a system folder. Likhon cannot type into windows running as
 administrator; that is a Windows rule. Tools are under `Ctrl` + `Alt` + `T`.
 
-### Mac
+### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="20" height="20" alt=""></picture> Mac
 
 1. Open the `.dmg` and then **Install Likhon.pkg**. This build is not signed with an Apple Developer ID yet, so macOS
    may say it cannot be opened. Control-click the file, choose **Open**, then **Open** again. Or go to System Settings →
@@ -76,7 +99,7 @@ administrator; that is a Windows rule. Tools are under `Ctrl` + `Alt` + `T`.
 Switch with the Input menu in the menu bar, or `Control` + `Space`. Apps that cannot show a word being typed (some
 terminals, Google Docs, Electron apps) may need more work.
 
-### Linux
+### <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="20" height="20" alt=""></picture> Linux
 
 Download every file from the Linux artifact, then check them:
 
@@ -117,7 +140,7 @@ To remove it, run `sudo apt remove likhon-common` (Debian and Ubuntu) or `sudo d
 that also removes `ibus-likhon` and `fcitx5-likhon`, which depend on it. Your learned words stay in your home folder;
 run `likhon-delete-words` first, while `likhon-common` is still installed, if you want them gone too.
 
-## Settings
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/settings.svg"><img src=".github/readme/light/icons/settings.svg" width="20" height="20" alt=""></picture> Settings
 
 On **Windows**, everything is in the Settings window (tray icon → Open settings). Layouts, themes, the dictionary
 and library items are added from there, and only when you click.
@@ -142,14 +165,19 @@ names as the Windows app, and picks up a change the next time a text box gets fo
 `typing.number_pick` on, `1` to `9` take that row of the suggestion list while you type a word. Learned words are kept
 in `~/.local/share/likhon/user.sqlite`; delete the file to forget them.
 
-## Downloads
+<a id="downloads"></a>
 
-- **Windows**: `likhon.exe` (Portable) and `Likhon-Setup-<version>.exe` (the installer) from likhon.agniflux.com. Both carry a
-  Likhon signature. A newer file replaces the old one and keeps your words.
-- **Linux**: `likhon-common_<version>_all.deb` and `ibus-likhon_<version>_amd64.deb` (Debian, Ubuntu);
-  `likhon-common-<version>-1.fc44.noarch.rpm`, `ibus-likhon-<version>-1.fc44.x86_64.rpm`, and
-  `fcitx5-likhon-<version>-1.fc44.x86_64.rpm` (Fedora 44). Each build includes `SHA256SUMS.txt`.
-- **Mac**: `Likhon-<version>-macOS.dmg`, one file for Apple Silicon and Intel.
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/file-down.svg"><img src=".github/readme/light/icons/file-down.svg" width="20" height="20" alt=""></picture> Downloads
+
+| System | Files you need |
+| --- | --- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/monitor.svg"><img src=".github/readme/light/icons/monitor.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows** | `likhon.exe` (Portable) **or** `Likhon-Setup-<version>.exe` (the installer), from [likhon.agniflux.com](https://likhon.agniflux.com). Both carry a Likhon signature. A newer file replaces the old one and keeps your words. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/command.svg"><img src=".github/readme/light/icons/command.svg" width="16" height="16" alt=""></picture>&nbsp;**Mac** | `Likhon-<version>-macOS.dmg`, one file for Apple Silicon and Intel |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Debian, Ubuntu** (IBus) | `likhon-common_<version>_all.deb` **and** `ibus-likhon_<version>_amd64.deb` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Fedora 44** (IBus) | `likhon-common-<version>-1.fc44.noarch.rpm` **and** `ibus-likhon-<version>-1.fc44.x86_64.rpm` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/terminal.svg"><img src=".github/readme/light/icons/terminal.svg" width="16" height="16" alt=""></picture>&nbsp;**Fedora 44** (Fcitx5) | `likhon-common-<version>-1.fc44.noarch.rpm` **and** `fcitx5-likhon-<version>-1.fc44.x86_64.rpm` |
+
+Each Linux build includes `SHA256SUMS.txt`.
 
 A pre-release version uses a tilde in the RPM names: `0.2.1-alpha.1` becomes `0.2.1~alpha.1`.
 
@@ -158,7 +186,9 @@ push a tag that starts with `v` (for example `git tag v0.2.1-alpha.1 && git push
 the Actions tab and download `likhon-linux` (the `.deb`), `likhon-linux-rpm` (IBus `.rpm`), `likhon-linux-fcitx5`
 (the Fcitx5 `.rpm`) or `likhon-macos` from its Artifacts.
 
-## Building from source
+<a id="build"></a>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/code.svg"><img src=".github/readme/light/icons/code.svg" width="20" height="20" alt=""></picture> Building from source
 
 You need [Rust](https://rustup.rs) (stable). Every command starts in the repository root.
 
@@ -167,6 +197,9 @@ git clone https://github.com/Agniflux/Likhon.git
 cd Likhon/Source
 cargo test -p likhon-engine -p likhon-store -p likhon-ffi     # the typing rules, on any system
 ```
+
+<details>
+<summary><b>Windows</b></summary>
 
 **Windows** (MSVC toolchain, Node 20 or later):
 
@@ -184,6 +217,11 @@ powershell -File ..\Installer\build-installer.ps1                    # the insta
 The app talks to `https://likhon.agniflux.com` (updates, library, dictionary), and only when you click. To build a copy
 that talks to another site, for example a local one, set `LIKHON_SITE` first (`$env:LIKHON_SITE = "https://example.org"`)
 or run `scripts\make-portable.ps1 -Site https://example.org -Sub other`.
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
 
 **Linux** (Debian and Ubuntu: `build-essential`, `pkg-config`, `libibus-1.0-dev`, `dpkg-dev`; Fedora: `gcc`, `gcc-c++`,
 `make`, `pkgconf-pkg-config`, `ibus-devel`, `fcitx5-devel`, `cmake`, `rpm-build`, `redhat-rpm-config`, `rust`, `cargo`):
@@ -209,6 +247,11 @@ The IBus test also needs, on Debian and Ubuntu: `ibus`, `ibus-gtk3`, `xvfb`, `xd
 of the build folder. The Fcitx5 test runs against the installed `likhon-common` and `fcitx5-likhon` and also needs
 `fcitx5`, `fcitx5-gtk`, `xorg-x11-server-Xvfb`, `xdotool`, `dbus-x11`, `dbus-tools`, `python3-gobject` and `gtk3`.
 
+</details>
+
+<details>
+<summary><b>Mac</b></summary>
+
 **Mac** (Xcode command line tools):
 
 ```sh
@@ -218,7 +261,11 @@ cd Mac
 
 The Mac code was written without a Mac to run it on, so expect the first build to need fixes. Read `Mac/README.md`.
 
-## Design
+</details>
+
+<a id="design"></a>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="20" height="20" alt=""></picture> Design
 
 Likhon's look comes from one set of tokens, `Reference/design-tokens.json`, used by the Settings window, the native
 windows and the installer alike: warm paper and ink, one blue for what is on or clickable, amber for warnings, and a
@@ -233,7 +280,7 @@ duotone icon set. **Hind Siliguri** is the typeface for Bangla and Latin text.
 `Reference/` holds a snapshot of the tokens, the icon set and the artwork the builds read, so this repository builds
 on its own.
 
-## Project structure
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/columns.svg"><img src=".github/readme/light/icons/columns.svg" width="20" height="20" alt=""></picture> Project structure
 
 ```
 Source/
@@ -273,19 +320,21 @@ Notes for contributors:
 - **Mac and Linux share one Rust layer** (`likhon-ffi`), which holds the word being typed and returns the text to
   insert and the text to underline. The shells in `Mac/` and `Linux/` are thin on purpose.
 
-## The dictionary
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/book-open.svg"><img src=".github/readme/light/icons/book-open.svg" width="20" height="20" alt=""></picture> The dictionary
 
 `Source/assets/dict/mpl/words.full.sqlite` is the dictionary the apps ship: about 836,000 words (the 159,380 words of the Avro
 Keyboard word list and 676,678 more), 737 suffixes and 2,222 autocorrect entries, all under the MPL-2.0, with their sources
 in `SOURCE.md`. `words.sqlite` beside it is the Avro-only part (159,380 words); the build scripts use `words.full.sqlite`
 when it exists and fall back to the smaller file when it does not.
 
-## Privacy
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/shield-check.svg"><img src=".github/readme/light/icons/shield-check.svg" width="20" height="20" alt=""></picture> Privacy
 
 What you type stays on your computer. It is not sent anywhere and not written to a log. Likhon uses the internet only
 when you ask it to, and it does nothing in the background.
 
-## Credits
+<a id="credits"></a>
+
+## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/hand-heart.svg"><img src=".github/readme/light/icons/hand-heart.svg" width="20" height="20" alt=""></picture> Credits
 
 Likhon is developed by [Agniflux Enterprise](https://www.agniflux.com), Dhaka. Likhon's own code is under the
 [Mozilla Public License 2.0](LICENSE).
@@ -298,3 +347,17 @@ list, autocorrect list, layouts and themes in `Source/assets/`, each folder with
 **okkhor** (MIT) for the phonetic rules; **Khipro** (MIT); **Hind Siliguri** (Indian Type Foundry, SIL OFL 1.1) for the
 typeface; and Rust crates, mostly MIT or Apache-2.0, listed in the app's *About* page (`Source/assets/licenses/`).
 Product and brand names belong to their owners, and Likhon is not made or endorsed by them.
+
+---
+
+<div align="center">
+
+<img src="Reference/design-v2/assets/likhon-icon.svg" width="40" alt="">
+
+**Likhon** · by [Agniflux Enterprise](https://www.agniflux.com), Dhaka · [MPL-2.0](LICENSE)
+
+<sub>The pictures and icons in this README are drawn from Likhon's own design files by <code>.github/readme/make-art.py</code>.</sub>
+
+[↑ Back to top](#top)
+
+</div>

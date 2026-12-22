@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="legacy-mark-title">
+  <title id="legacy-mark-title">Legacy mark</title>
+  <rect x="2.5" y="6.5" width="19" height="11" rx="5.5" fill="#263063" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M7.5 9.5v5h3" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.5 9.5h3.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.5 12h3.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.5 14.5h2" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

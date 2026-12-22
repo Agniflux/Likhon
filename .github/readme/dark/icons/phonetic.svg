@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="phonetic-title">
+  <title id="phonetic-title">Phonetic</title>
+  <path d="M2.75 11L7 2.5l4.25 8.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4.25 8h5.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.5 13.5h9" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 13.5v5.6" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.36 15v.86a2.36 2.36 0 0 0 4.71 0a1.18 1.18 0 0 0-2.36 0v.64" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17.38 17.36L20 19.07" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3 14v3a1.5 1.5 0 0 0 1.5 1.5H10" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 16.5l2 2-2 2" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

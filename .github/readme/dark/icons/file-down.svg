@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="file-down-title">
+  <title id="file-down-title">File down</title>
+  <path d="M14 3H6.5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5z" fill="#263063" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 3v5.5h5.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 12v6" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.5 15.5L12 18l2.5-2.5" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

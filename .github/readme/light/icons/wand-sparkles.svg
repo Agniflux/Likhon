@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="wand-sparkles-title">
+  <title id="wand-sparkles-title">Wand sparkles</title>
+  <path d="M3.6 18.9L14.3 8.2l1.5 1.5L5.1 20.4a1.06 1.06 0 0 1-1.5-1.5z" fill="#E6EBFB" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.3 10.2l1.5 1.5" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 3v3" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.5 4.5h3" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 10v2" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 11h2" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 3.5v2" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 4.5h2" fill="none" stroke="#2747C4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

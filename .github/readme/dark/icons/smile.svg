@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="smile-title">
+  <title id="smile-title">Smile</title>
+  <circle cx="12" cy="12" r="9" fill="#263063" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="9" cy="10" r="1.094" fill="#8FA6FF"/>
+  <circle cx="15" cy="10" r="1.094" fill="#8FA6FF"/>
+  <path d="M8.5 14.5a4 4 0 0 0 7 0" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
