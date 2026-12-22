@@ -38,6 +38,9 @@ sudo dnf install ./ibus-likhon-<version>-1.fc44.x86_64.rpm
 Then Settings > Keyboard > Input Sources > + > Bangla > Likhon (GNOME), or `ibus-setup` on other desktops. If it does not
 show, `ibus restart` or log out and in.
 
+To remove it: `sudo apt remove ibus-likhon` (Debian and Ubuntu) or `sudo dnf remove ibus-likhon` (Fedora). Learned
+words stay in your home folder; `likhon-delete-words` deletes them.
+
 ## Settings
 
 There is no settings window yet. The engine reads `~/.config/likhon/settings.json`, the same names as the Windows

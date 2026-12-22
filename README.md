@@ -102,6 +102,9 @@ The word you are typing is underlined. `Up` and `Down` move in the suggestion li
 Ubuntu 24.04 and in a Fedora 44 container with IBus 1.5; Wayland, KDE, Qt apps, Firefox and Chrome
 are still to be checked.
 
+To remove it, run `sudo apt remove ibus-likhon` (Debian and Ubuntu) or `sudo dnf remove ibus-likhon` (Fedora). Removing
+the package leaves your learned words in your home folder; run `likhon-delete-words` first if you want them gone too.
+
 ## Settings
 
 On **Windows**, everything is in the Settings window (tray icon → Open settings). Layouts, themes, the dictionary
@@ -179,10 +182,16 @@ cd Linux
 ./tests/headless-typing.sh        # types through a real ibus-daemon on a virtual display
 ./build-deb.sh                    # Product/Linux/ibus-likhon_<version>_amd64.deb
 ./build-rpm.sh                    # Product/Linux/ibus-likhon-<version>-1.fc44.x86_64.rpm
-
-The headless test also needs `ibus`, `ibus-gtk3`, `xorg-x11-server-Xvfb`, `xdotool`, `dbus-x11`,
-`python3-gobject`, `gtk3` and `setxkbmap`.
 ```
+
+Run `build-deb.sh` on Debian or Ubuntu and `build-rpm.sh` on Fedora; each writes `Product/Linux/SHA256SUMS.txt` for
+the packages in that folder. On Fedora, the `rust` and `cargo` packages are enough; you do not need rustup. The RPM's
+`.fc44` comes from the Fedora release it is built on.
+
+The headless test also needs, on Debian and Ubuntu: `ibus`, `ibus-gtk3`, `xvfb`, `xdotool`, `dbus-x11`, `python3-gi`
+and `gir1.2-gtk-3.0`; on Fedora: `ibus`, `ibus-gtk3`, `xorg-x11-server-Xvfb`, `xdotool`, `dbus-x11`,
+`python3-gobject`, `gtk3` and `setxkbmap`. `LIKHON_INSTALLED=1 ./tests/headless-typing.sh` runs the same test against
+the installed package instead of the build folder.
 
 **Mac** (Xcode command line tools):
 
