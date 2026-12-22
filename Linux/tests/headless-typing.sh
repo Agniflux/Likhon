@@ -70,6 +70,12 @@ typed "zzqxz " >/dev/null
 stop_entry
 if [ -n "$(learned)" ]; then echo "PASS  a finished word is learned: [$(learned)]"; else echo "FAIL  nothing learned"; fail=1; fi
 
+# Focus moves away in the middle of a word: the word is typed once.
+start_entry --two
+xdotool type --delay 120 "ami"; sleep 0.5; kill -USR1 "$entry_pid"; sleep 1
+check "focus out in a word types it once" "$(cat "$work/text.txt")" "আমি"
+stop_entry
+
 # 2. Settings file: colon stays a colon, Bangla digits on.
 printf '{"typing.visarga": false, "typing.bangla_digits": true}' > "$XDG_CONFIG_HOME/likhon/settings.json"
 start_entry

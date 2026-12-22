@@ -93,6 +93,11 @@ a password box. The installed `.deb` passes the same run.
 In a Fedora 44 container with IBus 1.5.34: the source build, the installed `.rpm` and the headless typing test pass.
 In a Fedora 44 container with Fcitx5 5.1.23: the addon source build, the installed `.rpm` and `tests/fcitx5-typing.sh` pass.
 
+Ubuntu 24.04 with IBus 1.5.29 and Fcitx5 5.1.7 (2026-12-22): the IBus test from the build folder and from the installed
+`likhon-common` and `ibus-likhon` `.deb`s, an upgrade from the single 0.2.1 `.deb`, and the Fcitx5 addon built from
+source and installed by hand with `tests/fcitx5-typing.sh`. Both tests check that moving the focus away in the middle
+of a word types it exactly once.
+
 ## Not done or not checked
 
 - Wayland, KDE, Qt apps, Firefox and Chrome, and a real look at the candidate window.

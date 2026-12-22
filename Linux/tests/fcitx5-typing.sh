@@ -116,6 +116,16 @@ dirperm="$(stat -c %a "$XDG_DATA_HOME/likhon" 2>/dev/null)"
 dbperm="$(stat -c %a "$XDG_DATA_HOME/likhon/user.sqlite" 2>/dev/null)"
 if [ "$dirperm" = 700 ] && [ "$dbperm" = 600 ]; then echo "PASS  words database is private"; else echo "FAIL  words database permissions: dir=[$dirperm] db=[$dbperm]"; fail=1; fi
 
+# Focus moves away in the middle of a word: the word is typed once. Fcitx5 (or the GTK client) already commits the
+# shown preedit at focus-out, so the addon must not commit it a second time.
+start_entry --two
+xdotool type --delay 120 "ami"
+sleep 0.5
+kill -USR1 "$entry_pid"
+sleep 1
+check "focus out in a word types it once" "$(cat "$work/text.txt")" "আমি"
+stop_entry
+
 # 2. Settings file: colon stays a colon, Bangla digits on.
 printf '{"typing.visarga": false, "typing.bangla_digits": true}' >"$XDG_CONFIG_HOME/likhon/settings.json"
 start_entry
