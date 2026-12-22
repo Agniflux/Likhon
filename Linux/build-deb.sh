@@ -69,6 +69,8 @@ EOF
 chmod 0644 "$ibus/usr/share/doc/$ibus_pkg/copyright"
 
 common_size_kb="$(du -sk "$common/usr" | cut -f1)"
+# Up to 0.2.1, ibus-likhon carried /usr/bin/likhon-delete-words itself. Replaces lets this package take the file over
+# when someone upgrades from that single package, instead of dpkg stopping with "trying to overwrite".
 cat >"$common/DEBIAN/control" <<EOF
 Package: $common_pkg
 Version: $version
@@ -76,6 +78,7 @@ Section: utils
 Priority: optional
 Architecture: all
 Recommends: fonts-noto-core, zenity | kdialog
+Replaces: ibus-likhon (<= $version)
 Installed-Size: $common_size_kb
 Maintainer: Agniflux Enterprise <info@agniflux.com>
 Homepage: https://likhon.agniflux.com
