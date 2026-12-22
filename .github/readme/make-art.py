@@ -373,7 +373,7 @@ def home_hero(c):
     b.append(text(SEMI, 'Free Bangla keyboard for Windows, Mac and Linux', 15, px, Y + 46, c['accent']))
     b.append(text(BOLD, 'লিখি ইচ্ছেমতো', 50, px, Y + 112, c['ink']))
     p, n = para(REG, 'Type Bangla in any app on Windows, Mac and Linux. Free for everyone and private, with no paid '
-                     'tiers and no caps. On Windows there is nothing to install and no admin rights are needed.',
+                     'tiers and no caps. On Windows, the Portable version needs no install and no admin rights.',
                 17, px, Y + 152, CW - 64, 26, c['muted'])
     b.append(p)
     ty = Y + 152 + n * 26 + 8
@@ -393,7 +393,7 @@ def home_hero(c):
 
 def promises(c, icons):
     items = [('lock', 'Private', 'Nothing you type leaves your computer.'),
-             ('shield-check', 'No install, no admin', 'On Windows, Portable runs from any folder, even at work.'),
+             ('shield-check', 'Portable on Windows', 'One file with no install and no admin rights. It runs from any folder, even at work.'),
              ('hand-heart', 'Free for everyone', 'No paid tiers, no caps, nothing locked.'),
              ('keyboard', 'Your layout', 'Phonetic, Probhat and Jatiya built in; UniJoy, Khipro, Munir and more from the library on Windows.')]
     W, H = 1200, 200

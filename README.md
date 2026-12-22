@@ -27,7 +27,7 @@
 
 </div>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/promises.svg"><img src=".github/readme/light/promises.svg" width="1200" alt="Private. No install, no admin. Free for everyone. Your layout."></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/promises.svg"><img src=".github/readme/light/promises.svg" width="1200" alt="Private. Portable on Windows, with no install and no admin rights. Free for everyone. Your layout."></picture></p>
 
 > [!IMPORTANT]
 > Everything in Likhon is **alpha**: it works and we use it, and it still has rough edges. What is not done yet is in
