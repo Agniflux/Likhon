@@ -81,7 +81,9 @@ static void show(IBusLikhonEngine *e, const char *commit, const char *preedit) {
     if (preedit && *preedit) {
         IBusText *t = ibus_text_new_from_string(preedit);
         ibus_text_append_attribute(t, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, -1);
-        ibus_engine_update_preedit_text(engine, t, g_utf8_strlen(preedit, -1), TRUE);
+        /* COMMIT mode: when the text box loses focus, IBus types the word as shown. A commit from the engine at
+         * that point arrives after the focus has gone and is lost. */
+        ibus_engine_update_preedit_text_with_mode(engine, t, g_utf8_strlen(preedit, -1), TRUE, IBUS_ENGINE_PREEDIT_COMMIT);
     } else {
         ibus_engine_hide_preedit_text(engine);
     }
@@ -195,7 +197,13 @@ static void set_content_type(IBusEngine *engine, guint purpose, guint hints) {
 }
 
 static void focus_out(IBusEngine *engine) {
-    end_word((IBusLikhonEngine *)engine);
+    /* IBus has already typed the word shown (the preedit is in COMMIT mode); end it here so it is learned, and do not
+     * type it again. */
+    IBusLikhonEngine *e = (IBusLikhonEngine *)engine;
+    const char *commit = NULL, *preedit = NULL;
+    likhon_session_reset(e->session, &commit, &preedit);
+    ibus_engine_hide_preedit_text(engine);
+    ibus_engine_hide_lookup_table(engine);
 }
 
 static void reset(IBusEngine *engine) {
