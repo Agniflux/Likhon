@@ -326,9 +326,211 @@ def cta(c):
             f'aria-label="Start typing Bangla at likhon.agniflux.com"><title>Start typing Bangla</title>{"".join(b)}</svg>\n')
 
 
+def wrap(face, s, size, maxw):
+    out, line = [], ''
+    for w in s.split(' '):
+        t = (line + ' ' + w).strip()
+        if line and face.width(t, size) > maxw:
+            out.append(line)
+            line = w
+        else:
+            line = t
+    return out + [line]
+
+
+def para(face, s, size, x, y, maxw, lh, fill):
+    lines = wrap(face, s, size, maxw)
+    return ''.join(text(face, l, size, x, y + i * lh, fill) for i, l in enumerate(lines)), len(lines)
+
+
+def splash_data():
+    """The homepage artwork (Reference/design-v2/assets/splash.png), cropped and made small enough to embed."""
+    import base64, io
+    from PIL import Image
+    im = Image.open(ROOT / 'Reference/design-v2/assets/splash.png').convert('RGB')
+    w, h = im.size
+    im = im.resize((1400, round(h * 1400 / w)), Image.LANCZOS)
+    top = max(0, (im.size[1] - 700) // 2 + 40)
+    im = im.crop((0, top, 1400, top + 700))
+    buf = io.BytesIO()
+    im.save(buf, 'JPEG', quality=80, optimize=True, progressive=True)
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+SPLASH = None
+
+
+def home_hero(c):
+    """The homepage hero: the artwork, and the card with the promise and a phonetic example."""
+    global SPLASH
+    SPLASH = SPLASH or splash_data()
+    W, H = 1200, 600
+    b = [f'<image href="{SPLASH}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="xMinYMid slice"/>']
+    X, Y, CW, CH = 610, 64, 546, 472
+    b.append(f'<rect x="{X}" y="{Y + 10}" width="{CW}" height="{CH}" rx="18" fill="#000" opacity="0.12"/>')
+    b.append(f'<rect x="{X}" y="{Y}" width="{CW}" height="{CH}" rx="18" fill="{c["surface"]}"/>')
+    px = X + 32
+    b.append(text(SEMI, 'Free Bangla keyboard for Windows, Mac and Linux', 15, px, Y + 46, c['accent']))
+    b.append(text(BOLD, 'লিখি ইচ্ছেমতো', 50, px, Y + 112, c['ink']))
+    p, n = para(REG, 'Type Bangla in any app on Windows, Mac and Linux. Free for everyone and private, with no paid '
+                     'tiers and no caps. On Windows there is nothing to install and no admin rights are needed.',
+                17, px, Y + 152, CW - 64, 26, c['muted'])
+    b.append(p)
+    ty = Y + 152 + n * 26 + 8
+    b.append(f'<rect x="{px}" y="{ty}" width="{CW - 64}" height="118" rx="12" fill="{c["surface2"]}" stroke="{c["line"]}"/>')
+    b.append(f'<path d="M{px} {ty + 34}H{px + CW - 64}" stroke="{c["line"]}"/>')
+    b.append(text(REG, 'Try it: type Bangla with English letters', 13, px + 14, ty + 22, c['muted']))
+    b.append(text(SEMI, 'Phonetic', 13, px + CW - 78, ty + 22, c['accent'], 'end'))
+    b.append(text(REG, 'amar sOnar bangla, ami tOmay bhalobasi', 16, px + 14, ty + 62, c['muted']))
+    b.append(text(REG, 'আমার সোনার বাংলা, আমি তোমায় ভালবাসি', 25, px + 14, ty + 100, c['ink']))
+    ly = ty + 118 + 34
+    b.append(text(REG, 'Likhon runs on your computer. Nothing you type is sent anywhere.', 14, px, ly, c['muted']))
+    b.append(text(REG, 'Version 0.2.2 · alpha · free and open source (MPL-2.0)', 13, px, ly + 32, c['muted']))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="লিখি ইচ্ছেমতো. Free Bangla keyboard for Windows, Mac and Linux."><title>Likhon: লিখি ইচ্ছেমতো</title>'
+            f'<clipPath id="r"><rect width="{W}" height="{H}" rx="20"/></clipPath><g clip-path="url(#r)">{"".join(b)}</g></svg>\n')
+
+
+def promises(c, icons):
+    items = [('lock', 'Private', 'Nothing you type leaves your computer.'),
+             ('shield-check', 'No install, no admin', 'On Windows, Portable runs from any folder, even at work.'),
+             ('hand-heart', 'Free for everyone', 'No paid tiers, no caps, nothing locked.'),
+             ('keyboard', 'Your layout', 'Phonetic, Probhat and Jatiya built in; UniJoy, Khipro, Munir and more from the library on Windows.')]
+    W, H = 1200, 200
+    b = []
+    for i, (ic, t, d) in enumerate(items):
+        x = 40 + i * 286
+        b.append(inline_icon(icons[ic], x, 38, 1.25))
+        b.append(text(SEMI, t, 20, x + 42, 60, c['ink']))
+        p, _ = para(REG, d, 17, x + 42, 92, 226, 25, c['muted'])
+        b.append(p)
+    return svg(W, H, 'Private. No install, no admin. Free for everyone. Your layout.', ''.join(b), c)
+
+
+def on_screen(c, icons):
+    """It looks like this on your screen: the bar, a word being fixed, and four things Likhon does."""
+    W, H = 1200, 430
+    b = [text(SEMI, 'It looks like this on your screen', 30, 48, 78, c['ink'])]
+    p, n = para(REG, 'A small bar shows whether you are typing বাংলা or English. Suggestions follow your cursor and fix '
+                     'common misspellings.', 18, 48, 118, 500, 28, c['muted'])
+    b.append(p)
+    pts = [('phonetic', 'Phonetic typing', 'that guesses the word you meant.'),
+           ('spell-check', 'Autocorrect', 'for common misspellings, which you can edit.'),
+           ('unicode-convert', 'Bijoy and Proshika', 'converted both ways, on Windows.'),
+           ('library', 'Community library', 'of layouts and themes, on Windows.')]
+    for i, (ic, t, d) in enumerate(pts):
+        y = 118 + n * 28 + 30 + i * 44
+        b.append(inline_icon(icons[ic], 48, y - 18, 1.0))
+        b.append(text(SEMI, t, 17, 84, y, c['ink']))
+        b.append(text(REG, d, 17, 84 + SEMI.width(t + ' ', 17), y, c['muted']))
+    # the panel
+    X, Y, PW, PH = 610, 36, 554, 358
+    b.append(f'<rect x="{X}" y="{Y}" width="{PW}" height="{PH}" rx="18" fill="{c["surface2"]}" stroke="{c["line"]}"/>')
+    # the bar
+    bx, by = X + 28, Y + 28
+    b.append(f'<rect x="{bx}" y="{by}" width="232" height="44" rx="12" fill="{c["surface"]}" stroke="{c["line"]}"/>')
+    b.append(f'<rect x="{bx + 12}" y="{by + 11}" width="22" height="22" rx="6" fill="{c["accent"]}"/>' + mark(bx + 12, by + 11, 22, c['on']))
+    b.append(f'<rect x="{bx + 42}" y="{by + 8}" width="58" height="28" rx="8" fill="{c["sel"]}"/>')
+    b.append(text(SEMI, 'বাংলা', 16, bx + 71, by + 28, c['accent'], 'middle'))
+    b.append(text(REG, 'Phonetic', 15, bx + 112, by + 27, c['ink']))
+    b.append(f'<path d="M{bx + 182} {by + 19}l4 4 4-4" stroke="{c["muted"]}" stroke-width="1.5" fill="none" stroke-linecap="round"/>')
+    b.append(inline_icon(icons['settings'], bx + 200, by + 12, 0.83))
+    # the field
+    fx, fy = X + 28, Y + 92
+    b.append(f'<rect x="{fx}" y="{fy}" width="{PW - 56}" height="236" rx="14" fill="{c["surface"]}" stroke="{c["line"]}"/>')
+    before = 'আমাদের গ্রামের নাম '
+    b.append(text(REG, before + 'বিগ্যান', 22, fx + 20, fy + 42, c['ink']))
+    x1 = fx + 20 + REG.width(before, 22)
+    w1 = REG.width('বিগ্যান', 22)
+    b.append(f'<rect x="{x1:.1f}" y="{fy + 48}" width="{w1:.1f}" height="2" rx="1" fill="{c["accent"]}"/>')
+    b.append(f'<rect x="{x1 + w1 + 3:.1f}" y="{fy + 20}" width="2" height="28" rx="1" fill="{c["ink"]}"/>')
+    lx, ly = fx + 20, fy + 64
+    b.append(f'<rect x="{lx}" y="{ly}" width="236" height="154" rx="10" fill="{c["surface"]}" stroke="{c["line"]}"/>')
+    b.append(text(REG, 'bigyan', 13, lx + 12, ly + 21, c['muted']))
+    b.append(f'<path d="M{lx} {ly + 32}H{lx + 236}" stroke="{c["line"]}"/>')
+    for i, (num, word) in enumerate([('১', 'বিজ্ঞান'), ('২', 'বিগ্যান'), ('৩', 'বিজ্ঞানী')]):
+        y = ly + 38 + i * 38
+        if i == 0:
+            b.append(f'<rect x="{lx + 5}" y="{y}" width="226" height="34" rx="7" fill="{c["sel"]}"/>')
+            b.append(text(REG, 'auto', 12, lx + 222, y + 15, c['muted'], 'end'))
+        b.append(text(REG, num, 13, lx + 18, y + 23, c['muted'], 'middle'))
+        b.append(text(REG, word, 20, lx + 36, y + 25, c['ink']))
+    return svg(W, H, 'It looks like this on your screen: a small bar shows বাংলা or English, and suggestions fix বিগ্যান to বিজ্ঞান', ''.join(b), c)
+
+
+def steps(c):
+    W, H = 1200, 250
+    b = [text(SEMI, 'Start typing Bangla in a minute', 30, 48, 66, c['ink']),
+         text(REG, 'On Windows. The Mac and Linux steps are under Install.', 16, 1152, 66, c['muted'], 'end')]
+    items = [('Download one file', 'Portable runs from any folder. Nothing to install.'),
+             ('Press F12', 'The bar turns to বাংলা. Press again for English.'),
+             ('Type in any app', 'Word, Chrome, Facebook, email: everywhere.')]
+    for i, (t, d) in enumerate(items):
+        x = 48 + i * 376
+        b.append(f'<rect x="{x}" y="100" width="352" height="116" rx="16" fill="{c["surface"]}" stroke="{c["line"]}" stroke-width="1.5"/>')
+        b.append(f'<circle cx="{x + 38}" cy="140" r="17" fill="{c["accent"]}"/>')
+        b.append(text(BOLD, str(i + 1), 17, x + 38, 146, c['on'], 'middle'))
+        b.append(text(SEMI, t, 20, x + 68, 147, c['ink']))
+        p, _ = para(REG, d, 16, x + 24, 184, 310, 22, c['muted'])
+        b.append(p)
+    return svg(W, H, 'Start typing Bangla in a minute: download one file, press F12, type in any app', ''.join(b), c)
+
+
+def numbers(c):
+    W, H = 1200, 140
+    items = [('836,000', 'words in the dictionary', c['accent']), ('3', 'systems: Windows, Mac and Linux', c['amber']),
+             ('0', 'bytes of your typing sent anywhere', c['red'])]
+    b = []
+    for i, (n, l, col) in enumerate(items):
+        x = 48 + i * 376
+        b.append(f'<rect x="{x}" y="34" width="4" height="74" rx="2" fill="{col}"/>')
+        b.append(text(BOLD, n, 40, x + 20, 78, c['ink']))
+        b.append(text(REG, l, 17, x + 20, 104, c['muted']))
+    return svg(W, H, '836,000 words in the dictionary; 3 systems; 0 bytes of your typing sent anywhere', ''.join(b), c)
+
+
+def privacy(c, icons):
+    W, H = 1200, 400
+    b = [f'<rect x="24" y="24" width="{W - 48}" height="190" rx="18" fill="{c["sel"]}"/>',
+         inline_icon(icons['shield-check'], 56, 56, 1.4),
+         text(SEMI, 'Your typing stays on your computer', 26, 104, 82, c['ink'])]
+    p, _ = para(REG, 'Likhon never sends what you type. It goes online only when you check for updates, open the '
+                     'library, download the dictionary or donate words, and the website uses no tracking cookies.',
+                17, 104, 116, 500, 26, c['ink'])
+    b.append(p)
+    for i, t in enumerate(['No analytics or tracking cookies', 'Download counts are totals only',
+                           'Word donation is opt-in and anonymous', 'Updates only when you check']):
+        y = 76 + i * 34
+        b.append(inline_icon(icons['check'], 660, y - 16, 0.83))
+        b.append(text(REG, t, 17, 690, y, c['ink']))
+    # where your typing goes
+    b.append(text(SEMI, 'Where your typing goes', 20, 48, 266, c['ink']))
+    boxes = [('keyboard', 'Your keyboard'), ('feather', 'Likhon, on your PC'), ('app-window', 'The app you type in')]
+    x = 48
+    for i, (ic, t) in enumerate(boxes):
+        w = REG.width(t, 16) + 40
+        hl = i == 1
+        b.append(f'<rect x="{x}" y="288" width="{w:.0f}" height="76" rx="12" fill="{c["surface"]}" stroke="{c["accent"] if hl else c["line"]}" stroke-width="1.5"/>')
+        if ic == 'feather':
+            b.append(f'<rect x="{x + w / 2 - 13:.1f}" y="300" width="26" height="26" rx="7" fill="{c["accent"]}"/>' + mark(x + w / 2 - 13, 300, 26, c['on']))
+        else:
+            b.append(inline_icon(icons[ic], x + w / 2 - 12, 301, 1.0))
+        b.append(text(REG, t, 16, x + w / 2, 350, c['ink'], 'middle'))
+        x += w
+        if i < 2:
+            b.append(arrow(x + 10, x + 46, 326, c))
+            x += 56
+    nx = x + 40
+    nw = REG.width('Never to the internet', 16) + 64
+    b.append(f'<rect x="{nx}" y="300" width="{nw:.0f}" height="52" rx="12" fill="none" stroke="{c["red"]}" stroke-width="1.5" stroke-dasharray="5 4"/>')
+    b.append(inline_icon(icons['ban'], nx + 16, 314, 1.0))
+    b.append(text(REG, 'Never to the internet', 16, nx + 48, 332, c['red']))
+    return svg(W, H, 'Your typing stays on your computer: from your keyboard to Likhon on your PC to the app you type in, never to the internet', ''.join(b), c)
+
+
 ICONS = ['wand-sparkles', 'phonetic', 'list', 'keyboard', 'user', 'bangla-digits', 'legacy-mark', 'wrench', 'smile',
          'command', 'palette', 'wifi-off', 'download', 'monitor', 'terminal', 'settings', 'file-down', 'code', 'columns',
-         'book-open', 'shield-check', 'hand-heart', 'app-window', 'layout', 'list-checks', 'scale', 'languages', 'play']
+         'book-open', 'shield-check', 'hand-heart', 'app-window', 'layout', 'list-checks', 'scale', 'languages', 'play', 'lock', 'spell-check', 'unicode-convert', 'library', 'check', 'ban']
 
 for theme, c in THEMES.items():
     d = OUT / theme
@@ -336,11 +538,15 @@ for theme, c in THEMES.items():
     icons = icon_svgs(ICONS, c['accent'], c['sel'])
     for name, s in icons.items():
         (d / 'icons' / f'{name}.svg').write_text(s, encoding='utf-8')
-    (d / 'typing.svg').write_text(typing(c), encoding='utf-8')
+    for f in d.glob('*.svg'):
+        f.unlink()
+    (d / 'home.svg').write_text(home_hero(c), encoding='utf-8')
+    (d / 'promises.svg').write_text(promises(c, icons), encoding='utf-8')
+    (d / 'on-screen.svg').write_text(on_screen(c, icons), encoding='utf-8')
+    (d / 'steps.svg').write_text(steps(c), encoding='utf-8')
+    (d / 'numbers.svg').write_text(numbers(c), encoding='utf-8')
+    (d / 'privacy.svg').write_text(privacy(c, icons), encoding='utf-8')
     (d / 'platforms.svg').write_text(platforms(c, icons), encoding='utf-8')
-    (d / 'hero.svg').write_text(hero(c), encoding='utf-8')
-    (d / 'features.svg').write_text(features(c, icons), encoding='utf-8')
-    (d / 'stats.svg').write_text(stats(c), encoding='utf-8')
     (d / 'colours.svg').write_text(swatches(c, theme), encoding='utf-8')
     (d / 'start.svg').write_text(cta(c), encoding='utf-8')
     white = icon_svgs(['monitor', 'command', 'terminal'], c['on'], c['accent'])

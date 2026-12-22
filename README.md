@@ -1,6 +1,6 @@
 <a id="top"></a>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/hero.svg"><img src=".github/readme/light/hero.svg" width="1200" alt="Likhon, লিখন: free Bangla typing for Windows, macOS and Linux. Type likhi and get লিখি, with suggestions."></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/home.svg"><img src=".github/readme/light/home.svg" width="1200" alt="লিখি ইচ্ছেমতো. Free Bangla keyboard for Windows, Mac and Linux: type amar sOnar bangla and get আমার সোনার বাংলা"></picture></p>
 
 <p align="center">
 <a href="https://likhon.agniflux.com/windows"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/get-windows.svg"><img src=".github/readme/light/get-windows.svg" width="262" alt="Download for Windows"></picture></a>
@@ -27,7 +27,7 @@
 
 </div>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/stats.svg"><img src=".github/readme/light/stats.svg" width="1200" alt="836,000 words in the dictionary; 3 systems plus the website; 1 typing engine, in Rust; 0 accounts or trackers"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/promises.svg"><img src=".github/readme/light/promises.svg" width="1200" alt="Private. No install, no admin. Free for everyone. Your layout."></picture></p>
 
 > [!IMPORTANT]
 > Everything in Likhon is **alpha**: it works and we use it, and it still has rough edges. What is not done yet is in
@@ -39,16 +39,15 @@ Free Bangla typing. You write English letters (`ami`) and Likhon gives you Bangl
 you type, and learns the words you use. There is no account, no tracking and no paid tier, and the same Rust typing
 engine runs on all three systems and in the browser tools on the website.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/typing.svg"><img src=".github/readme/light/typing.svg" width="1200" alt="You type ami in English letters; Likhon writes আমি and lists suggestions under it"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/on-screen.svg"><img src=".github/readme/light/on-screen.svg" width="1200" alt="It looks like this on your screen: a small bar shows বাংলা or English, and suggestions fix বিগ্যান to বিজ্ঞান"></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/steps.svg"><img src=".github/readme/light/steps.svg" width="1200" alt="Start typing Bangla in a minute: download one file, press F12, type in any app"></picture></p>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/numbers.svg"><img src=".github/readme/light/numbers.svg" width="1200" alt="836,000 words in the dictionary; 3 systems; 0 bytes of your typing sent anywhere"></picture></p>
 
 <a id="features"></a>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wand-sparkles.svg"><img src=".github/readme/light/icons/wand-sparkles.svg" width="20" height="20" alt=""></picture> Everything you need to write Bangla
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/features.svg"><img src=".github/readme/light/features.svg" width="1200" alt="Features: phonetic typing, suggestions, fixed layouts, learns your words, digits and punctuation, private, old fonts, tools, Win+Space keyboard, emoji by name, themes and two languages, offline by default"></picture></p>
-
-<details>
-<summary><b>Every feature in detail</b></summary>
 
 | Feature | What it does |
 | --- | --- |
@@ -63,8 +62,6 @@ engine runs on all three systems and in the browser tools on the website.
 | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/list-checks.svg"><img src=".github/readme/light/icons/list-checks.svg" width="16" height="16" alt=""></picture>&nbsp;**Windows keyboard list**<br>*Windows* | Add Likhon to `Win` + `Space` from any copy, so it works in every app and shows its own suggestions. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/palette.svg"><img src=".github/readme/light/icons/palette.svg" width="16" height="16" alt=""></picture>&nbsp;**Themes and languages**<br>*Windows* | Default, Paper and Green, each light and dark, and an English and Bangla interface that switches at once. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/wifi-off.svg"><img src=".github/readme/light/icons/wifi-off.svg" width="16" height="16" alt=""></picture>&nbsp;**Offline by default** | Likhon uses the internet only when you ask it to (check for updates, open the library, download the dictionary, donate words). No telemetry and no background connections. |
-
-</details>
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/layout.svg"><img src=".github/readme/light/icons/layout.svg" width="20" height="20" alt=""></picture> One engine, everywhere
 
@@ -352,6 +349,8 @@ in `SOURCE.md`. `words.sqlite` beside it is the Avro-only part (159,380 words); 
 when it exists and fall back to the smaller file when it does not.
 
 ## <picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/icons/shield-check.svg"><img src=".github/readme/light/icons/shield-check.svg" width="20" height="20" alt=""></picture> Privacy
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/dark/privacy.svg"><img src=".github/readme/light/privacy.svg" width="1200" alt="Your typing stays on your computer: from your keyboard to Likhon on your PC to the app you type in, never to the internet"></picture></p>
 
 What you type stays on your computer. It is not sent anywhere and not written to a log. Likhon uses the internet only
 when you ask it to, and it does nothing in the background.
