@@ -34,7 +34,7 @@ struct _IBusLikhonEngineClass {
 GType ibus_likhon_engine_get_type(void);
 G_DEFINE_TYPE(IBusLikhonEngine, ibus_likhon_engine, IBUS_TYPE_ENGINE)
 
-#define DICTIONARY_PATH "/usr/share/ibus-likhon/words.sqlite"
+#define DICTIONARY_PATH "/usr/share/likhon/words.sqlite"
 
 /* ~/.config/likhon/settings.json (the same names as the Windows app's settings.json). Read when the engine starts
  * and again at each focus-in if the file changed, so an edit applies without restarting IBus. */
@@ -114,7 +114,7 @@ static void ask_agreement_once(void) {
         return;
     asked = TRUE;
     const char *libexec = g_getenv("LIKHON_LIBEXEC");
-    gchar *tool = g_build_filename(libexec ? libexec : "/usr/lib/ibus-likhon", "likhon-agreement", NULL);
+    gchar *tool = g_build_filename(libexec ? libexec : "/usr/libexec/likhon", "likhon-agreement", NULL);
     gchar *argv[] = {tool, NULL};
     g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
     g_free(tool);

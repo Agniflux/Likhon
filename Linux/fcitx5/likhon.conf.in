@@ -1,0 +1,8 @@
+[Addon]
+Name=Likhon
+Category=InputMethod
+Version=@LIKHON_VERSION@
+Library=liblikhon
+Type=SharedLibrary
+OnDemand=False
+Configurable=False
