@@ -6,7 +6,7 @@ members = ["app", "tsf", "crates/likhon-engine", "crates/likhon-ffi", "crates/li
 exclude = ["crates/likhon-wasm"]
 
 [workspace.package]
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 publish = false
 # Likhon's own code: Mozilla Public License 2.0 (owner decision 2026-10-24; LICENSING.md section 1).

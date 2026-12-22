@@ -5,8 +5,8 @@
 1 ICON "../assets/icons/likhon.ico"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,2,1,0
-PRODUCTVERSION 0,2,1,0
+FILEVERSION 0,2,2,0
+PRODUCTVERSION 0,2,2,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_DLL
 BEGIN
@@ -16,8 +16,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Likhon Bangla keyboard (text service)"
       VALUE "ProductName", "Likhon"
-      VALUE "FileVersion", "0.2.1"
-      VALUE "ProductVersion", "0.2.1"
+      VALUE "FileVersion", "0.2.2"
+      VALUE "ProductVersion", "0.2.2"
       VALUE "OriginalFilename", "likhon_tsf.dll"
     END
   END

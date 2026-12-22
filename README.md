@@ -2,7 +2,7 @@
 
 <img src="Reference/design-v2/assets/likhon-icon.svg" width="120" alt="Likhon">
 
-**Version 0.2.1** · alpha · [MPL-2.0](LICENSE)
+**Version 0.2.2** · alpha · [MPL-2.0](LICENSE)
 
 **Supported systems**
 
