@@ -1073,7 +1073,7 @@ dependencies = [
 
 [[package]]
 name = "likhon"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "embed-resource",
  "likhon-engine",
@@ -1090,7 +1090,7 @@ dependencies = [
 
 [[package]]
 name = "likhon-engine"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "okkhor",
  "serde_json",
@@ -1098,7 +1098,7 @@ dependencies = [
 
 [[package]]
 name = "likhon-ffi"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "likhon-engine",
  "likhon-store",
@@ -1107,22 +1107,22 @@ dependencies = [
 
 [[package]]
 name = "likhon-packs"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "likhon-store"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "rusqlite",
 ]
 
 [[package]]
 name = "likhon-text"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "likhon-tsf"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "embed-resource",
  "likhon-engine",

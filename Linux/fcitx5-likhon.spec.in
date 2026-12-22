@@ -1,0 +1,46 @@
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+# not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# Fedora RPM package for Likhon's Fcitx5 addon. build-rpm-fcitx5.sh replaces @RPM_VERSION@ and stages
+# the payload in the RPM source directory.
+# The addon is prebuilt outside rpmbuild, so debuginfo is useless.
+%global debug_package %{nil}
+
+Name:           fcitx5-likhon
+Version:        @RPM_VERSION@
+Release:        1%{?dist}
+Summary:        Likhon Bangla phonetic typing for Fcitx5
+# The addon links MIT and Apache-2.0 crates, and their notices are in the
+# likhon-common licence directory.
+License:        MPL-2.0
+URL:            https://likhon.agniflux.com
+Requires:       fcitx5 >= 5.1
+# The dictionary, the agreement texts and helper, and the licence notices.
+Requires:       likhon-common = %{version}-%{release}
+# The GTK integration makes the addon available in GTK applications.
+Recommends:     fcitx5-gtk
+
+%description
+Likhon, free Bangla phonetic typing for Fcitx5. Type Bangla with English
+letters (ami -> আমি). Uses the same engine and dictionary as the IBus
+package. Nothing you type is sent anywhere. Learned words stay on your
+computer.
+
+%prep
+# Nothing to unpack: build-rpm-fcitx5.sh already placed the payload in the source directory.
+
+%build
+# Nothing to build: the addon is prebuilt by ./build-fcitx5.sh before rpmbuild runs.
+
+%install
+rm -rf "%{buildroot}"
+cp -a "%{_sourcedir}/tree/." "%{buildroot}/"
+
+%files
+%defattr(-,root,root,-)
+%{_libdir}/fcitx5/liblikhon.so
+/usr/share/fcitx5/addon/likhon.conf
+/usr/share/fcitx5/inputmethod/likhon.conf
+
+%changelog
+* Fri Nov 27 2026 Agniflux Enterprise <info@agniflux.com> - @RPM_VERSION@-1
+- Fedora RPM package.

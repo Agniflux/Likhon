@@ -1,0 +1,59 @@
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+# not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# Fedora RPM package for the data shared by Likhon's input methods. build-rpm.sh replaces @RPM_VERSION@ and stages
+# the payload in the RPM source directory.
+
+Name:           likhon-common
+Version:        @RPM_VERSION@
+Release:        1%{?dist}
+Summary:        Shared data for Likhon input methods
+License:        MPL-2.0
+URL:            https://likhon.agniflux.com
+BuildArch:      noarch
+# Any Bangla font; Fedora resolves it to default-fonts-bn.
+Requires:       font(:lang=bn)
+# The first-run agreement blocks typing until it is accepted, and Fedora does
+# not install a dialog by default.
+Requires:       zenity
+
+%description
+Shared data for the Likhon input methods: the dictionary, the agreement
+texts and the helper that shows them, the command that deletes learned
+words, and the licence notices.
+
+%prep
+# Nothing to unpack: build-rpm.sh already placed the payload in the source directory.
+
+%build
+# Nothing to build: the payload is data.
+
+%install
+rm -rf "%{buildroot}"
+cp -a "%{_sourcedir}/tree-common/." "%{buildroot}/"
+
+%files
+%defattr(-,root,root,-)
+%dir /usr/share/likhon
+%dir /usr/libexec/likhon
+%dir /usr/share/licenses/likhon-common
+%dir /usr/share/doc/likhon-common
+/usr/share/likhon/agreement.en.txt
+/usr/share/likhon/agreement.bn.txt
+/usr/share/likhon/words.sqlite
+%license /usr/share/likhon/LICENSE
+/usr/share/likhon/SOURCE.md
+/usr/libexec/likhon/likhon-agreement
+/usr/bin/likhon-delete-words
+%license /usr/share/licenses/likhon-common/LICENSE
+%license /usr/share/licenses/likhon-common/NOTICE
+%license /usr/share/licenses/likhon-common/NOTICES.md
+%license /usr/share/licenses/likhon-common/NOTICE.txt
+%license /usr/share/licenses/likhon-common/avro-keyboard-MPL-2.0.txt
+%license /usr/share/licenses/likhon-common/khipro-MIT.txt
+%license /usr/share/licenses/likhon-common/unicode-cldr.txt
+%license /usr/share/licenses/likhon-common/rust-crates.txt
+%doc /usr/share/doc/likhon-common/SOURCE-OFFER.txt
+
+%changelog
+* Fri Nov 27 2026 Agniflux Enterprise <info@agniflux.com> - @RPM_VERSION@-1
+- Fedora RPM package.

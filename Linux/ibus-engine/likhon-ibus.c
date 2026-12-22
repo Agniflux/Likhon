@@ -23,7 +23,8 @@ struct _IBusLikhonEngine {
     IBusEngine parent;
     LikhonSession *session;
     IBusLookupTable *table;
-    gint64 settings_mtime; /* of ~/.config/likhon/settings.json when last read; 0 = none */
+    gint64 settings_mtime; /* of ~/.config/likhon/settings.json when last read, in nanoseconds; 0 = none */
+    gboolean in_word;      /* a word is being typed (the preedit is showing) */
 };
 
 struct _IBusLikhonEngineClass {
@@ -34,16 +35,17 @@ struct _IBusLikhonEngineClass {
 GType ibus_likhon_engine_get_type(void);
 G_DEFINE_TYPE(IBusLikhonEngine, ibus_likhon_engine, IBUS_TYPE_ENGINE)
 
-#define DICTIONARY_PATH "/usr/share/ibus-likhon/words.sqlite"
+#define DICTIONARY_PATH "/usr/share/likhon/words.sqlite"
 
-/* ~/.config/likhon/settings.json (the same names as the Windows app's settings.json). Read when the engine starts
- * and again at each focus-in if the file changed, so an edit applies without restarting IBus. */
+/* ~/.config/likhon/settings.json (the same names as the Windows app's settings.json). Read when the engine starts,
+ * and again at each focus-in and before each new word if the file changed, so an edit applies without restarting
+ * IBus and without depending on a focus change. */
 static void load_settings(IBusLikhonEngine *e) {
     gchar *path = g_build_filename(g_get_user_config_dir(), "likhon", "settings.json", NULL);
     GStatBuf st;
     gint64 mtime = 0;
     if (g_stat(path, &st) == 0)
-        mtime = (gint64)st.st_mtime;
+        mtime = (gint64)st.st_mtim.tv_sec * G_GINT64_CONSTANT(1000000000) + st.st_mtim.tv_nsec;
     if (mtime != e->settings_mtime) {
         e->settings_mtime = mtime;
         gchar *text = NULL;
@@ -75,13 +77,16 @@ static void show_rows(IBusLikhonEngine *e) {
 /* Shows `commit` (if any), the preedit (or hides it) and the suggestion list. */
 static void show(IBusLikhonEngine *e, const char *commit, const char *preedit) {
     IBusEngine *engine = IBUS_ENGINE(e);
+    e->in_word = preedit && *preedit;
     show_rows(e);
     if (commit && *commit)
         ibus_engine_commit_text(engine, ibus_text_new_from_string(commit));
     if (preedit && *preedit) {
         IBusText *t = ibus_text_new_from_string(preedit);
         ibus_text_append_attribute(t, IBUS_ATTR_TYPE_UNDERLINE, IBUS_ATTR_UNDERLINE_SINGLE, 0, -1);
-        ibus_engine_update_preedit_text(engine, t, g_utf8_strlen(preedit, -1), TRUE);
+        /* COMMIT mode: when the text box loses focus, IBus types the word as shown. A commit from the engine at
+         * that point arrives after the focus has gone and is lost. */
+        ibus_engine_update_preedit_text_with_mode(engine, t, g_utf8_strlen(preedit, -1), TRUE, IBUS_ENGINE_PREEDIT_COMMIT);
     } else {
         ibus_engine_hide_preedit_text(engine);
     }
@@ -114,7 +119,7 @@ static void ask_agreement_once(void) {
         return;
     asked = TRUE;
     const char *libexec = g_getenv("LIKHON_LIBEXEC");
-    gchar *tool = g_build_filename(libexec ? libexec : "/usr/lib/ibus-likhon", "likhon-agreement", NULL);
+    gchar *tool = g_build_filename(libexec ? libexec : "/usr/libexec/likhon", "likhon-agreement", NULL);
     gchar *argv[] = {tool, NULL};
     g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL, NULL, NULL, NULL, NULL);
     g_free(tool);
@@ -132,6 +137,10 @@ static gboolean process_key_event(IBusEngine *engine, guint keyval, guint keycod
 
     if (state & IBUS_RELEASE_MASK)
         return FALSE;
+
+    /* Between words, pick up an edited settings file (a stat; read only when it changed). */
+    if (!e->in_word)
+        load_settings(e);
 
     /* Shortcuts belong to the application: end the word and let the key through. */
     if (state & (IBUS_CONTROL_MASK | IBUS_MOD1_MASK | IBUS_MOD4_MASK | IBUS_SUPER_MASK)) {
@@ -195,7 +204,14 @@ static void set_content_type(IBusEngine *engine, guint purpose, guint hints) {
 }
 
 static void focus_out(IBusEngine *engine) {
-    end_word((IBusLikhonEngine *)engine);
+    /* IBus has already typed the word shown (the preedit is in COMMIT mode); end it here so it is learned, and do not
+     * type it again. */
+    IBusLikhonEngine *e = (IBusLikhonEngine *)engine;
+    const char *commit = NULL, *preedit = NULL;
+    likhon_session_reset(e->session, &commit, &preedit);
+    e->in_word = FALSE;
+    ibus_engine_hide_preedit_text(engine);
+    ibus_engine_hide_lookup_table(engine);
 }
 
 static void reset(IBusEngine *engine) {
@@ -203,6 +219,7 @@ static void reset(IBusEngine *engine) {
     /* The application moved the caret or changed the text: whatever was being typed is not ours to commit. */
     const char *commit = NULL, *preedit = NULL;
     likhon_session_cancel(e->session, &commit, &preedit);
+    e->in_word = FALSE;
     ibus_engine_hide_preedit_text(engine);
 }
 

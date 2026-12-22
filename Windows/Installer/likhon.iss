@@ -20,7 +20,7 @@
 ;    A "Just me" install can still add it later from Settings > General (one permission prompt).
 
 #ifndef AppVersion
-  #define AppVersion "0.2.1"
+  #define AppVersion "0.2.2"
 #endif
 #ifndef ExePath
   #define ExePath "..\Portable\likhon.exe"

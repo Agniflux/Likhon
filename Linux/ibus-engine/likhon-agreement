@@ -5,7 +5,7 @@
 #   likhon-agreement          ask now (the engine runs this once per session, when typing starts)
 #   likhon-agreement --reset  forget the answer
 DATE="2026-11-21"
-SHARE="${LIKHON_SHARE:-/usr/share/ibus-likhon}"
+SHARE="${LIKHON_SHARE:-/usr/share/likhon}"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/likhon"
 FILE="$CONF/agreement"
 [ "$1" = "--reset" ] && { rm -f "$FILE"; exit 0; }

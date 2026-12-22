@@ -46,7 +46,7 @@ jobs:
         run: bash ./build-deb.sh
         working-directory: Linux
       - name: UniJoy must not be in the package
-        run: "! dpkg-deb -c Product/Linux/*.deb | grep -i unijoy"
+        run: "! for d in Product/Linux/*.deb; do dpkg-deb -c \"$d\"; done | grep -i unijoy"
       - uses: actions/upload-artifact@v4
         with:
           name: likhon-linux
@@ -84,12 +84,57 @@ jobs:
         run: |
           dnf -y install ../Product/Linux/*.rpm
           LIKHON_INSTALLED=1 bash tests/headless-typing.sh
-          dnf -y remove -y ibus-likhon
+          dnf -y remove -y ibus-likhon likhon-common
           ! rpm -q ibus-likhon
+          ! rpm -q likhon-common
           test ! -e /usr/share/ibus/component/likhon.xml
       - uses: actions/upload-artifact@v4
         with:
           name: likhon-linux-rpm
+          path: Product/Linux/
+
+  linux-fcitx5-rpm:
+    needs: test-linux
+    runs-on: ubuntu-24.04
+    container: fedora:44
+    permissions:
+      contents: read
+    steps:
+      - name: Install git
+        run: dnf -y install git ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Packages
+        run: dnf -y install gcc gcc-c++ make cmake pkgconf-pkg-config fcitx5-devel ibus-devel fcitx5 fcitx5-gtk xorg-x11-server-Xvfb xdotool dbus-x11 dbus-tools python3-gobject gtk3 rust cargo rpm-build redhat-rpm-config
+      - name: Build the addon
+        run: bash ./build-fcitx5.sh
+        working-directory: Linux
+      - name: Build the IBus engine
+        run: bash ./build.sh
+        working-directory: Linux
+      - name: Build the RPMs
+        run: |
+          bash ./build-rpm.sh
+          bash ./build-rpm-fcitx5.sh
+        working-directory: Linux
+      - name: Install and test the Fcitx5 RPM
+        working-directory: Linux
+        run: |
+          dnf -y install ../Product/Linux/likhon-common-*.rpm ../Product/Linux/fcitx5-likhon-*.rpm
+          bash tests/fcitx5-typing.sh
+          dnf -y remove -y fcitx5-likhon likhon-common
+          ! rpm -q fcitx5-likhon
+          ! rpm -q likhon-common
+          test ! -e /usr/lib64/fcitx5/liblikhon.so
+          test ! -e /usr/share/fcitx5/addon/likhon.conf
+      - name: UniJoy must not be in the package
+        run: |
+          rpm -qlp Product/Linux/fcitx5-likhon-*.rpm > /tmp/fcitx5-files.txt
+          ! grep -i unijoy /tmp/fcitx5-files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: likhon-linux-fcitx5
           path: Product/Linux/
 
   macos-dmg:
