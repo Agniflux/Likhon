@@ -50,6 +50,8 @@
     <string name="gate_open">লিখন খুলুন</string>
     <string name="gate_other">অন্য কিবোর্ড ব্যবহার করুন</string>
     <string name="note_private">ব্যক্তিগত ঘর: কোনো প্রস্তাব নেই, কিছু শেখা হয় না</string>
+    <string name="layout_english">ইংরেজি (QWERTY)</string>
+    <string name="layout_note">কমার পাশের কী চাপলে বাংলা ও ইংরেজি বদলায়। সব লেআউট দেখতে চেপে ধরুন।</string>
     <string name="digits_latin">ইংরেজি সংখ্যা: 1 2 3</string>
     <string name="digits_bangla">বাংলা সংখ্যা: ১ ২ ৩</string>
     <string name="dari">দাঁড়ি কী চাপলে দাঁড়ি (।) বসবে</string>

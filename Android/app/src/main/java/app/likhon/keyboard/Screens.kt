@@ -270,10 +270,16 @@ class SettingsActivity : Screen() {
         title(getString(R.string.settings))
         card {
             heading(R.string.layout)
-            for ((id, name) in LAYOUTS) choice(getString(name), settings.layout == id) {
+            for ((id, name) in LAYOUTS) choice(getString(name), !settings.english && settings.layout == id) {
                 settings.layout = id
+                settings.english = false
                 show()
             }
+            choice(getString(R.string.layout_english), settings.english) {
+                settings.english = true
+                show()
+            }
+            body(getString(R.string.layout_note))
         }
         card {
             heading(R.string.digits)

@@ -8,7 +8,7 @@ release, no store page and no download on the website.
 
 ## What it does
 
-- Phonetic, Probhat, Jatiya and plain English, with a key that switches Bangla and English (hold it for every layout and
+- Phonetic, Probhat, Jatiya and a standard English QWERTY keyboard, with a key that switches Bangla and English (hold it for every layout and
   the phone's other keyboards).
 - A suggestion strip, autocorrect and learned words, from the same dictionary and engine as the other systems.
 - Bangla or English digits, two symbol pages, Shift and Shift lock, repeating Backspace, more letters on a long press, and

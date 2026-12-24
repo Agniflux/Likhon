@@ -346,6 +346,10 @@ class KeyboardTest {
                     main { settings.layout = "jatiya" }
                     settle()
                     picture("3-jatiya")
+                    press(Action.Language)
+                    settle()
+                    picture("3b-english")
+                    press(Action.Language)
                     press(Action.Symbols)
                     picture("4-symbols")
                     device.pressBack()
