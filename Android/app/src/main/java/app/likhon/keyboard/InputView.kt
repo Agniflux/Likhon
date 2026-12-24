@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.content.res.ColorStateList
 import android.os.Build
@@ -48,7 +49,7 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         dividerPadding = dp(12)
     }
     private val idle = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-    private val note = label(13f, R.color.muted).apply { gravity = Gravity.CENTER }
+    private val note = label(14f, R.color.muted).apply { gravity = Gravity.CENTER }
     private var gate: View? = null
 
     /** The rows shown now, and the row Space types. */
@@ -64,16 +65,19 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         setBackgroundColor(context.getColor(R.color.keyboard))
         scroll.addView(words, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         // As much room on the left as the button takes on the right: the name stays in the middle.
+        val hide = iconButton(R.drawable.ic_chevron_down, R.string.key_hide) { actions.onHide() }
         idle.addView(View(context), LinearLayout.LayoutParams(dp(48), 1))
         idle.addView(note, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        idle.addView(iconButton(R.drawable.ic_chevron_down, R.string.key_hide) { actions.onHide() })
+        idle.addView(hide)
+        hide.setColorFilter(context.getColor(R.color.ink))
+        // A tablet has a key for it.
+        if (tablet) hide.visibility = View.INVISIBLE
         strip.addView(idle, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         strip.addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        column.addView(strip, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(if (landscapePhone()) 36 else 44)))
+        column.addView(strip, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(44)))
         column.addView(keyboard, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(overlay, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        keyboard.setPadding(dp(2), dp(1), dp(2), dp(4))
         showRows(emptyList(), 0)
         // Keeps the keys clear of the gesture bar, the navigation buttons and a camera cut-out.
         setOnApplyWindowInsetsListener { _, insets ->
@@ -104,12 +108,13 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
 
     private fun landscapePhone() = resources.configuration.run { orientation == Configuration.ORIENTATION_LANDSCAPE && !tablet }
 
-    /** Rows get a comfortable height, but the keyboard leaves at least half of the screen to the app. */
     fun fit(board: Board) {
-        val screen = resources.configuration.screenHeightDp
-        val strip = if (landscapePhone()) 36f else 44f
-        val wanted = if (tablet) 60f else if (board.rows.size > 4) 49f else 57f
-        keyboard.rowHeight = (minOf(wanted, (screen * 0.5f - strip) / board.rows.size).coerceAtLeast(30f)) * density
+        val m = resources.configuration.run { Metrics.fitting(screenWidthDp, screenHeightDp, tablet, landscapePhone(), board.rows.size, fixed = board.rows.size > 4) }
+        if (m != keyboard.metrics || keyboard.paddingBottom == 0) {
+            strip.layoutParams = strip.layoutParams.apply { height = dp(m.strip.toInt()) }
+            keyboard.setPadding(dp(m.side.toInt()), 0, dp(m.side.toInt()), dp(Metrics.BELOW.toInt()))
+            keyboard.metrics = m
+        }
         keyboard.board = board
     }
 
@@ -140,16 +145,20 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
             view.text = rows[row]
             view.isSelected = row == selected
             view.setTextColor(context.getColor(if (row == selected) R.color.accent else R.color.ink))
-            view.typeface = resources.getFont(if (row == selected) R.font.hind_siliguri_semibold else R.font.hind_siliguri)
+            // The one Space types stands on its own ground.
+            if (view.tag != view.isSelected) {
+                view.tag = view.isSelected
+                view.background = InsetDrawable(ripple(if (view.isSelected) R.color.key else R.color.keyboard, 8), dp(2), dp(3), dp(2), dp(3))
+            }
             view.setOnClickListener { actions.onPick(row, rows[row]) }
         }
         scroll.scrollTo(0, 0)
     }
 
-    private fun wordView() = label(17f, R.color.ink).apply {
+    private fun wordView() = label(18f, R.color.ink).apply {
         gravity = Gravity.CENTER
-        setPadding(dp(10), 0, dp(10), 0)
-        background = ripple(R.color.keyboard)
+        setPadding(dp(12), 0, dp(12), 0)
+        maxLines = 1
     }
 
     // ---- Before the agreement ----------------------------------------------------------------------------------------------

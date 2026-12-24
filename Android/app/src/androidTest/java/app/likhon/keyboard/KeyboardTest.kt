@@ -409,6 +409,8 @@ class KeyboardTest {
                     press(Action.Language)
                     press(Action.Symbols)
                     picture("4-symbols")
+                    press(Action.MoreSymbols)
+                    picture("4b-more-symbols")
                     device.pressBack()
                     for ((name, screen, title) in listOf(Triple("5-setup", MainActivity::class.java, R.string.name_both), Triple("6-settings", SettingsActivity::class.java, R.string.settings))) {
                         app.startActivity(Intent(app, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))

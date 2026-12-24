@@ -107,6 +107,7 @@ android {
             all {
                 // The engine for this computer (build-android.sh builds it), so the tests type through the real one.
                 it.systemProperty("java.library.path", System.getenv("LIKHON_HOST_LIB") ?: repo.resolve("Source/target/release").path)
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 it.maxHeapSize = "2g"
             }
         }

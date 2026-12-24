@@ -25,6 +25,72 @@ class BoardsTest {
 
     private val vowels = "ািীুূৃেৈোৌ".zip("আইঈউঊঋএঐওঔ").toMap()
 
+    private fun Key.shown() = when (action) {
+        Action.Shift -> "Shift"
+        Action.Backspace -> "Backspace"
+        Action.Enter -> "Return"
+        Action.Settings -> "gear"
+        Action.Language -> "অ/A"
+        Action.Space -> "space"
+        Action.Hide -> "hide"
+        else -> label
+    }
+
+    /** The table in .github/plans/phones-look.md, which the iPhone and iPad build is checked against too. */
+    @Test fun `the rows of a phone are the ones in the plan`() {
+        val fixedDigits = "১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০"
+        val latin = listOf("q w e r t y u i o p", "a s d f g h j k l", "Shift z x c v b n m Backspace")
+        val want = mapOf(
+            "phonetic" to latin + "gear ?123 , অ/A space । Return",
+            "english" to latin + "gear ?123 , অ/A space . Return",
+            "probhat" to listOf(fixedDigits, "দ ূ ী র ট এ ু ি ও প", "া স ড ত গ হ জ ক ল ে ো", "Shift য় শ চ আ ব ন ম ্ Backspace", "gear ?123 , অ/A space । Return"),
+            "jatiya" to listOf(fixedDigits, "ঙ য ড প ট চ জ হ গ ড়", "ৃ ু ি ব ্ া ক ত দ", "Shift ঁ ো ে র ন স ম Backspace", "gear ?123 , অ/A space . Return"),
+        )
+        for ((layout, rows) in want) {
+            // One letter can be written as one character or as two: compared by what it is, not by how it is stored.
+            fun same(t: String) = java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD)
+            assertEquals(layout, rows.map(::same), board(layout, false).rows.map { r -> same(r.keys.joinToString(" ") { it.shown() }) })
+            val back = if (layout == "english") "ABC" else "কখগ"
+            assertEquals(
+                listOf("1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? Backspace", "gear $back , অ/A space . Return"),
+                board(layout, false, page = Page.SYMBOLS).rows.map { r -> r.keys.joinToString(" ") { it.shown() } },
+            )
+            assertEquals(
+                listOf("1 2 3 4 5 6 7 8 9 0", "~ ` | • √ π ÷ × ° =", "?123 । ॥ { } [ ] \\ Backspace", "gear $back , অ/A space . Return"),
+                board(layout, false, page = Page.MORE_SYMBOLS).rows.map { r -> r.keys.joinToString(" ") { it.shown() } },
+            )
+        }
+    }
+
+    @Test fun `the widths of the bottom row are the ones in the plan`() {
+        for (layout in Boards.NAMES.keys) for (page in listOf(Page.LETTERS, Page.SYMBOLS, Page.MORE_SYMBOLS)) {
+            val b = board(layout, false, page = page)
+            val got = b.rows.last().keys.map { it.width * 10 / b.units }
+            listOf(1f, 1.25f, 1f, 1f, 3.25f, 1f, 1.5f).zip(got).forEach { (w, g) -> assertEquals("$layout $page $got", w, g, 0.01f) }
+        }
+    }
+
+    @Test fun `the rows of a tablet are the ones of an iPad`() {
+        for (layout in Boards.NAMES.keys) {
+            val b = board(layout, true)
+            assertEquals(if (layout == "probhat" || layout == "jatiya") 14.5f else 11.5f, b.units, 0.01f)
+            for (row in b.rows) assertEquals("$layout ${row.keys.map { it.label }}", b.units, row.units, 0.01f)
+            assertEquals("gear ?123 অ/A space hide", b.rows.last().keys.joinToString(" ") { it.shown() })
+        }
+        assertEquals("Shift z x c v b n m , । ? Shift", board("phonetic", true).rows[3].keys.joinToString(" ") { it.shown() })
+    }
+
+    @Test fun `the sizes are the ones in the plan`() {
+        fun fit(w: Int, h: Int, rows: Int = 4, tablet: Boolean = false) = Metrics.fitting(w, h, tablet, sideways = w > h && !tablet, rows, fixed = rows > 4)
+        assertEquals(Metrics(54f, 44f, 5f, 7f, 24f, 7f), fit(411, 891))
+        assertEquals(Metrics(47f, 44f, 5f, 7f, 24f, 7f), fit(320, 569))
+        assertEquals(Metrics(39f, 34f, 5f, 5f, 21f, 6f), fit(891, 411))
+        assertEquals(Metrics(58f, 48f, 7f, 7f, 24f, 8f, true), fit(800, 1280, 5, true))
+        assertEquals(Metrics(68f, 50f, 8f, 8f, 26f, 8f, true), fit(1000, 1280, 5, true))
+        // Five rows on a phone: the iPhone's own numbers.
+        assertEquals(Metrics(47f, 44f, 5f, 7f, 21f, 7f), fit(411, 891, 5))
+    }
+
     @Test fun `every fixed key types its label`() {
         for (layout in listOf("probhat", "jatiya")) for (tablet in listOf(false, true)) for (shift in listOf(false, true)) {
             for (key in board(layout, tablet, shift).rows.flatMap { it.keys }.filter { !it.special && it.action != Action.Space }) {
@@ -66,16 +132,17 @@ class BoardsTest {
             val b = board(layout, tablet, page = page)
             val actions = b.rows.flatMap { it.keys }.map { it.action }
             for (a in listOf(Action.Backspace, Action.Enter, Action.Space, Action.Language, Action.Settings)) assertTrue("$layout $page $a", a in actions)
-            assertEquals("the gear is second from the left in the bottom row", Action.Settings, b.rows.last().keys[1].action)
-            assertTrue(b.rows.all { r -> r.keys.isNotEmpty() && r.units < 16 })
+            assertEquals("the gear is first in the bottom row", Action.Settings, b.rows.last().keys[0].action)
+            assertTrue(b.rows.all { r -> r.keys.isNotEmpty() && r.units <= b.units + 0.01f })
+            assertEquals("the bottom row is full", b.units, b.rows.last().units, 0.01f)
             assertTrue(b.rows.flatMap { it.keys }.all { it.label.isNotEmpty() || it.icon != 0 })
         }
     }
 
     @Test fun `phonetic marks go into the word`() {
-        val stop = board("phonetic", false).rows.last().keys.first { it.action == Action.Type(".") }
-        val got = stop.choices.mapNotNull { it.action as? Action.Type }.map { a -> Bench(dictionary = false).type("k").also { it.typing.type(a.keys) }.text }
-        assertEquals(listOf("কঃ", "কঁ", "ক্" + Boards.ZWNJ), got)
+        val comma = board("phonetic", false).rows.last().keys.first { it.label == "," }
+        val got = comma.choices.mapNotNull { it.action as? Action.Type }.map { a -> Bench(dictionary = false).type("k").also { it.typing.type(a.keys) }.text }
+        assertEquals(listOf("কঁ", "কঃ", "ক্" + Boards.ZWNJ), got)
     }
 
     @Test fun `digits follow the setting, with the other kind on a long press`() {

@@ -144,8 +144,7 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
             tablet = v.tablet,
             banglaDigits = settings.flag(Settings.DIGITS),
             dari = settings.flag(Settings.DARI),
-            enterIcon = enter().first,
-            enterDescription = enter().second,
+            enterDescription = enterDescription(),
             fieldKey = fieldKey(),
         )
         if (state != shown) {
@@ -317,13 +316,14 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
     private fun enterAction(): Int =
         if (editor.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) EditorInfo.IME_ACTION_NONE else editor.imeOptions and EditorInfo.IME_MASK_ACTION
 
-    private fun enter(): Pair<Int, Int> = when (enterAction()) {
-        EditorInfo.IME_ACTION_SEARCH -> R.drawable.ic_search to R.string.key_search
-        EditorInfo.IME_ACTION_SEND -> R.drawable.ic_arrow_right to R.string.key_send
-        EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> R.drawable.ic_arrow_right to R.string.key_next
-        EditorInfo.IME_ACTION_PREVIOUS -> R.drawable.ic_arrow_left to R.string.key_previous
-        EditorInfo.IME_ACTION_DONE -> R.drawable.ic_check to R.string.key_done
-        else -> R.drawable.ic_corner_down_left to R.string.key_enter
+    /** What a screen reader says for Enter in this field. */
+    private fun enterDescription(): Int = when (enterAction()) {
+        EditorInfo.IME_ACTION_SEARCH -> R.string.key_search
+        EditorInfo.IME_ACTION_SEND -> R.string.key_send
+        EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> R.string.key_next
+        EditorInfo.IME_ACTION_PREVIOUS -> R.string.key_previous
+        EditorInfo.IME_ACTION_DONE -> R.string.key_done
+        else -> R.string.key_enter
     }
 
     private fun pressEnter() {

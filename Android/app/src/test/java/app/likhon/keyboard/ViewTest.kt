@@ -159,15 +159,16 @@ class ViewTest {
         pass(KeyboardView.HOLD + 20)
         k.touch(MotionEvent.ACTION_MOVE, x + 45 * k.resources.displayMetrics.density to y)
         k.touch(MotionEvent.ACTION_UP, x to y)
-        assertEquals(listOf(Action.Text(":")), log.keys.toList())
+        assertEquals(listOf(Action.Type(":")), log.keys.toList())
     }
 
     @Test fun `backspace repeats while held`() {
         val k = input(BoardState("phonetic")).keyboard
-        k.touch(MotionEvent.ACTION_DOWN, k.at("⌫"))
+        val back = k.placed.first { it.key.action == Action.Backspace }.box.let { it.centerX() to it.centerY() }
+        k.touch(MotionEvent.ACTION_DOWN, back)
         assertEquals(1, log.keys.size)
         pass(KeyboardView.REPEAT_AFTER + 5 * KeyboardView.REPEAT + 10)
-        k.touch(MotionEvent.ACTION_UP, k.at("⌫"))
+        k.touch(MotionEvent.ACTION_UP, back)
         val n = log.keys.size
         assertTrue("$n", n in 6..7 && log.keys.all { it == Action.Backspace })
         pass(1000)

@@ -21,7 +21,7 @@
     <string name="layout_jatiya">জাতীয়</string>
     <string name="digits">সংখ্যা</string>
     <string name="suggestions">প্রস্তাব</string>
-    <string name="autocorrect">সাধারণ ভুল বানান ঠিক করুন</string>
+    <string name="autocorrect">স্বয়ংশুদ্ধি</string>
     <string name="learned">শেখা শব্দ</string>
     <string name="learned_none">এখনো নেই</string>
     <string name="learned_forget">সব মুছুন</string>
@@ -52,13 +52,12 @@
     <string name="note_private">ব্যক্তিগত ঘর: কোনো প্রস্তাব নেই, কিছু শেখা হয় না</string>
     <string name="layout_english">ইংরেজি (QWERTY)</string>
     <string name="layout_note">অ/A কী চাপলে বাংলা ও ইংরেজি বদলায়। সব লেআউট দেখতে চেপে ধরুন।</string>
-    <string name="digits_latin">ইংরেজি সংখ্যা: 1 2 3</string>
-    <string name="digits_bangla">বাংলা সংখ্যা: ১ ২ ৩</string>
-    <string name="dari">দাঁড়ি কী চাপলে দাঁড়ি (।) বসবে</string>
+    <string name="digits_latin">123</string>
+    <string name="digits_bangla">১২৩</string>
+    <string name="dari">দাঁড়ি কী</string>
     <string name="dari_note">ফোনেটিকে। দুবার চাপলে ফুলস্টপ বসে।</string>
-    <string name="show_suggestions">প্রস্তাব দেখান</string>
-    <string name="learn">আমার লেখা শব্দ শিখুন</string>
-    <string name="learn_note">এই ফোনেই থাকে। পাসওয়ার্ডের ঘরে কখনো নয়।</string>
+    <string name="learn">বারবার লেখা শব্দ শিখুন</string>
+    <string name="learn_note">এই ডিভাইসেই থাকে। পাসওয়ার্ডের ঘরে কখনো নয়।</string>
     <string name="learned_save">ফাইলে রাখুন</string>
     <string name="learned_forget_ask">এই ফোনে লিখনের শেখা সব শব্দ মুছবেন?</string>
     <string name="saved">রাখা হয়েছে।</string>

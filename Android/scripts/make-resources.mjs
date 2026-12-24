@@ -47,7 +47,7 @@ for (const [folder, mode] of [['values', 'light'], ['values-night', 'dark']]) {
 }
 
 // ---- Icons: vector drawables. An unknown name is an error (iconSet throws). ----------------------------------------
-const ICONS = ['settings', 'languages', 'corner-down-left', 'search', 'arrow-left', 'arrow-right', 'arrow-up', 'check', 'chevron-down', 'chevron-right', 'shield', 'keyboard'];
+const ICONS = ['settings', 'languages', 'corner-down-left', 'arrow-up', 'chevrons-up', 'check', 'chevron-down', 'chevron-right', 'shield', 'keyboard'];
 const circle = (x, y, r) => `M${x - r},${y}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0z`;
 const box = (x, y, w, h, r) => `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0,1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0,1 ${-r},${r}h${-(w - 2 * r)}a${r},${r} 0 0,1 ${-r},${-r}v${-(h - 2 * r)}a${r},${r} 0 0,1 ${r},${-r}z`;
 function vectorPath(name, [tag, a]) {
@@ -70,6 +70,9 @@ const vector = (size, grid, body) => xml(`<vector xmlns:android="http://schemas.
 for (const [name, elements] of Object.entries(iconSet(ICONS))) {
   write(res, `drawable/ic_${name.replace(/-/g, '_')}.xml`, vector(24, 24, elements.map((e) => vectorPath(name, e)).join('\n')));
 }
+// Likhon's set has no Backspace: this outline is the one iPhone and iPad draw too (.github/plans/phones-look.md).
+const BACKSPACE = 'M9 5.5H19.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12z M11.5 9.5l5 5 M16.5 9.5l-5 5';
+write(res, 'drawable/ic_backspace.xml', vector(24, 24, `    <path android:pathData="${BACKSPACE}" android:strokeColor="@color/ink" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />`));
 // The app icon: the white quill on the brand blue. An adaptive icon is 108 dp with the middle 66 dp always visible.
 const quill = (color, scale) => `    <group android:translateX="${(1200 - 1200 * scale) / 2}" android:translateY="${(1200 - 1200 * scale) / 2}" android:scaleX="${scale}" android:scaleY="${scale}">\n        <path android:fillColor="${color}" android:pathData="${QUILL}" />\n    </group>`;
 write(res, 'drawable/ic_launcher_foreground.xml', vector(108, 1200, quill('#FFFFFF', 0.62)));

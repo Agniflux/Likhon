@@ -28,7 +28,7 @@ class KeyOverlay(context: Context) : View(context) {
         textAlign = Paint.Align.CENTER
         typeface = resources.getFont(R.font.likhon_keys)
     }
-    private val cGround = context.getColor(R.color.surface)
+    private val cGround = context.getColor(R.color.key)
     private val cInk = context.getColor(R.color.ink)
     private val cAccent = context.getColor(R.color.accent)
     private val cOn = context.getColor(R.color.on)
@@ -39,8 +39,8 @@ class KeyOverlay(context: Context) : View(context) {
 
     /** [key] is the key's box inside a view that sits at [dx], [dy]. */
     fun showPreview(owner: Any, label: String, key: RectF, dx: Float, dy: Float) {
-        val w = maxOf(key.width() * 1.25f, 40 * density)
-        val h = 52 * density
+        val w = maxOf(key.width() * 1.55f, 46 * density)
+        val h = maxOf(key.height() + 7 * density, 40 * density)
         val left = (key.centerX() + dx - w / 2).coerceIn(0f, maxOf(0f, width - w))
         val top = maxOf(0f, key.top + dy - h - 6 * density)
         previews[owner] = Preview(label, RectF(left, top, left + w, top + h))
@@ -93,7 +93,7 @@ class KeyOverlay(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         for (p in previews.values) {
             ground(canvas, p.box)
-            write(canvas, p.label, p.box, 28f, cInk)
+            write(canvas, p.label, p.box, 32f, cInk)
         }
         val c = choices ?: return
         ground(canvas, c.box)

@@ -21,6 +21,35 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.abs
 
+/** The keyboard's sizes in dp: the table in .github/plans/phones-look.md. */
+data class Metrics(val row: Float, val strip: Float, val gapX: Float, val gapY: Float, val letter: Float, val corner: Float, val wide: Boolean = false) {
+    val side get() = if (wide) 6f else 3f
+
+    companion object {
+        val PHONE = Metrics(54f, 44f, 5f, 7f, 24f, 7f)
+
+        /** Below the keys. */
+        const val BELOW = 6f
+
+        /** For a screen of [width] by [height] dp and [rows] rows, of which [fixed]: the five of Probhat and Jatiya on a phone. */
+        fun fitting(width: Int, height: Int, tablet: Boolean, sideways: Boolean, rows: Int, fixed: Boolean): Metrics {
+            var m = when {
+                tablet && width >= 1000 -> Metrics(68f, 50f, 8f, 8f, 26f, 8f, wide = true)
+                tablet -> Metrics(58f, 48f, 7f, 7f, 24f, 8f, wide = true)
+                sideways -> Metrics(39f, 34f, 5f, 5f, 21f, 6f)
+                width < 350 -> PHONE.copy(row = 47f)
+                else -> PHONE
+            }
+            // A fifth row: lower keys and smaller letters, as on an iPhone, so the text above keeps its room.
+            if (fixed && !tablet) m = m.copy(row = Math.round(m.row * 0.87f).toFloat(), letter = m.letter - 3)
+            // At least half of the screen is for the app.
+            val room = (height * 0.5f - m.strip - BELOW) / rows
+            if (room < m.row) m = m.copy(row = maxOf(room, 28f), letter = minOf(m.letter, (maxOf(room, 28f) - m.gapY) * 0.66f))
+            return m
+        }
+    }
+}
+
 /** Shift: off, for one letter, or locked. */
 enum class Shift { OFF, ONCE, LOCKED }
 
@@ -62,27 +91,31 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
             if (accessibility.isEnabled) sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
         }
 
-    /** The height of one row, gaps included, in pixels. */
-    var rowHeight = 0f
+    /** Heights, gaps, letters and corners. */
+    var metrics = Metrics.PHONE
         set(v) {
             field = v
+            place()
             requestLayout()
         }
+
+    /** The height of one row, gaps included, in pixels. */
+    val rowHeight get() = metrics.row * density
 
     var placed: List<Placed> = emptyList()
         private set
 
     private val density = resources.displayMetrics.density
-    private val gapX = 2.5f * density
-    private val gapY get() = minOf(5f * density, rowHeight * 0.085f)
-    private val corner = 8f * density
+    /** Half of the gap between two keys. */
+    private val gapX get() = metrics.gapX * density / 2
+    private val gapY get() = metrics.gapY * density / 2
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = resources.getFont(R.font.likhon_keys)
     }
     private val cKey = context.getColor(R.color.key)
-    private val cSpecial = context.getColor(R.color.line)
+    private val cSpecial = context.getColor(R.color.function)
     private val cPressed = context.getColor(R.color.sel)
     private val cInk = context.getColor(R.color.ink)
     private val cMuted = context.getColor(R.color.muted)
@@ -103,16 +136,17 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
     private fun place() {
         val out = mutableListOf<Placed>()
         val width = (width - paddingLeft - paddingRight).toFloat()
+        val unit = width / board.units
         board.rows.forEachIndexed { r, row ->
-            val unit = width / row.units
             val top = paddingTop + r * rowHeight
             // The first and the last row also take the padding above and below them.
             val areaTop = if (r == 0) 0f else top
             val areaBottom = if (r == board.rows.lastIndex) height.toFloat() else top + rowHeight
-            var x = paddingLeft + row.before * unit
+            var x = paddingLeft + (board.units - row.units) / 2 * unit
             row.keys.forEachIndexed { i, key ->
                 val w = key.width * unit
                 val left = if (i == 0) 0f else x
+                x += key.gap * unit
                 val right = if (i == row.keys.lastIndex) this.width.toFloat() else x + w
                 out += Placed(key, RectF(x + gapX, top + gapY, x + w - gapX, top + rowHeight - gapY), RectF(left, areaTop, right, areaBottom))
                 x += w
@@ -133,28 +167,34 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
     override fun onDraw(canvas: Canvas) {
         for (p in placed) {
             val pressed = touches.values.any { it.key === p || it.key.box == p.box }
-            val lit = p.key.action == Action.Shift && shift != Shift.OFF
             val enter = p.key.action == Action.Enter
+            val corner = metrics.corner * density
+            // Flat keys: only a hint of an edge, so white keys stand out from the light ground.
+            fill.color = EDGE
+            canvas.drawRoundRect(p.box.left, p.box.top + density, p.box.right, p.box.bottom + density, corner, corner, fill)
             fill.color = when {
+                enter -> cAccent
                 pressed -> cPressed
-                lit || enter -> cAccent
                 p.key.special -> cSpecial
                 else -> cKey
             }
-            (if (p.key.pill) p.box.height() / 2 else corner).let { canvas.drawRoundRect(p.box, it, it, fill) }
-            val ink = when {
-                pressed -> cInk
-                lit || enter -> cOn
-                p.key.action == Action.Space -> cMuted
-                else -> cInk
+            // Pressed, Enter shows the ground through it.
+            if (enter && pressed) {
+                fill.color = context.getColor(R.color.keyboard)
+                canvas.drawRoundRect(p.box, corner, corner, fill)
+                fill.color = cAccent
+                fill.alpha = 179
             }
+            canvas.drawRoundRect(p.box, corner, corner, fill)
+            val ink = if (enter) cOn else if (p.key.action == Action.Space) cMuted else cInk
             if (p.key.icon != 0) drawIcon(canvas, p, ink) else drawLabel(canvas, p, ink)
         }
     }
 
     private fun drawIcon(canvas: Canvas, p: Placed, ink: Int) {
-        val icon = icons.getOrPut(p.key.icon) { context.getDrawable(p.key.icon)!!.mutate() }
-        val half = (minOf(p.box.height() * 0.25f, p.box.width() * 0.38f, 12 * density)).toInt()
+        val id = if (p.key.action == Action.Shift && shift == Shift.LOCKED) R.drawable.ic_chevrons_up else p.key.icon
+        val icon = icons.getOrPut(id) { context.getDrawable(id)!!.mutate() }
+        val half = minOf((p.box.height() - 10 * density) / 2, p.box.width() / 2 - density, 12 * density).toInt()
         val x = p.box.centerX().toInt()
         val y = p.box.centerY().toInt()
         icon.setBounds(x - half, y - half, x + half, y + half)
@@ -162,36 +202,33 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         if (p.key.action == Action.Language || p.key.action == Action.Settings) icon.setTintList(null) else icon.setTint(ink)
         icon.draw(canvas)
         drawHint(canvas, p)
-        // Shift lock: a line under the arrow.
-        if (p.key.action == Action.Shift && shift == Shift.LOCKED) {
-            fill.color = ink
-            canvas.drawRoundRect(RectF(x - half * 0.7f, y + half * 1.15f, x + half * 0.7f, y + half * 1.15f + 2 * density), density, density, fill)
-        }
     }
 
     private fun drawLabel(canvas: Canvas, p: Placed, ink: Int) {
         val label = p.key.label
-        val small = p.key.special || label.length > 2 || p.key.action == Action.Space
-        val big = minOf(p.box.height() * 0.5f, 24 * density)
-        text.textSize = if (small && label != "⌫") minOf(big * 0.68f, 15 * density) else big
+        val letter = metrics.letter * density
+        text.textSize = when {
+            p.key.action == Action.Space -> (if (metrics.wide) 18 else 15) * density
+            p.key.special -> letter * 0.72f
+            label.length > 2 -> 13 * density
+            else -> letter
+        }
         text.color = ink
         val room = p.box.width() - 2 * density
         val wide = KeyText.width(label, text)
         if (wide > room) text.textSize *= room / wide
-        val hint = p.key.hint
         // Bangla letters hang from their headline: the font's own middle keeps them and Latin letters level.
-        val drop = if (hint.isEmpty() || p.key.action == Action.Space) 0f else p.box.height() * 0.09f
-        KeyText.draw(canvas, label, p.box.centerX(), middle(p.box.centerY() + drop), text)
+        KeyText.draw(canvas, label, p.box.centerX(), middle(p.box.centerY() + if (p.key.hint.isEmpty()) 0f else 2 * density), text)
         drawHint(canvas, p)
     }
 
     /** The small sign in the corner: what a long press gives. */
     private fun drawHint(canvas: Canvas, p: Placed) {
         val hint = p.key.hint
-        if (hint.isNotEmpty() && p.box.height() > 28 * density) {
-            text.textSize = minOf(p.box.height() * 0.25f, 11 * density)
+        if (hint.isNotEmpty()) {
+            text.textSize = (if (metrics.wide) 13 else 10) * density
             text.color = cMuted
-            KeyText.draw(canvas, hint, p.box.right - maxOf(KeyText.width(hint, text) / 2 + 2 * density, 6 * density), p.box.top + text.textSize * 1.15f, text)
+            KeyText.draw(canvas, hint, p.box.right - 3 * density - KeyText.width(hint, text) / 2, middle(p.box.top + (if (metrics.wide) 8 else 7) * density), text)
         }
     }
 
@@ -423,6 +460,9 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
     override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = nodes
 
     companion object {
+        /** The edge under each key: black at 12%. */
+        private const val EDGE = 0x1F000000
+
         /** How long to hold a key for its choices, and Backspace before it repeats (ms). */
         const val HOLD = 350L
         const val REPEAT_AFTER = 400L

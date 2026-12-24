@@ -21,7 +21,7 @@
     <string name="layout_jatiya">Jatiya</string>
     <string name="digits">Digits</string>
     <string name="suggestions">Suggestions</string>
-    <string name="autocorrect">Autocorrect common misspellings</string>
+    <string name="autocorrect">Autocorrect</string>
     <string name="learned">Learned words</string>
     <string name="learned_none">None yet</string>
     <string name="learned_forget">Forget all</string>
@@ -52,13 +52,12 @@
     <string name="note_private">Private field: nothing is suggested or learned</string>
     <string name="layout_english">English (QWERTY)</string>
     <string name="layout_note">The অ/A key switches between Bangla and English. Hold it to see every layout.</string>
-    <string name="digits_latin">English digits: 1 2 3</string>
-    <string name="digits_bangla">Bangla digits: ১ ২ ৩</string>
-    <string name="dari">Full stop key types a dari (।)</string>
+    <string name="digits_latin">123</string>
+    <string name="digits_bangla">১২৩</string>
+    <string name="dari">Full stop key</string>
     <string name="dari_note">In Phonetic. Press it twice for a full stop.</string>
-    <string name="show_suggestions">Show suggestions</string>
-    <string name="learn">Learn words I type</string>
-    <string name="learn_note">Stays on this phone. Never in password fields.</string>
+    <string name="learn">Learn words I type often</string>
+    <string name="learn_note">Stays on this device. Never in password fields.</string>
     <string name="learned_save">Save to a file</string>
     <string name="learned_forget_ask">Forget every word Likhon learned on this phone?</string>
     <string name="saved">Saved.</string>

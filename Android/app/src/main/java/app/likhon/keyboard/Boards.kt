@@ -43,20 +43,21 @@ data class Key(
     val first: Int = 0,
     /** What a screen reader says, when the label alone does not tell. */
     val description: Int = 0,
+    /** Empty room before the key, in the same units. Touches there still go to the nearest key. */
+    val gap: Float = 0f,
 ) {
-    /** The keys at the ends of the bottom row are pills, as on the keyboards phones come with. */
-    val pill get() = action == Action.Symbols || action == Action.Letters || action == Action.Enter
-
     /** Shift, Backspace, Enter and the like: a different ground from the letters. */
     val special get() = action !is Action.Type && action !is Action.Text && action != Action.Space
 }
 
-/** A row of keys, with empty space (in key units) before and after. The nearest key takes a touch there. */
-class Row(val keys: List<Key>, val before: Float = 0f, val after: Float = 0f) {
-    val units = before + after + keys.sumOf { it.width.toDouble() }.toFloat()
+class Row(val keys: List<Key>) {
+    val units = keys.sumOf { (it.gap + it.width).toDouble() }.toFloat()
 }
 
-class Board(val rows: List<Row>)
+/** The rows, all on one grid as wide as the widest of them; a shorter row stands in the middle. */
+class Board(val rows: List<Row>) {
+    val units = rows.maxOfOrNull { it.units } ?: 1f
+}
 
 enum class Page { LETTERS, SYMBOLS, MORE_SYMBOLS, NUMBERS }
 
@@ -68,7 +69,6 @@ data class BoardState(
     val tablet: Boolean = false,
     val banglaDigits: Boolean = false,
     val dari: Boolean = true,
-    val enterIcon: Int = R.drawable.ic_corner_down_left,
     val enterDescription: Int = R.string.key_enter,
     /** A key that suits the field instead of the comma: "@" for email, "/" for a web address. */
     val fieldKey: String = "",
@@ -103,7 +103,9 @@ class FixedLayout(json: String) {
     }
 }
 
-/** Builds the keys for each layout and page. */
+/**
+ * Builds the keys for each layout and page: the rows of .github/plans/phones-look.md, the same as on iPhone and iPad.
+ */
 class Boards(private val fixed: Map<String, FixedLayout>) {
     constructor(context: Context) : this(
         Settings.LAYOUTS.filter { it != Settings.PHONETIC }.associateWith { id ->
@@ -120,57 +122,39 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         Page.LETTERS -> if (s.tablet) wide(s) else narrow(s)
     }
 
-    // ---- One letter key ------------------------------------------------------------------------------------------
+    // ---- Letters ---------------------------------------------------------------------------------------------------
 
-    private fun letter(s: BoardState, ch: Char): Key = when (val f = fixed[s.layout]) {
-        null -> latin(s, ch)
-        else -> bangla(f, s, ch)
-    }
+    private fun texts(all: Iterable<String>) = all.map { Choice(name(it), Action.Text(it)) }
+    private fun texts(all: String) = texts(all.map { "$it" })
+    private fun plain(text: String, more: String = "") = Key(name(text), Action.Text(text), choices = texts(more))
 
-    /** Phonetic and English: a Latin letter. */
-    private fun latin(s: BoardState, ch: Char): Key {
+    /** Phonetic and English: a Latin letter. [digit] is the one a phone keeps on the top row. */
+    private fun latin(s: BoardState, ch: Char, digit: Char? = null): Key {
         val english = s.layout == ENGLISH
         val out = if (s.shift) FixedLayout.shifted(ch) else ch
-        val choices = mutableListOf<Choice>()
-        var hint = ""
-        val top = TOP.indexOf(ch)
+        val other = if (s.shift) ch else FixedLayout.shifted(ch)
         // What a hold gives first, small in the corner: digits on the top row (a tablet has its own), signs on the others.
-        if (top >= 0) {
-            if (!s.tablet) hint = digit(top, s)
-        } else {
-            hint = HELD[ch]?.let { if (it == '$' && !english) "৳" else "$it" }.orEmpty()
-        }
+        val hint = if (digit != null) digit(digit, s) else HELD[ch]?.let { if (it == '$' && !english) "৳" else "$it" }.orEmpty()
+        val choices = mutableListOf<Choice>()
         if (hint.isNotEmpty()) choices += Choice(hint, Action.Text(hint))
-        if (ch.isLetter()) {
-            val other = if (s.shift) ch else FixedLayout.shifted(ch)
-            choices += Choice("$other", Action.Type("$other"))
-            if (english) ACCENTS[ch]?.forEach { a -> (if (s.shift) a.uppercase() else "$a").let { choices += Choice(it, Action.Type(it)) } }
-        }
-        val label = if (out == '.' && !english && s.dari) DARI else "$out"
-        return Key(label, Action.Type("$out"), hint = hint, choices = choices)
+        choices += Choice("$other", Action.Type("$other"))
+        if (english) ACCENTS[ch]?.forEach { a -> (if (s.shift) a.uppercase() else "$a").let { choices += Choice(it, Action.Type(it)) } }
+        return Key("$out", Action.Type("$out"), hint = hint, choices = choices)
     }
 
     /** A fixed layout's key: named by its place on a US keyboard, labelled by the layout file. */
-    private fun bangla(f: FixedLayout, s: BoardState, ch: Char): Key {
-        val k = f.keys[ch] ?: return latin(s, ch)
-        val shifted = s.shift && k.shift != null
-        val text = (if (shifted) k.shift else k.normal) ?: return latin(s, ch)
+    private fun fixedKey(f: FixedLayout, s: BoardState, ch: Char): Key {
+        val k = f.keys[ch] ?: return plain("$ch")
+        val normal = k.normal?.let { Choice(name(it), Action.Type("$ch")) }
+        val shift = k.shift?.let { Choice(name(it), Action.Type("${FixedLayout.shifted(ch)}")) }
+        val main = (if (s.shift) shift ?: normal else normal) ?: return plain("$ch")
         val choices = mutableListOf<Choice>()
-        if (!shifted && k.shift != null) choices += Choice(name(k.shift), Action.Type("${FixedLayout.shifted(ch)}"))
-        // Letters that sit above the digits, which a phone does not show: on the key of a related letter.
-        if (!s.tablet) ABOVE_DIGITS[s.layout]?.get(ch)?.let { (label, action) -> choices += Choice(label, action) }
-        // Hasant is where the two joining marks belong; a phone has no keys of their own for them.
-        if (text == HASANT && !s.tablet) {
-            for (mark in listOf(ZWNJ, ZWJ)) f.keyFor(mark)?.let { choices += Choice(name(mark), Action.Type("$it")) }
-        }
+        (if (s.shift) normal else shift)?.let { if (it != main) choices += it }
         // The engine has no AltGr yet, so these are typed as they are. The ones after which a vowel sign would then
         // come out wrong (they are consonants) are left out.
-        for (level in listOf(k.altgr, k.shiftAltgr)) {
-            if (level != null && level !in NEEDS_ALTGR && choices.none { it.label == name(level) }) choices += Choice(name(level), Action.Text(level))
-        }
+        for (level in listOf(k.altgr, k.shiftAltgr)) if (level != null && level !in NEEDS_ALTGR) choices += Choice(name(level), Action.Text(level))
         if (ch.isDigit()) choices += Choice("$ch", Action.Text("$ch"))
-        val hint = if (!shifted && k.shift != null && k.shift.length == 1) name(k.shift).takeIf { it.length == 1 }.orEmpty() else ""
-        return Key(name(text), Action.Type("${if (shifted) FixedLayout.shifted(ch) else ch}"), hint = hint, choices = choices)
+        return Key(main.label, main.action, hint = if (s.shift) "" else choices.firstOrNull()?.label.orEmpty(), choices = choices)
     }
 
     private fun name(text: String) = when (text) {
@@ -179,134 +163,134 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         else -> text
     }
 
-    private fun digit(i: Int, s: BoardState): String {
-        val d = (i + 1) % 10
-        return if (s.banglaDigits && s.layout != ENGLISH) "${'০' + d}" else "$d"
+    private fun digit(latin: Char, s: BoardState) = if (s.banglaDigits && s.layout != ENGLISH) "${'০' + (latin - '0')}" else "$latin"
+
+    private fun digitKey(latin: Char, s: BoardState): Key {
+        val shown = digit(latin, s)
+        val other = if (shown == "$latin") "${'০' + (latin - '0')}" else "$latin"
+        return Key(shown, Action.Text(shown), hint = if (s.tablet) "" else other, choices = texts(other))
     }
 
     // ---- Phones ---------------------------------------------------------------------------------------------------
 
     private fun narrow(s: BoardState): Board {
-        fun keys(chars: String) = chars.map { letter(s, it) }
-        fun third(chars: String) = Row(listOf(shift(1.5f)) + keys(chars) + backspace(1.5f))
-        // Probhat keeps vowel signs, the hasant and the dari on the keys around the letters, so a phone shows those too.
-        if (s.layout == "probhat") {
-            return Board(listOf(Row(keys("qwertyuiop[]")), Row(keys("asdfghjkl/"), before = 1f, after = 1f), third("zxcvbnm,."), bottom(s)))
+        val f = fixed[s.layout] ?: return board(
+            s, 10f,
+            TOP.zip(DIGITS).map { (c, d) -> latin(s, c, d) },
+            "asdfghjkl".map { latin(s, it) },
+            listOf(shift(1.5f)) + "zxcvbnm".map { latin(s, it) } + backspace(1.5f),
+        )
+        // The digit row too, because signs sit above the digits (ঞ, ৎ), and the bracket and slash keys where they hold a
+        // Bangla sign.
+        fun extra(chars: String) = chars.filter { c -> f.keys[c]?.normal?.let { it[0] in '\u0980'..'\u09FF' } == true }
+        fun keys(chars: String) = chars.map { c ->
+            val k = fixedKey(f, s, c)
+            // The joiners belong with the hasant: a phone has no keys of their own for them.
+            if (k.label != HASANT) k else k.copy(choices = k.choices + listOf(ZWNJ, ZWJ).mapNotNull { mark -> f.keyFor(mark)?.let { Choice(name(mark), Action.Type("$it")) } })
         }
-        return Board(listOf(Row(keys(TOP)), Row(keys("asdfghjkl"), before = 0.5f, after = 0.5f), third("zxcvbnm"), bottom(s)))
+        val middle = "asdfghjkl" + extra("[]")
+        val units = maxOf(10, middle.length).toFloat()
+        return board(
+            s, units, fill(keys(DIGITS), units), fill(keys(TOP), units), keys(middle),
+            fill(listOf(shift(1.5f)) + keys("zxcvbnm" + extra("/")) + backspace(1.5f), units),
+        )
     }
 
-    private fun bottom(s: BoardState): Row {
-        // Probhat has its comma and dari among the letters.
-        val own = s.layout == "probhat"
-        val keys = mutableListOf(Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols), settings())
-        if (!own) keys += comma(s)
-        keys += language(s)
-        keys += space(s, if (own) 7f else 3f)
-        if (!own) keys += fullStop(s)
-        keys += enter(s, 1.5f)
-        return Row(keys)
+    /** Stretches a row to the whole width. */
+    private fun fill(row: List<Key>, units: Float) = (units / Row(row).units).let { by -> row.map { it.copy(width = it.width * by, gap = it.gap * by) } }
+
+    private fun board(s: BoardState, units: Float, vararg rows: List<Key>) = Board(rows.map(::Row) + bottom(s, units))
+
+    private fun bottom(s: BoardState, units: Float): Row {
+        val u = units / 10
+        val letters = s.page == Page.LETTERS
+        val wide = s.tablet && letters
+        val page = if (letters) Key("?123", Action.Symbols, (if (wide) 1.3f else 1.25f) * u, description = R.string.key_symbols)
+        else Key(if (s.layout == ENGLISH) "ABC" else "কখগ", Action.Letters, 1.25f * u, description = R.string.key_letters)
+        val left = mutableListOf(settings(u), page)
+        val right: List<Key>
+        if (wide) {
+            // The wide letter pages have the comma, the stop and Enter in their own rows.
+            left += language(s, 1.2f * u)
+            right = listOf(Key("", Action.Hide, 1.3f * u, icon = R.drawable.ic_chevron_down, description = R.string.key_hide))
+        } else {
+            left += (if (letters) comma(s) else plain(",")).copy(width = u)
+            left += language(s, u)
+            right = listOf((if (letters) fullStop(s) else plain(".", "।॥…")).copy(width = u), enter(s, 1.5f * u))
+        }
+        val taken = (left + right).sumOf { it.width.toDouble() }.toFloat()
+        return Row(left + Key(NAMES.getValue(s.layout), Action.Space, units - taken, description = R.string.key_space) + right)
     }
 
-    private fun texts(vararg all: String) = all.map { Choice(it, Action.Text(it)) }
+    private fun comma(s: BoardState): Key {
+        if (s.layout == ENGLISH) return if (s.fieldKey.isEmpty()) plain(",") else plain(s.fieldKey, ",")
+        fixed[s.layout]?.let { return fixedKey(it, s, ',') }
+        // Marks that belong to the word being typed: the engine's own keys for them.
+        return Key(",", Action.Text(","), hint = "ঁ", choices = listOf(Choice("ঁ", Action.Type("^")), Choice("ঃ", Action.Type(":")), Choice(HASANT, Action.Type(",,"))))
+    }
 
-    private fun comma(s: BoardState): Key =
-        if (s.fieldKey.isNotEmpty() && s.layout == ENGLISH) Key(s.fieldKey, Action.Text(s.fieldKey), choices = texts(","))
-        else Key(",", Action.Text(","), choices = texts(";", ":", "'", "\""))
-
-    /** The full stop, or the dari. In Phonetic the engine makes it, and a second one a full stop, as on every system. */
-    private fun fullStop(s: BoardState): Key = when {
-        s.layout == ENGLISH -> Key(".", Action.Text("."), hint = "?", choices = texts("?", "!", "…"))
-        s.layout != Settings.PHONETIC -> Key(DARI, Action.Text(DARI), hint = "?", choices = texts("?", "!", ".", "॥"))
-        else -> {
-            // Marks that belong to the word being typed: the engine's own keys for them.
-            val marks = listOf(Choice("ঃ", Action.Type(":")), Choice("ঁ", Action.Type("^")), Choice(HASANT, Action.Type(",,")))
-            Key(if (s.dari) DARI else ".", Action.Type("."), hint = "?", choices = texts("?", "!", if (s.dari) "." else DARI, "॥") + marks)
+    /** The full stop, or the dari. In Phonetic the engine makes the dari, and a second one a full stop, as on every system. */
+    private fun fullStop(s: BoardState): Key {
+        val english = s.layout == ENGLISH
+        val f = fixed[s.layout]
+        val k = when {
+            f != null -> fixedKey(f, s, '.')
+            english || !s.dari -> plain(".")
+            else -> Key(DARI, Action.Type("."))
         }
+        val signs = (if (english) "?!,:;'\"" else "?!.।॥:;৳").map { "$it" }.filter { sign -> sign != k.label && k.choices.none { it.label == sign } }
+        val choices = k.choices + texts(signs)
+        return k.copy(choices = choices, hint = if (s.tablet) k.hint else choices.first().label)
     }
 
     // ---- Tablets --------------------------------------------------------------------------------------------------------
 
     private fun wide(s: BoardState): Board {
-        fun keys(chars: String) = chars.map { letter(s, it) }
-        val last = Row(
-            listOf(
-                Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols),
-                settings(),
-                language(s).copy(width = 1.25f),
-                space(s, 6f),
-                Key("", Action.Hide, 1.5f, icon = R.drawable.ic_chevron_down, description = R.string.key_hide),
-            ),
-        )
+        fun List<Key>.after(gap: Float) = listOf(first().copy(gap = gap)) + drop(1)
         // Probhat and Jatiya use every key of a full keyboard, each in its place.
-        if (fixed[s.layout] != null) {
-            return Board(
-                listOf(
-                    Row(keys("`1234567890-=") + backspace(1.5f)),
-                    Row(keys("qwertyuiop[]") + letter(s, '\\').copy(width = 1.5f), before = 1f),
-                    Row(keys("asdfghjkl;'") + enter(s, 2.25f), before = 1.25f),
-                    Row(listOf(shift(1.75f)) + keys("zxcvbnm,./") + shift(2.75f)),
-                    last,
-                ),
+        fixed[s.layout]?.let { f ->
+            fun keys(chars: String) = chars.map { fixedKey(f, s, it) }
+            return board(
+                s, 14.5f,
+                keys("`1234567890-=") + backspace(1.5f),
+                keys("$TOP[]\\").after(1.5f),
+                keys("asdfghjkl;'").after(1.75f) + enter(s, 1.75f),
+                listOf(shift(2.25f)) + keys("zxcvbnm,./") + shift(2.25f),
             )
         }
-        return Board(
-            listOf(
-                Row((0..9).map { digitKey(it, s).copy(hint = "") } + backspace(1.5f)),
-                Row(keys(TOP) + Key("-", Action.Text("-"), choices = texts("–", "—", "_")), before = 0.5f),
-                Row(keys("asdfghjkl") + enter(s, 1.75f), before = 0.75f),
-                Row(listOf(shift(1.1f)) + keys("zxcvbnm") + listOf(comma(s), fullStop(s).copy(hint = ""), Key("?", Action.Text("?"), choices = texts("!"))).map { it.copy(width = 0.75f) } + shift(1.15f)),
-                last,
-            ),
+        fun keys(chars: String) = chars.map { latin(s, it) }
+        return board(
+            s, 11.5f,
+            DIGITS.map { digitKey(it, s) } + backspace(1.5f),
+            keys(TOP).after(0.5f) + plain("-", "–—_"),
+            keys("asdfghjkl").after(0.75f) + enter(s, 1.75f),
+            listOf(shift(1f)) + keys("zxcvbnm") + listOf(comma(s), fullStop(s), plain("?", "!¿")).map { it.copy(width = 0.8f) } + shift(1.1f),
         )
-    }
-
-    private fun digitKey(i: Int, s: BoardState): Key {
-        val shown = digit(i, s)
-        val latin = "${(i + 1) % 10}"
-        val second = if (shown == latin) "${'০' + (i + 1) % 10}" else latin
-        return Key(shown, Action.Text(shown), hint = second, choices = texts(second))
     }
 
     // ---- Symbols and numbers ------------------------------------------------------------------------------------------
 
     /** What each key shows is what it types, in every layout. */
     private fun symbols(s: BoardState, more: Boolean): Board {
-        val english = s.layout == ENGLISH
-        fun keys(chars: String) = chars.map { c -> Key("$c", Action.Text("$c"), choices = SYMBOL_CHOICES[c].orEmpty().map { Choice("$it", Action.Text("$it")) }) }
-        val signs = when {
-            english -> keys(".,?!'").map { it.copy(width = 1.4f) }
-            more -> listOf("॥", "ঃ", "ঁ", "ৎ", HASANT, ZWNJ, ZWJ).map { Key(name(it), Action.Text(it)) }
-            else -> keys("।.,?!'%")
-        }
+        fun keys(chars: String) = chars.map { plain("$it", MORE[it].orEmpty()) }
         val other = if (more) Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols) else Key("=\\<", Action.MoreSymbols, 1.5f, description = R.string.key_more_symbols)
-        return Board(
-            listOf(
-                Row(if (more) keys("[]{}#%^*+=") else (0..9).map { digitKey(it, s) }),
-                Row(keys(if (more) "_\\|~<>€£₹•" else if (english) "-/:;()$&@\"" else "-/:;()৳&@\"")),
-                Row(listOf(other) + signs + backspace(1.5f)),
-                Row(
-                    listOf(
-                        Key(if (english) "ABC" else "কখগ", Action.Letters, 1.5f, description = R.string.key_letters),
-                        settings(),
-                        language(s),
-                        space(s, 5f),
-                        enter(s, 1.5f),
-                    ),
-                ),
-            ),
+        return board(
+            s, 10f,
+            DIGITS.map { digitKey(it, s) },
+            keys(if (more) "~`|•√π÷×°=" else "@#৳%&-+()/"),
+            listOf(other) + keys(if (more) "।॥{}[]\\" else "*\"':;!?") + backspace(1.5f),
         )
     }
 
     /** Number, phone and date fields take Latin digits only. */
     private fun numbers(s: BoardState): Board {
-        fun keys(chars: String) = chars.map { Key("$it", Action.Text("$it")) }
+        fun keys(chars: String) = chars.map { plain("$it") }
         return Board(
             listOf(
-                Row(keys("123") + keys("-")),
-                Row(keys("456") + keys("/")),
+                Row(keys("123-")),
+                Row(keys("456/")),
                 Row(keys("789") + backspace(1f)),
-                Row(keys(".0") + Key(",", Action.Text(","), choices = listOf("+", "*", "#", ":", "(", ")").map { Choice(it, Action.Text(it)) }, hint = "+") + enter(s, 1f)),
+                Row(keys(".0") + plain(",", "+*#:()").copy(hint = "+") + enter(s, 1f)),
             ),
         )
     }
@@ -314,16 +298,17 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     // ---- Keys every board has ------------------------------------------------------------------------------------------
 
     private fun shift(width: Float) = Key("", Action.Shift, width, icon = R.drawable.ic_arrow_up, description = R.string.key_shift)
-    private fun backspace(width: Float) = Key("⌫", Action.Backspace, width, description = R.string.key_backspace)
-    private fun enter(s: BoardState, width: Float) = Key("", Action.Enter, width, icon = s.enterIcon, description = s.enterDescription)
-    private fun space(s: BoardState, width: Float) = Key(NAMES.getValue(s.layout), Action.Space, width, description = R.string.key_space)
+    private fun backspace(width: Float) = Key("", Action.Backspace, width, icon = R.drawable.ic_backspace, description = R.string.key_backspace)
+
+    /** Always the same sign; a screen reader says what it does in this field. */
+    private fun enter(s: BoardState, width: Float) = Key("", Action.Enter, width, icon = R.drawable.ic_corner_down_left, description = s.enterDescription)
 
     /** The gear. There is no globe key: Android shows its own under the keyboard. */
-    private fun settings() = Key("", Action.Settings, icon = R.drawable.ic_settings, description = R.string.settings)
+    private fun settings(width: Float) = Key("", Action.Settings, width, icon = R.drawable.ic_settings, description = R.string.settings)
 
     /** Tap: Bangla or English. Long press: every layout, starting on the one in use, and the phone's other keyboards. */
-    private fun language(s: BoardState) = Key(
-        "", Action.Language, hint = "…", first = NAMES.keys.indexOf(s.layout), icon = R.drawable.ic_languages, description = R.string.key_language,
+    private fun language(s: BoardState, width: Float) = Key(
+        "", Action.Language, width, hint = "…", first = NAMES.keys.indexOf(s.layout), icon = R.drawable.ic_languages, description = R.string.key_language,
         choices = NAMES.map { (id, name) -> Choice(name, Action.Layout(id)) } + Choice("…", Action.OtherKeyboards),
     )
 
@@ -334,6 +319,7 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         const val ZWNJ = "\u200C"
         const val ZWJ = "\u200D"
         private const val TOP = "qwertyuiop"
+        private const val DIGITS = "1234567890"
 
         /** Assamese ra and wa, and the nukta. */
         private val NEEDS_ALTGR = setOf("ৰ", "ৱ", "\u09BC")
@@ -344,13 +330,9 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         /** The sign a held letter gives first. */
         private val HELD = "asdfghjklzxcvbnm".zip("@#$%&-+()*\"':;!?").toMap()
 
-        /** Probhat types ঞ and ৎ with Shift and a digit, through the engine; Jatiya types ৎ with AltGr. */
-        private val ABOVE_DIGITS = mapOf(
-            "probhat" to mapOf('n' to Choice("ঞ", Action.Type("&")), 'f' to Choice("ৎ", Action.Type("*"))),
-            "jatiya" to mapOf('k' to Choice("ৎ", Action.Text("ৎ"))),
-        )
-        private val SYMBOL_CHOICES = mapOf(
-            '-' to "–—•", '/' to "\\", '৳' to "$€£₹৲৴৵৶৷৸৹৺", '$' to "৳€£₹", '"' to "“”„", '।' to "॥", '.' to "…", '\'' to "‘’", '%' to "‰",
+        /** What a held sign offers on the symbol pages. */
+        private val MORE = mapOf(
+            '~' to "^", '৳' to "$€£₹", '-' to "–—_", '+' to "±=", '(' to "[{<", ')' to "]}>", '"' to "“”«»", '\'' to "‘’", '/' to "\\|", '।' to "॥",
         )
         private val ACCENTS = mapOf('a' to "àáâäãåæ", 'c' to "çć", 'e' to "èéêë", 'i' to "ìíîï", 'n' to "ñ", 'o' to "òóôöõøœ", 's' to "śšß", 'u' to "ùúûü", 'y' to "ÿý", 'z' to "žź")
 

@@ -27,6 +27,15 @@ class SettingsTest {
         assertEquals("probhat", settings.layout)
     }
 
+    @Test fun `the language key's icon stands beside the layouts and in the tip`() {
+        val screen = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
+        fun view(text: String) = ArrayList<View>().also { screen.window.decorView.findViewsWithText(it, text, View.FIND_VIEWS_WITH_TEXT) }.first() as android.widget.TextView
+        assertTrue(view(screen.getString(R.string.layout)).compoundDrawablesRelative[0] != null)
+        val tip = view(screen.getString(R.string.layout_note)).text as android.text.Spanned
+        val icon = tip.getSpans(0, tip.length, android.text.style.ImageSpan::class.java).single()
+        assertEquals("অ/A", tip.substring(tip.getSpanStart(icon), tip.getSpanEnd(icon)))
+    }
+
     @Test fun `the English board is a standard QWERTY`() {
         val rows = Repo.boards.build(BoardState(Boards.ENGLISH)).rows.map { r -> r.keys.filter { it.action is Action.Type && it.label[0].isLetter() }.joinToString("") { it.label } }
         assertEquals(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm", ""), rows)

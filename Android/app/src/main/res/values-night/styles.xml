@@ -3,7 +3,8 @@
      not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <resources>
     <!-- The keys stand out from the ground behind them in light and in dark. -->
-    <color name="key">@color/surface2</color>
+    <color name="key">@color/line</color>
+    <color name="function">@color/surface2</color>
     <color name="keyboard">@color/bg</color>
     <style name="Likhon" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>

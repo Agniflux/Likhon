@@ -14,6 +14,9 @@ import android.os.Bundle
 import android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS
 import android.provider.Settings.Secure
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ImageSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -108,7 +111,24 @@ abstract class Screen : Activity() {
         return card
     }
 
-    protected fun ViewGroup.heading(words: Int) = addView(text(16f, bold = true).apply { setText(words) })
+    protected fun ViewGroup.heading(words: Int, icon: Int = 0) = addView(text(16f, bold = true).apply {
+        setText(words)
+        if (icon != 0) {
+            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+            compoundDrawablePadding = dp(8)
+        }
+    })
+
+    /** The tip about switching layouts, with the language key's own icon where the words name it. */
+    protected fun layoutTip(): CharSequence {
+        val words = getString(R.string.layout_note)
+        val at = words.indexOf(LANGUAGE_KEY)
+        if (at < 0) return words
+        val icon = getDrawable(R.drawable.ic_languages)!!.apply { setBounds(0, 0, dp(22), dp(22)) }
+        // Screen readers still get the words.
+        return SpannableString(words).apply { setSpan(ImageSpan(icon, ImageSpan.ALIGN_BOTTOM), at, at + LANGUAGE_KEY.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+    }
+
     protected fun ViewGroup.body(words: CharSequence): TextView = text(14f, R.color.muted).also {
         it.text = words
         addView(it)
@@ -175,6 +195,11 @@ abstract class Screen : Activity() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 
+    private companion object {
+        /** The language key's name in the texts. */
+        const val LANGUAGE_KEY = "অ/A"
+    }
+
     protected fun open(screen: Class<*>, file: String = "") = startActivity(Intent(this, screen).putExtra(TextActivity.FILE, file))
 }
 
@@ -220,7 +245,7 @@ class MainActivity : Screen() {
         if (accepted && on && chosen) card {
             heading(R.string.try_it)
             body(getString(R.string.try_it_note))
-            body(getString(R.string.layout_note))
+            body(layoutTip())
             addView(EditText(context).apply {
                 setHint(R.string.try_it_hint)
                 textSize = 17f
@@ -270,7 +295,7 @@ class SettingsActivity : Screen() {
         page.removeAllViews()
         title(getString(R.string.settings))
         card {
-            heading(R.string.layout)
+            heading(R.string.layout, R.drawable.ic_languages)
             for ((id, name) in LAYOUTS) choice(getString(name), !settings.english && settings.layout == id) {
                 settings.layout = id
                 settings.english = false
@@ -280,7 +305,7 @@ class SettingsActivity : Screen() {
                 settings.english = true
                 show()
             }
-            body(getString(R.string.layout_note))
+            body(layoutTip())
         }
         card {
             heading(R.string.digits)
@@ -288,11 +313,17 @@ class SettingsActivity : Screen() {
                 settings.setFlag(Settings.DIGITS, bangla)
                 show()
             }
-            switch(Settings.DARI, R.string.dari, R.string.dari_note)
         }
         card {
-            heading(R.string.suggestions)
-            switch(Settings.SUGGESTIONS, R.string.show_suggestions)
+            heading(R.string.dari)
+            for ((dari, name) in listOf(true to Boards.DARI, false to ".")) choice(name, settings.flag(Settings.DARI) == dari) {
+                settings.setFlag(Settings.DARI, dari)
+                show()
+            }
+            body(getString(R.string.dari_note))
+        }
+        card {
+            switch(Settings.SUGGESTIONS, R.string.suggestions)
             switch(Settings.AUTOCORRECT, R.string.autocorrect)
             switch(Settings.LEARN, R.string.learn, R.string.learn_note)
             link(R.string.learned) { open(WordsActivity::class.java) }

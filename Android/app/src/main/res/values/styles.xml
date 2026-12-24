@@ -5,6 +5,7 @@
     <color name="brand">#2747C4</color>
     <!-- The keys stand out from the ground behind them in light and in dark. -->
     <color name="key">@color/surface</color>
+    <color name="function">@color/line</color>
     <color name="keyboard">@color/surface2</color>
     <style name="Likhon" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorAccent">@color/accent</item>
