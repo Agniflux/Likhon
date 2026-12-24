@@ -9,6 +9,8 @@ struct Key: Equatable {
     enum Action: Equatable {
         /// A key of the US keyboard, already shifted: the engine decides what it types.
         case engine(Unicode.Scalar)
+        /// Several keys of the US keyboard, one after the other.
+        case engineKeys(String)
         /// Exactly this text; the word being typed ends first.
         case text(String)
         case shift, backspace, enter, space, language, nextKeyboard, hide
@@ -66,6 +68,8 @@ struct LayoutRequest: Equatable {
     var wide = false
     var banglaDigits = false
     var dari = true
+    /// In English, a key that suits the field instead of the comma: "@" for email, "/" for a web address.
+    var fieldKey = ""
     /// iOS asks for a next-keyboard key (it has none of its own on screen).
     var needsNextKeyboard = true
 }
@@ -102,7 +106,7 @@ enum Layouts {
         case (.letters, true, true): (rows, units) = (wideFixed(r, fixed!), 14.5)
         default: (rows, units) = (symbols(r), 10)
         }
-        rows.append(bottom(r, units: units, isFixed: isFixed))
+        rows.append(bottom(r, units: units, fixed: isFixed ? fixed : nil))
         return KeyboardLayout(rows: rows, units: units)
     }
 
@@ -113,7 +117,7 @@ enum Layouts {
     private static func digit(_ c: Character, _ r: LayoutRequest) -> Key {
         let latin = String(c), bn = bangla[c]!
         let own = r.bangla && r.banglaDigits ? bn : latin, other = own == bn ? latin : bn
-        return Key(id: latin, action: .text(own), label: own, alternates: [.init(label: other, action: .text(other))])
+        return Key(id: latin, action: .text(own), label: own, hint: r.wide ? "" : other, alternates: [.init(label: other, action: .text(other))])
     }
 
     // MARK: Phonetic and English
@@ -149,7 +153,7 @@ enum Layouts {
         [
             zip("qwertyuiop", "1234567890").map { letter($0, r, digit: $1) },
             "asdfghjkl".map { letter($0, r) },
-            [special("shift", .shift, 1.4)] + gapFirst("zxcvbnm".map { letter($0, r) }, 0.1) + [special("backspace", .backspace, 1.4, gap: 0.1)],
+            [special("shift", .shift, 1.5)] + "zxcvbnm".map { letter($0, r) } + [special("backspace", .backspace, 1.5)],
         ]
     }
 
@@ -173,25 +177,37 @@ enum Layouts {
         Key(id: id ?? s, action: .text(s), label: display(s), alternates: more.map { .init(label: display($0), action: .text($0)) })
     }
 
-    private static func comma(_ r: LayoutRequest) -> Key { plain(",", r.bangla ? [";", ":", "'", "\""] : [";", ":", "'", "\""], id: "comma") }
-
-    /// The full stop. In Phonetic the engine makes it a dari (and a second one a full stop), as on every system.
-    private static func stop(_ r: LayoutRequest) -> Key {
-        guard r.bangla else { return plain(".", ["?", "!", "…"], id: "stop") }
-        if r.layout == .phonetic && r.dari {
-            var k = plain("।", [".", "?", "!", "॥", "ঃ", "ঁ"], id: "stop")
-            k.action = .engine(".")
-            return k
+    private static func comma(_ r: LayoutRequest, _ f: FixedLabels? = nil) -> Key {
+        if !r.bangla && !r.fieldKey.isEmpty { return plain(r.fieldKey, [","], id: "comma") }
+        if let f = f { return named("comma", fixedKey(",", r, f)) }
+        var k = plain(",", id: "comma")
+        // Marks that belong to the word being typed: the engine's own keys for them.
+        if r.bangla {
+            k.hint = "ঁ"
+            k.alternates = [.init(label: "ঁ", action: .engine("^")), .init(label: "ঃ", action: .engine(":")), .init(label: hasant, action: .engineKeys(",,"))]
         }
-        return r.layout == .phonetic ? plain(".", ["।", "?", "!", "॥"], id: "stop") : plain("।", [".", "?", "!", "॥"], id: "stop")
+        return k
     }
 
-    // MARK: Probhat and Jatiya
+    /// The full stop. In Phonetic the engine makes it a dari (and a second one a full stop), as on every system.
+    private static func stop(_ r: LayoutRequest, _ f: FixedLabels? = nil) -> Key {
+        var k: Key
+        if let f = f { k = fixedKey(".", r, f) } else {
+            k = plain(r.bangla && r.dari ? "।" : ".")
+            if r.bangla && r.dari { k.action = .engine(".") }
+        }
+        for s in r.bangla ? ["?", "!", ".", "।", "॥", ":", ";", "৳"] : ["?", "!", ",", ":", ";", "'", "\""] where s != k.label && !k.alternates.contains(where: { $0.label == s }) {
+            k.alternates.append(.init(label: s, action: .text(s)))
+        }
+        if !r.wide { k.hint = k.alternates.first?.label ?? "" }
+        return named("stop", k)
+    }
 
-    /// Signs that sit on the number row, which a phone does not show: offered by a long press on a related key.
-    private static let extras: [BanglaLayout: [Character: Character]] = [
-        .probhat: ["n": "&", "f": "*"], .jatiya: [:], .phonetic: [:],
-    ]
+    private static func named(_ id: String, _ k: Key) -> Key { var k = k; k.id = id; return k }
+
+    private static let hasant = "\u{09CD}"
+
+    // MARK: Probhat and Jatiya
 
     private static func fixedKey(_ c: Character, _ r: LayoutRequest, _ f: FixedLabels) -> Key {
         let lv = f.keys[c]
@@ -202,8 +218,6 @@ enum Layouts {
         let main = (r.shift ? shift ?? normal : normal) ?? .init(label: String(c), action: .text(String(c)))
         var k = Key(id: String(c), action: main.action, label: main.label)
         if let other = r.shift ? normal : shift, other != main { k.alternates.append(other) }
-        if !r.wide, let e = extras[r.layout]?[c], let base = shifted.first(where: { $0.value == e })?.key,
-           let a = engine(e, f.keys[base]?.shift) { k.alternates.append(a) }
         // The AltGr characters are not in the engine's C interface: they are typed as they are.
         for s in [lv?.altgr, lv?.shiftAltgr].compactMap({ $0 }) { k.alternates.append(.init(label: display(s), action: .text(s))) }
         if let d = bangla[c] {
@@ -214,23 +228,28 @@ enum Layouts {
         return k
     }
 
+    /// The same keys as on Android: the digit row too, because signs sit above the digits (ঞ, ৎ), and the bracket and
+    /// slash keys where they hold a Bangla sign.
     private static func narrowFixed(_ r: LayoutRequest, _ f: FixedLabels) -> ([[Key]], Double) {
-        func row(_ s: String) -> [Key] { s.map { fixedKey($0, r, f) } }
-        if r.layout == .probhat {
-            // Probhat keeps vowel signs, the hasant and the dari on punctuation keys, so a phone needs them too.
-            var hasant = fixedKey("/", r, f)
-            for j in ["\u{200C}", "\u{200D}"] { hasant.alternates.append(.init(label: display(j), action: .text(j))) }
-            return ([row("qwertyuiop[]"), row("asdfghjkl") + [hasant],
-                     [special("shift", .shift, 1.4)] + gapFirst(row("zxcvbnm,."), 0.1) + [special("backspace", .backspace, 1.4, gap: 0.1)]], 12)
+        func extra(_ s: String) -> String { s.filter { f.keys[$0]?.normal?.unicodeScalars.first.map { (0x0980...0x09FF).contains($0.value) } == true } }
+        func row(_ s: String) -> [Key] {
+            s.map { c in
+                var k = fixedKey(c, r, f)
+                // The joiners belong with the hasant.
+                if k.label == hasant { k.alternates += ["\u{200C}", "\u{200D}"].map { .init(label: display($0), action: .text($0)) } }
+                return k
+            }
         }
-        var third = row("zxcvbnm")
-        third[0].gap = 0.1
-        var second = row("asdfghjkl")
-        if let g = second.firstIndex(where: { $0.id == "g" }) {
-            for j in ["\u{200C}", "\u{200D}"] { second[g].alternates.append(.init(label: display(j), action: .text(j))) }
-        }
-        return ([row("qwertyuiop"), second,
-                 [special("shift", .shift, 1.4)] + third + [special("backspace", .backspace, 1.4, gap: 0.1)]], 10)
+        let middle = "asdfghjkl" + extra("[]"), third = "zxcvbnm" + extra("/")
+        let units = Double(max(middle.count, 10))
+        return ([fill(row("1234567890"), units), fill(row("qwertyuiop"), units), row(middle),
+                 fill([special("shift", .shift, 1.5)] + row(third) + [special("backspace", .backspace, 1.5)], units)], units)
+    }
+
+    /// Stretches a row to the whole width.
+    private static func fill(_ row: [Key], _ units: Double) -> [Key] {
+        let f = units / row.reduce(0) { $0 + $1.width + $1.gap }
+        return row.map { var k = $0; k.width *= f; k.gap *= f; return k }
     }
 
     private static func wideFixed(_ r: LayoutRequest, _ f: FixedLabels) -> [[Key]] {
@@ -245,41 +264,41 @@ enum Layouts {
 
     // MARK: Symbols
 
+    private static let more: [Character: String] = [
+        "~": "^", "৳": "$€£₹", "-": "–—_", "+": "±=", "(": "[{<", ")": "]}>", "\"": "“”«»", "'": "‘’", "/": "\\|", "।": "॥",
+    ]
+
+    /// The same pages as on Android. What each key shows is what it types, in every layout.
     private static func symbols(_ r: LayoutRequest) -> [[Key]] {
-        let more = r.page == .moreSymbols
-        let first = more ? "[]{}#%^*+=".map { plain(String($0)) } : "1234567890".map { digit($0, r) }
-        let second: [Key] = more
-            ? "_\\|~<>€£₹•".map { plain(String($0)) }
-            : [plain("-", ["–", "—", "•"]), plain("/", ["\\"]), plain(":"), plain(";"), plain("("), plain(")"),
-               r.bangla ? plain("৳", ["$", "€", "£", "₹"]) : plain("$", ["৳", "€", "£", "₹"]), plain("&"), plain("@"), plain("\"", ["“", "”", "„"])]
-        let signs: [Key] = r.bangla
-            ? (more ? ["॥", "ঃ", "ঁ", "ৎ", "্", "\u{200C}", "\u{200D}"].map { plain($0) }
-                    : [plain("।", ["॥"]), plain(".", ["…"]), plain(",") , plain("?"), plain("!"), plain("'", ["‘", "’"]), plain("%", ["‰"])])
-            : [plain(".", ["…"]), plain(","), plain("?", ["¿"]), plain("!", ["¡"]), plain("'", ["‘", "’"])].map { var k = $0; k.width = 1.4; return k }
-        let toggle = special("more", .page(more ? .symbols : .moreSymbols), 1.4, label: more ? "123" : "#+=")
-        return [first, second, [toggle] + gapFirst(signs, 0.1) + [special("backspace", .backspace, 1.4, gap: 0.1)]]
+        let second = r.page == .moreSymbols
+        func row(_ s: String) -> [Key] { s.map { plain(String($0), (more[$0] ?? "").map(String.init)) } }
+        return [
+            "1234567890".map { digit($0, r) },
+            row(second ? "~`|•√π÷×°=" : "@#৳%&-+()/"),
+            [special("more", .page(second ? .symbols : .moreSymbols), 1.5, label: second ? "?123" : "=\\<")]
+                + row(second ? "।॥{}[]\\" : "*\"':;!?") + [special("backspace", .backspace, 1.5)],
+        ]
     }
 
     // MARK: Bottom row
 
-    private static func bottom(_ r: LayoutRequest, units: Double, isFixed: Bool) -> [Key] {
-        let s = units / 10
-        var left = [special("page", .page(r.page == .letters ? .symbols : .letters), 1.3 * s, label: r.page == .letters ? "123" : (r.bangla ? "কখগ" : "ABC"))]
-        if r.needsNextKeyboard { left.append(special("next", .nextKeyboard, 1.0 * s)) }
-        // A tap switches Bangla and English; a hold offers every layout. The key shows an icon; the choices' labels are ids in text.json.
-        var language = special("language", .language, 1.2 * s, label: "অ/A")
+    private static func bottom(_ r: LayoutRequest, units: Double, fixed: FixedLabels?) -> [Key] {
+        let s = units / 10, letters = r.page == .letters, wide = r.wide && letters
+        let page = special("page", .page(letters ? .symbols : .letters), 1.5 * s, label: letters ? "?123" : (r.bangla ? "কখগ" : "ABC"))
+        // A tap switches Bangla and English; a hold offers every layout. The key shows an icon.
+        var language = special("language", .language, (wide ? 1.2 : 1) * s, label: "অ/A")
         language.hint = "…"
-        language.alternates = BanglaLayout.allCases.map { .init(label: "layout.\($0.rawValue)", action: .layout($0)) }
-            + [.init(label: "english", action: .layout(nil))]
-        left.append(language)
-        var right: [Key] = []
-        // The wide letter pages and Probhat have these keys in their own rows.
-        let ownStops = r.page != .letters || r.wide || (isFixed && r.layout == .probhat)
-        if !ownStops {
-            left.append(sized(comma(r), 0.9 * s))
-            right.append(sized(stop(r), 0.9 * s))
+        language.alternates = BanglaLayout.allCases.map { .init(label: $0.ownName, action: .layout($0)) } + [.init(label: "English", action: .layout(nil))]
+        let next = r.needsNextKeyboard ? [special("next", .nextKeyboard, s)] : []
+        var left = [page], right: [Key]
+        if wide {
+            // The wide letter pages have the comma, the stop and Return in their own rows.
+            left += next + [language]
+            right = [special("hide", .hide, 1.3 * s)]
+        } else {
+            left += [sized(letters ? comma(r, fixed) : plain(",", id: "comma"), s)] + next + [language]
+            right = [sized(letters ? stop(r, fixed) : plain(".", ["।", "॥", "…"], id: "stop"), s), special("enter", .enter, 1.5 * s)]
         }
-        right.append(r.wide && r.page == .letters ? special("hide", .hide, 1.3 * s) : special("enter", .enter, 1.7 * s))
         let taken = (left + right).reduce(0) { $0 + $1.width + $1.gap }
         return left + [special("space", .space, units - taken)] + right
     }

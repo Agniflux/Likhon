@@ -58,6 +58,8 @@ final class KeyboardViewController: UIInputViewController {
     private var bangla = true
     /// A field for numbers: it opens on the digits and stays there.
     private var numbers = false
+    /// The key this field needs most, in place of the comma in English.
+    private var fieldKey = ""
     private var shift = Shift.off
     private enum Shift { case off, once, locked }
     /// What is on screen now, to rebuild the keys only when something about them changed.
@@ -87,6 +89,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.accessibilityIdentifier = "keys"
         strip.onPick = { [weak self] in self?.typist.pick($0, $1); self?.refresh() }
         strip.onSettings = { [weak self] in self?.openSettings() }
+        strip.onHide = { [weak self] in self?.dismissKeyboard() }
         nextKey.accessibilityIdentifier = "key-next"
         nextKey.accessibilityLabel = Text["key.next"]
         // iOS follows these touches itself: a tap goes to the next keyboard, a hold lists them all.
@@ -171,6 +174,7 @@ final class KeyboardViewController: UIInputViewController {
         default: numbers = false
         }
         page = numbers ? .symbols : .letters
+        fieldKey = type == .emailAddress ? "@" : type == .URL ? "/" : ""
         switch type {
         case .emailAddress, .URL, .asciiCapable: bangla = false
         default: bangla = Shared.settings.bangla
@@ -199,16 +203,19 @@ final class KeyboardViewController: UIInputViewController {
 
     private func refresh() {
         let s = Shared.settings
-        let m = KeyboardMetrics.fitting(width: view.bounds.width, verticalCompact: traitCollection.verticalSizeClass == .compact)
+        var m = KeyboardMetrics.fitting(width: view.bounds.width, verticalCompact: traitCollection.verticalSizeClass == .compact)
+        // Probhat and Jatiya have a fifth row on a phone: lower keys and smaller letters, so the text above keeps its
+        // room and letters stay clear of the signs in the corners.
+        if !m.wide && page == .letters && bangla && s.layout != .phonetic {
+            m.rowHeight = (m.rowHeight * 0.87).rounded()
+            m.font -= 3
+        }
         let r = LayoutRequest(page: page, bangla: bangla, layout: s.layout, shift: shift != .off, wide: m.wide,
-                              banglaDigits: s.banglaDigits, dari: s.dari, needsNextKeyboard: needsInputModeSwitchKey)
+                              banglaDigits: s.banglaDigits, dari: s.dari, fieldKey: fieldKey, needsNextKeyboard: needsInputModeSwitchKey)
         let enter = textDocumentProxy.returnKeyType ?? .default
         if view.bounds.width > 0, shown.map({ $0 == (r, m, shift, enter) }) != true {
             shown = (r, m, shift, enter)
-            var layout = Layouts.make(r, fixed: Shared.labels[s.layout])
-            for row in layout.rows.indices { for i in layout.rows[row].indices where layout.rows[row][i].action == .language {
-                for a in layout.rows[row][i].alternates.indices { layout.rows[row][i].alternates[a].label = Text[layout.rows[row][i].alternates[a].label] }
-            } }
+            let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
             keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
             let h = m.height(rows: layout.rows.count)
             keysHeight = h - m.stripHeight
@@ -218,7 +225,7 @@ final class KeyboardViewController: UIInputViewController {
         #if DEBUG
         strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
         #endif
-        strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
+        strip.show(bangla ? typist.rows : [], selected: typist.selected, hides: !m.wide)
     }
 
     #if DEBUG
@@ -236,13 +243,15 @@ final class KeyboardViewController: UIInputViewController {
         switch key.action {
         case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"])
         case .backspace: return .init(special: true, symbol: "delete.left", spoken: Text["key.backspace"])
-        case .enter: return .init(special: true, icon: "corner-down-left", spoken: Text["key.enter"])
+        case .enter: return .init(special: true, main: true, icon: "corner-down-left", spoken: Text["key.enter"])
         case .nextKeyboard: return .init(special: true, symbol: "globe", spoken: Text["key.next"])
         case .hide: return .init(special: true, icon: "chevron-down", spoken: Text["key.hide"])
-        case .space: return .init(title: Text[bangla ? "bangla" : "english"], spoken: Text["key.space"], quiet: true)
+        case .space:
+            let name = bangla ? r.layout.ownName : "English"
+            return .init(title: name, spoken: Text["key.space"], value: name, quiet: true)
         case .language: return .init(special: true, icon: "languages", spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"])
         case .page(let p): return .init(special: true, spoken: Text[p == .letters ? "key.letters" : "key.symbols"])
-        case .engine, .text, .layout: return .init()
+        case .engine, .engineKeys, .text, .layout: return .init()
         }
     }
 
@@ -278,6 +287,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     func keyPressed(_ action: Key.Action) {
         switch action {
         case .engine(let c): typist.key(c); released()
+        case .engineKeys(let s): s.unicodeScalars.forEach(typist.key); released()
         case .text(let s): typist.text(s); released()
         case .space:
             if bangla { typist.key(" ") } else { typist.text(" ") }

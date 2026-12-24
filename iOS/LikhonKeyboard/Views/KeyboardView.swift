@@ -43,13 +43,15 @@ final class KeyView: UIView {
     private let hint = SignLabel()
     private let icon = UIImageView()
     private let base: UIColor
+    private let main: Bool
     var onActivate: ((Key.Action) -> Void)?
 
-    var pressed = false { didSet { backgroundColor = pressed ? Design.sel : base } }
+    var pressed = false { didSet { backgroundColor = pressed && !main ? Design.sel : base; if main { alpha = pressed ? 0.7 : 1 } } }
 
     init(key: Key, metrics: KeyboardMetrics, look: Look) {
         self.key = key
-        base = look.special ? Design.functionKey : Design.key
+        main = look.main
+        base = look.main ? Design.accent : look.special ? Design.functionKey : Design.key
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         backgroundColor = base
@@ -63,13 +65,14 @@ final class KeyView: UIView {
         accessibilityTraits = .keyboardKey
         accessibilityIdentifier = "key-" + key.id
         accessibilityLabel = look.spoken ?? key.label
+        accessibilityValue = look.value
         // What a hold offers, for VoiceOver.
         accessibilityCustomActions = key.alternates.map { a in
             UIAccessibilityCustomAction(name: a.label) { [weak self] _ in self?.onActivate?(a.action); return true }
         }
 
         label.text = look.icon == nil && look.symbol == nil ? (look.title ?? key.label) : nil
-        label.font = .likhon(look.special ? metrics.font * 0.72 : (key.label.count > 2 ? 13 : metrics.font))
+        label.font = .likhon(look.quiet ? (metrics.wide ? 18 : 15) : look.special ? metrics.font * 0.72 : (key.label.count > 2 ? 13 : metrics.font))
         label.textColor = look.quiet ? Design.muted : Design.ink
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = true
@@ -93,12 +96,16 @@ final class KeyView: UIView {
     /// What a key looks like beyond its label.
     struct Look {
         var special = false
+        /// Return: in the accent colour.
+        var main = false
         var title: String?
         /// An icon from Reference/design-v2/icons.js.
         var icon: String?
         /// Apple's own symbol, where the icon set has none (the globe and the backspace).
         var symbol: String?
         var spoken: String?
+        /// For the space bar: the layout in use.
+        var value: String?
         var quiet = false
     }
 

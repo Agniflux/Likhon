@@ -44,6 +44,8 @@ screenshots are on the run's page under Artifacts.
   person tapped elsewhere, so the next letters would still go into the old word.
 - **Switching.** A tap on the অ/A key changes between Bangla and English. Holding it offers Phonetic, Probhat, Jatiya and English; the gear
   has the Bangla layouts too.
+- **The keys of a phone** are those of the Android app, in the same places (`CoreTests/LayoutTests.swift` holds the rows).
+  Every letter also has a sign in its corner for a long press, which Android has only on the top row.
 - **The layout follows the width it is given**, not the device: an iPad gets a number row, its small floating keyboard gets
   the phone layout.
 - Suggestions and autocorrect work in Phonetic, as in the engine on every system. Probhat, Jatiya and English have none.

@@ -32,8 +32,8 @@ final class KeyboardTests: XCTestCase {
         app.launch()
         let e = focus(field)
         // An earlier test may have stopped in another layout or in English.
-        if !app.staticTexts["Phonetic"].exists {
-            if app.staticTexts["English"].exists { key("language").tap() }
+        if !shows("ফোনেটিক", 0) {
+            if shows("English", 0) { key("language").tap() }
             setting("layout", 0)
             setting("digits", 0)
         }
@@ -46,6 +46,12 @@ final class KeyboardTests: XCTestCase {
         e.tap()
         useLikhon()
         return e
+    }
+
+    /// The space bar says which layout is in use.
+    private func shows(_ layout: String, _ timeout: Double = 5) -> Bool {
+        let p = NSPredicate { _, _ in self.key("space").value as? String == layout }
+        return timeout == 0 ? p.evaluate(with: nil) : XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: p, object: nil)], timeout: timeout) == .completed
     }
 
     private func useLikhon() {
@@ -176,6 +182,7 @@ final class KeyboardTests: XCTestCase {
         setting("layout", 0)
         setting("digits", 1)
         key("page").tap(); shot("symbols")
+        key("more").tap(); shot("symbols-more"); key("more").tap()
         key("1").tap(); key("2").tap(); expect(v, "আমি আমি ১২", "Bangla digits")
         key("page").tap()
         setting("digits", 0)
@@ -192,7 +199,7 @@ final class KeyboardTests: XCTestCase {
     func testEnglishQwerty() {
         let v = open("view")
         key("language").tap()
-        XCTAssert(app.staticTexts["English"].waitForExistence(timeout: 5))
+        XCTAssert(shows("English"))
         for row in ["qwertyuiop", "asdfghjkl", "zxcvbnm"] { for c in row { XCTAssert(key(String(c)).exists, "no \(c)") } }
         shot("english")
         type("hello world"); expect(v, "Hello world", "letters as typed, nothing converted")
@@ -207,21 +214,21 @@ final class KeyboardTests: XCTestCase {
         let f = key("language").frame, cell = min(84, (app.frame.width - 12) / 4)
         let from = key("language").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         guard let i = i else { return from.press(forDuration: 1) }
-        let x = max(f.midX - cell / 2 - 2, 4) + 2 + cell * (CGFloat(i) + 0.5)
+        let x = min(max(f.midX - cell / 2 - 2, 4), app.frame.width - 4 * cell - 8) + 2 + cell * (CGFloat(i) + 0.5)
         from.press(forDuration: 1, thenDragTo: from.withOffset(CGVector(dx: x - f.midX, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     func testHoldLanguageKeyForLayouts() {
         let v = open("view")
-        holdLanguage(1); XCTAssert(app.staticTexts["Probhat"].waitForExistence(timeout: 5), "Probhat")
+        holdLanguage(1); XCTAssert(shows("প্রভাত"), "Probhat")
         type("ami "); expect(v, "আমি ", "Probhat a, m, i")
-        holdLanguage(nil); XCTAssert(app.staticTexts["Probhat"].exists, "letting go without moving changed the layout")
-        holdLanguage(2); XCTAssert(app.staticTexts["Jatiya"].waitForExistence(timeout: 5), "Jatiya")
+        holdLanguage(nil); XCTAssert(shows("প্রভাত", 0), "letting go without moving changed the layout")
+        holdLanguage(2); XCTAssert(shows("জাতীয়"), "Jatiya")
         type("hmd "); expect(v, "আমি আমি ", "Jatiya h, m, d")
-        holdLanguage(3); XCTAssert(app.staticTexts["English"].waitForExistence(timeout: 5), "English")
+        holdLanguage(3); XCTAssert(shows("English"), "English")
         type("ok "); expect(v, "আমি আমি ok ", "English")
-        key("language").tap(); XCTAssert(app.staticTexts["Jatiya"].waitForExistence(timeout: 5), "a tap goes back to the last Bangla layout")
-        holdLanguage(0); XCTAssert(app.staticTexts["Phonetic"].waitForExistence(timeout: 5), "Phonetic")
+        key("language").tap(); XCTAssert(shows("জাতীয়"), "a tap goes back to the last Bangla layout")
+        holdLanguage(0); XCTAssert(shows("ফোনেটিক"), "Phonetic")
         type("ami "); expect(v, "আমি আমি ok আমি ", "Phonetic")
     }
 
@@ -231,6 +238,10 @@ final class KeyboardTests: XCTestCase {
         key("backspace").press(forDuration: 3)
         expect(v, "", "held backspace clears the text")
         type("ami "); expect(v, "আমি ", "and typing goes on")
+        if !isPad {
+            app.buttons["strip-hide"].tap()
+            XCTAssert(key("space").waitForNonExistence(timeout: 10), "the keyboard did not hide")
+        }
     }
 
     // MARK: Looks

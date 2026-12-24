@@ -287,17 +287,5 @@
     "en": "Letters",
     "bn": "অক্ষর",
     "status": "needs review"
-  },
-  "english": {
-    "en": "English",
-    "bn": "ইংরেজি",
-    "status": "needs review",
-    "from": "app.topbar.english"
-  },
-  "bangla": {
-    "en": "Bangla",
-    "bn": "বাংলা",
-    "status": "needs review",
-    "from": "app.topbar.bangla"
   }
 }

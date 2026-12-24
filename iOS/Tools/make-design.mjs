@@ -27,9 +27,9 @@ const KEYS = {
   functionKey: ['Shift, backspace, 123 and the like', 'line', 'surface2'],
   bubble: ['The pressed key, enlarged, and the long-press choices', 'surface', 'line'],
 };
-// name: tone. "key" icons are drawn in the text colour, the others in the accent pair.
+// name: tone. "key" icons are drawn in the text colour, "on" for a key in the accent colour, the others in the accent pair.
 const ICONS = {
-  'arrow-up': 'key', 'chevrons-up': 'key', 'corner-down-left': 'key', 'settings': 'key', 'chevron-down': 'key', 'x': 'key',
+  'arrow-up': 'key', 'chevrons-up': 'key', 'corner-down-left': 'on', 'settings': 'key', 'chevron-down': 'key', 'x': 'key',
   'keyboard': 'accent', 'shield-check': 'accent', 'list-checks': 'accent', 'text-cursor-input': 'accent', 'scroll-text': 'accent',
   'scale': 'accent', 'info': 'accent', 'circle-check': 'accent', 'languages': 'accent',
 };
@@ -63,7 +63,7 @@ const json = (o) => JSON.stringify(o, null, 2) + '\n';
 out.set('Icons.xcassets/Contents.json', json(info));
 for (const [name, tone] of Object.entries(ICONS)) {
   if (!box.IconSet.flat[name]) throw new Error(`no icon "${name}" in icons.js`);
-  const pair = tone === 'key' ? ['ink', 'line'] : ['accent', 'sel'];
+  const pair = tone === 'key' ? ['ink', 'line'] : tone === 'on' ? ['on', 'on'] : ['accent', 'sel'];
   const images = [];
   for (const mode of ['light', 'dark']) {
     const file = `${name}-${mode}.svg`;

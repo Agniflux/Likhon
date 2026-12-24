@@ -5,7 +5,11 @@
 
 import Foundation
 
-enum BanglaLayout: String, CaseIterable { case phonetic, probhat, jatiya }
+enum BanglaLayout: String, CaseIterable {
+    case phonetic, probhat, jatiya
+    /// By its own name on the keys, whatever language the device speaks.
+    var ownName: String { ["ফোনেটিক", "প্রভাত", "জাতীয়"][Self.allCases.firstIndex(of: self)!] }
+}
 
 struct KeyboardSettings: Equatable {
     var layout = BanglaLayout.phonetic

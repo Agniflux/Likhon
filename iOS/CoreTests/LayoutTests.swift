@@ -64,6 +64,43 @@ func layoutTests(_ src: String) {
         }
     }
 
+    test("the phone's rows are those of the Android app") {
+        func rows(_ l: BanglaLayout, _ page: Page = .letters, bangla: Bool = true) -> [String] {
+            Layouts.make(.init(page: page, bangla: bangla, layout: l, needsNextKeyboard: false), fixed: labels(src, l)).rows.map { $0.map { $0.label.isEmpty ? $0.id : $0.label }.joined(separator: " ") }
+        }
+        let probhat = rows(.probhat), jatiya = rows(.jatiya), last = "অ/A space"
+        expect(rows(.phonetic).last!, "?123 , \(last) । enter", "Phonetic, last row")
+        expect(rows(.phonetic, bangla: false).last!, "?123 , \(last) . enter", "English, last row")
+        expect(probhat[0], "১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০", "Probhat, digits")
+        expect(probhat[1], "দ ূ ী র ট এ ু ি ও প", "Probhat, first letters")
+        expect(probhat[2], "া স ড ত গ হ জ ক ল ে ো", "Probhat, middle")
+        expect(probhat[3], "shift \u{09DF} শ চ আ ব ন ম ্ backspace", "Probhat, third")
+        expect(probhat[4], "?123 , \(last) । enter", "Probhat, last")
+        expect(jatiya[1], "ঙ য ড প ট চ জ হ গ ড়", "Jatiya, first letters")
+        expect(jatiya[2], "ৃ ু ি ব ্ া ক ত দ", "Jatiya, middle")
+        expect(jatiya[3], "shift ঁ ো ে র ন স ম backspace", "Jatiya, third")
+        expect(jatiya[4], "?123 , \(last) . enter", "Jatiya, last")
+        expect(rows(.jatiya, .symbols), ["1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? backspace", "কখগ , \(last) . enter"], "symbols")
+        expect(rows(.phonetic, .moreSymbols)[1...2].joined(separator: " "), "~ ` | • √ π ÷ × ° = ?123 । ॥ { } [ ] \\ backspace", "more symbols")
+    }
+
+    test("Phonetic's comma key offers the marks of a word") {
+        let e = Engine()
+        e.apply(KeyboardSettings())
+        let comma = Layouts.make(.init(), fixed: nil).rows.last!.first { $0.id == "comma" }!
+        for (i, want) in ["কঁ", "কঃ", "ক্\u{200C}"].enumerated() {
+            _ = e.key("k")
+            var step: Step?
+            switch comma.alternates[i].action {
+            case .engine(let c): step = e.key(c)
+            case .engineKeys(let s): for c in s.unicodeScalars { step = e.key(c) }
+            default: break
+            }
+            expect(step?.preedit ?? "", want, "mark \(i)")
+            _ = e.cancel()
+        }
+    }
+
     test("a phone reaches every sign of Probhat and Jatiya") {
         for l in [BanglaLayout.probhat, .jatiya] {
             let f = labels(src, l)!
