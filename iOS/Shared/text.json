@@ -1,0 +1,293 @@
+{
+  "name": {
+    "en": "Likhon",
+    "bn": "লিখন",
+    "status": "needs review"
+  },
+  "tagline": {
+    "en": "Type Bangla on iPhone and iPad.",
+    "bn": "আইফোন ও আইপ্যাডে বাংলা লিখুন।",
+    "status": "needs review"
+  },
+  "agreement.title": {
+    "en": "Software license agreement",
+    "bn": "সফটওয়্যার লাইসেন্স চুক্তি",
+    "status": "needs review",
+    "from": "app.set.agreement.title"
+  },
+  "agreement.intro": {
+    "en": "Please read this agreement. Likhon starts only if you accept it.",
+    "bn": "অনুগ্রহ করে এই চুক্তি পড়ুন। আপনি রাজি হলে তবেই লিখন চালু হবে।",
+    "status": "needs review"
+  },
+  "agreement.accept": {
+    "en": "I accept",
+    "bn": "আমি রাজি",
+    "status": "needs review",
+    "from": "app.set.agreement.accept"
+  },
+  "agreement.decline": {
+    "en": "Decline",
+    "bn": "রাজি নই",
+    "status": "needs review",
+    "from": "app.set.agreement.decline"
+  },
+  "agreement.declined": {
+    "en": "You have not accepted the agreement, so there is nothing more to set up. You can read it again here, or remove Likhon.",
+    "bn": "আপনি চুক্তিতে রাজি হননি, তাই আর কিছু চালু করার নেই। চুক্তিটি এখানে আবার পড়তে পারেন, অথবা লিখন মুছে ফেলতে পারেন।",
+    "status": "needs review"
+  },
+  "on.title": {
+    "en": "Switch the keyboard on",
+    "bn": "কীবোর্ড চালু করুন",
+    "status": "needs review"
+  },
+  "on.1": {
+    "en": "Open Settings and tap Keyboards.",
+    "bn": "সেটিংস খুলে Keyboards-এ চাপুন।",
+    "status": "needs review"
+  },
+  "on.2": {
+    "en": "Switch Likhon on. Leave Allow Full Access off: Likhon does not need it.",
+    "bn": "লিখন চালু করুন। Allow Full Access বন্ধই রাখুন: লিখনের এটি লাগে না।",
+    "status": "needs review"
+  },
+  "on.3": {
+    "en": "In any app, hold the globe key and choose Likhon.",
+    "bn": "যেকোনো অ্যাপে গ্লোব কী চেপে ধরে লিখন বেছে নিন।",
+    "status": "needs review"
+  },
+  "on.button": {
+    "en": "Open Settings",
+    "bn": "সেটিংস খুলুন",
+    "status": "needs review"
+  },
+  "on.else": {
+    "en": "If Keyboards is not there: Settings, General, Keyboard, Keyboards, Add New Keyboard, Likhon.",
+    "bn": "Keyboards না দেখালে: Settings, General, Keyboard, Keyboards, Add New Keyboard, Likhon।",
+    "status": "needs review"
+  },
+  "try.title": {
+    "en": "Try it here",
+    "bn": "এখানে লিখে দেখুন",
+    "status": "needs review"
+  },
+  "try.hint": {
+    "en": "Type ami and press Space to get আমি.",
+    "bn": "ami লিখে Space চাপুন, হবে আমি।",
+    "status": "needs review"
+  },
+  "know.title": {
+    "en": "Good to know",
+    "bn": "জেনে রাখুন",
+    "status": "needs review"
+  },
+  "know.settings": {
+    "en": "Settings for typing are on the keyboard: tap the gear at the top right.",
+    "bn": "লেখার সেটিংস কীবোর্ডেই আছে: ওপরে ডানে গিয়ারে চাপুন।",
+    "status": "needs review"
+  },
+  "know.private": {
+    "en": "What you type stays on this device. Likhon has no network access and keeps no log.",
+    "bn": "আপনি যা লেখেন তা এই ডিভাইসেই থাকে। লিখন ইন্টারনেট ব্যবহার করে না, কোনো লগও রাখে না।",
+    "status": "needs review"
+  },
+  "know.password": {
+    "en": "In password fields iOS shows its own keyboard. That is how iOS works.",
+    "bn": "পাসওয়ার্ডের ঘরে iOS নিজের কীবোর্ড দেখায়। এটি iOS-এর নিয়ম।",
+    "status": "needs review"
+  },
+  "know.hardware": {
+    "en": "Likhon works on the screen only. Apple does not let a keyboard app read an attached physical keyboard.",
+    "bn": "লিখন কেবল স্ক্রিনে কাজ করে। আলাদা কীবোর্ড লাগালে তার লেখা কোনো কীবোর্ড অ্যাপকে পড়তে দেয় না অ্যাপল।",
+    "status": "needs review"
+  },
+  "about.title": {
+    "en": "About",
+    "bn": "পরিচিতি",
+    "status": "needs review"
+  },
+  "about.version": {
+    "en": "Version",
+    "bn": "সংস্করণ",
+    "status": "needs review"
+  },
+  "about.test": {
+    "en": "Test version",
+    "bn": "পরীক্ষামূলক সংস্করণ",
+    "status": "needs review"
+  },
+  "about.agreement": {
+    "en": "License agreement",
+    "bn": "লাইসেন্স চুক্তি",
+    "status": "needs review"
+  },
+  "about.credits": {
+    "en": "Open-source credits",
+    "bn": "ওপেন সোর্স কৃতজ্ঞতা",
+    "status": "needs review",
+    "from": "app.set.about.credits"
+  },
+  "done": {
+    "en": "Done",
+    "bn": "হয়েছে",
+    "status": "needs review"
+  },
+  "kb.settings": {
+    "en": "Keyboard settings",
+    "bn": "কীবোর্ড সেটিংস",
+    "status": "needs review"
+  },
+  "kb.layout": {
+    "en": "Bangla layout",
+    "bn": "বাংলা লেআউট",
+    "status": "needs review"
+  },
+  "layout.phonetic": {
+    "en": "Phonetic",
+    "bn": "ফোনেটিক",
+    "status": "needs review",
+    "from": "app.set.layouts.phonetic"
+  },
+  "layout.probhat": {
+    "en": "Probhat",
+    "bn": "প্রভাত",
+    "status": "needs review",
+    "from": "app.set.layouts.probhat"
+  },
+  "layout.jatiya": {
+    "en": "Jatiya",
+    "bn": "জাতীয়",
+    "status": "needs review",
+    "from": "app.set.layouts.jatiya"
+  },
+  "kb.digits": {
+    "en": "Digits",
+    "bn": "সংখ্যা",
+    "status": "needs review",
+    "from": "app.set.typing.digitsH"
+  },
+  "kb.dari": {
+    "en": "Full stop key",
+    "bn": "দাঁড়ি কী",
+    "status": "needs review",
+    "from": "app.set.typing.dariH"
+  },
+  "kb.suggestions": {
+    "en": "Suggestions",
+    "bn": "প্রস্তাব",
+    "status": "needs review",
+    "from": "app.set.nav.suggestions"
+  },
+  "kb.autocorrect": {
+    "en": "Autocorrect",
+    "bn": "স্বয়ংশুদ্ধি",
+    "status": "needs review",
+    "from": "app.set.nav.autocorrect"
+  },
+  "kb.learn": {
+    "en": "Learn words I type often",
+    "bn": "বারবার লেখা শব্দ শিখুন",
+    "status": "needs review",
+    "from": "app.set.typing.learnH"
+  },
+  "kb.learnP": {
+    "en": "Stays on this device. Never in password fields.",
+    "bn": "এই ডিভাইসেই থাকে। পাসওয়ার্ডের ঘরে কখনো নয়।",
+    "status": "needs review"
+  },
+  "kb.underline": {
+    "en": "Underline the word being typed",
+    "bn": "যে শব্দ লেখা হচ্ছে তার নিচে দাগ",
+    "status": "needs review"
+  },
+  "kb.underlineP": {
+    "en": "Switch off if an app loses or doubles words.",
+    "bn": "কোনো অ্যাপে শব্দ হারালে বা দুবার এলে বন্ধ করুন।",
+    "status": "needs review"
+  },
+  "kb.forget": {
+    "en": "Forget learned words",
+    "bn": "শেখা শব্দ মুছুন",
+    "status": "needs review",
+    "from": "app.set.priv.forgetH"
+  },
+  "kb.forgetAll": {
+    "en": "Forget all",
+    "bn": "সব মুছুন",
+    "status": "needs review",
+    "from": "app.set.priv.forgetBtn"
+  },
+  "kb.forgetSure": {
+    "en": "Tap again to forget",
+    "bn": "মুছতে আবার চাপুন",
+    "status": "needs review"
+  },
+  "kb.forgotten": {
+    "en": "Forgotten",
+    "bn": "মুছে ফেলা হয়েছে",
+    "status": "needs review"
+  },
+  "key.space": {
+    "en": "Space",
+    "bn": "স্পেস",
+    "status": "needs review"
+  },
+  "key.shift": {
+    "en": "Shift",
+    "bn": "শিফট",
+    "status": "needs review"
+  },
+  "key.backspace": {
+    "en": "Delete",
+    "bn": "মুছুন",
+    "status": "needs review"
+  },
+  "key.enter": {
+    "en": "Return",
+    "bn": "এন্টার",
+    "status": "needs review"
+  },
+  "key.next": {
+    "en": "Next keyboard",
+    "bn": "পরের কীবোর্ড",
+    "status": "needs review"
+  },
+  "key.hide": {
+    "en": "Hide keyboard",
+    "bn": "কীবোর্ড লুকান",
+    "status": "needs review"
+  },
+  "key.toEnglish": {
+    "en": "Switch to English",
+    "bn": "ইংরেজিতে যান",
+    "status": "needs review"
+  },
+  "key.toBangla": {
+    "en": "Switch to Bangla",
+    "bn": "বাংলায় যান",
+    "status": "needs review"
+  },
+  "key.symbols": {
+    "en": "Symbols",
+    "bn": "চিহ্ন",
+    "status": "needs review"
+  },
+  "key.letters": {
+    "en": "Letters",
+    "bn": "অক্ষর",
+    "status": "needs review"
+  },
+  "english": {
+    "en": "English",
+    "bn": "ইংরেজি",
+    "status": "needs review",
+    "from": "app.topbar.english"
+  },
+  "bangla": {
+    "en": "Bangla",
+    "bn": "বাংলা",
+    "status": "needs review",
+    "from": "app.topbar.bangla"
+  }
+}

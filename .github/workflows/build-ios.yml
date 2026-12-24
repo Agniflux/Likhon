@@ -15,6 +15,10 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The newest Xcode on the runner: the App Store takes only builds made with a recent iOS SDK.
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
   iphone:
     runs-on: macos-15-intel
@@ -23,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: xcodebuild -version && ls -d /Applications/Xcode*.app
+      - run: xcodebuild -version && xcrun --sdk iphonesimulator --show-sdk-version
       - uses: actions/cache@v4
         id: engine
         with:

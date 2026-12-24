@@ -30,10 +30,9 @@ engine() {
   local targets=(aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios)
   rustup target add "${targets[@]}"
   export IPHONEOS_DEPLOYMENT_TARGET="$min_ios"
-  local args=()
-  for t in "${targets[@]}"; do args+=(--target "$t"); done
   # Only the static library: a dynamic one cannot be used here and would have to be signed.
-  ( cd "$src" && cargo rustc --release -p likhon-ffi --lib --crate-type staticlib "${args[@]}" )
+  local t
+  for t in "${targets[@]}"; do ( cd "$src" && cargo rustc --release -p likhon-ffi --lib --crate-type staticlib --target "$t" ); done
   local out="${CARGO_TARGET_DIR:-$src/target}"
   mkdir -p "$build/simulator"
   lipo -create "$out/aarch64-apple-ios-sim/release/liblikhon_ffi.a" "$out/x86_64-apple-ios/release/liblikhon_ffi.a" \
