@@ -37,7 +37,8 @@ final class SignLabel: UILabel {
             return path
         }
         var unit = Array(sign.utf16), glyph = [CGGlyph](repeating: 0, count: unit.count)
-        guard CTFontGetGlyphsForCharacters(font, &unit, &glyph, unit.count), let path = CTFontCreatePathForGlyph(font, glyph[0], nil), !path.isEmpty else { return nil }
+        let ct = font as CTFont
+        guard CTFontGetGlyphsForCharacters(ct, &unit, &glyph, unit.count), let path = CTFontCreatePathForGlyph(ct, glyph[0], nil), !path.isEmpty else { return nil }
         return path
     }
 }

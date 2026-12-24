@@ -52,7 +52,7 @@ final class KeyboardViewController: UIInputViewController {
     private let strip = StripView()
     private var panel: SettingsPanel?
     private var height: NSLayoutConstraint?
-    private let next = UIButton(type: .custom)
+    private let nextKey = UIButton(type: .custom)
 
     private var page = Page.letters
     private var bangla = true
@@ -75,10 +75,10 @@ final class KeyboardViewController: UIInputViewController {
         keys.overlay = view
         strip.onPick = { [weak self] in self?.typist.pick($0, $1); self?.refresh() }
         strip.onSettings = { [weak self] in self?.openSettings() }
-        next.accessibilityIdentifier = "key-next"
-        next.accessibilityLabel = Text["key.next"]
+        nextKey.accessibilityIdentifier = "key-next"
+        nextKey.accessibilityLabel = Text["key.next"]
         // iOS follows these touches itself: a tap goes to the next keyboard, a hold lists them all.
-        next.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+        nextKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         view.addSubview(keys)
         view.addSubview(strip)
         let h = view.heightAnchor.constraint(equalToConstant: 260)
@@ -185,7 +185,7 @@ final class KeyboardViewController: UIInputViewController {
         if view.bounds.width > 0, shown.map({ $0 == (r, m, shift, enter) }) != true {
             shown = (r, m, shift, enter)
             let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
-            keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? next : nil) { look($0, r) }
+            keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
             let h = m.height(rows: layout.rows.count) + view.safeAreaInsets.bottom
             if height?.constant != h { height?.constant = h }
             view.setNeedsLayout()
@@ -271,7 +271,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             shift = .off
             capitalize()
         case .hide: typist.finish(); dismissKeyboard()
-        case .nextKeyboard: typist.finish(); advanceToNextInputMode()  // VoiceOver; touches go through `next`
+        case .nextKeyboard: typist.finish(); advanceToNextInputMode()  // VoiceOver; touches go through `nextKey`
         }
         refresh()
     }
