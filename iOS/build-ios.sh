@@ -42,29 +42,59 @@ engine() {
     -library "$build/simulator/liblikhon_ffi.a" -output "$build/LikhonEngine.xcframework"
 }
 
+# Apple's simulator tool sometimes hangs for good: every call has a time limit in seconds.
+sim() { local s="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$s" xcrun simctl "$@"; }
+
 # A fresh simulator with the Likhon keyboard switched on, as Settings > General > Keyboard > Keyboards would do it.
 simulator() {
   local name="Likhon $1" type="$2" id
   id="$(xcrun simctl list devices | sed -n "s/^ *$name (\([0-9A-F-]*\)).*/\1/p" | head -1)"
-  [ -n "$id" ] && xcrun simctl delete "$id"
+  if [ -n "$id" ]; then sim 120 shutdown "$id" >&2 || true; sim 120 delete "$id" >&2 || true; fi
   # The iOS version this Xcode was made for: a newer simulator than the Xcode does not run its tests reliably.
   local ios="${LIKHON_IOS:-$(xcrun --sdk iphonesimulator --show-sdk-version)}"
-  id="$(xcrun simctl create "$name" "$type" "com.apple.CoreSimulator.SimRuntime.iOS-${ios//./-}")"
+  id="$(sim 120 create "$name" "$type" "com.apple.CoreSimulator.SimRuntime.iOS-${ios//./-}")" || return 1
   defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-  xcrun simctl bootstatus "$id" -b >&2
-  xcrun simctl install "$id" "$build/dd/Build/Products/Debug-iphonesimulator/Likhon.app"
-  local prefs=(xcrun simctl spawn "$id" defaults write)
-  "${prefs[@]}" .GlobalPreferences AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "$app_id.extension"
-  "${prefs[@]}" .GlobalPreferences AppleKeyboardsExpanded -int 1
-  "${prefs[@]}" com.apple.Preferences DidShowContinuousPathIntroduction -bool true
-  "${prefs[@]}" com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
-  xcrun simctl shutdown "$id"
-  xcrun simctl bootstatus "$id" -b >&2
+  sim 900 bootstatus "$id" -b >&2 || return 1
+  sim 300 install "$id" "$build/dd/Build/Products/Debug-iphonesimulator/Likhon.app" >&2 || return 1
+  local prefs=(sim 120 spawn "$id" defaults write)
+  "${prefs[@]}" .GlobalPreferences AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "$app_id.extension" || return 1
+  "${prefs[@]}" .GlobalPreferences AppleKeyboardsExpanded -int 1 || return 1
+  "${prefs[@]}" com.apple.Preferences DidShowContinuousPathIntroduction -bool true || return 1
+  "${prefs[@]}" com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || return 1
+  sim 300 shutdown "$id" >&2 || return 1
+  sim 900 bootstatus "$id" -b >&2 || return 1
   # "Booted" comes long before the simulator is ready for a test on a slow runner: open the app once and let it settle.
-  xcrun simctl launch "$id" "$app_id" >&2 || true
+  sim 120 launch "$id" "$app_id" >&2 || true
   sleep 45
-  xcrun simctl terminate "$id" "$app_id" >&2 || true
+  sim 120 terminate "$id" "$app_id" >&2 || true
   echo "$id"
+}
+
+# One pass of tests:  round <name> <simulator> <-only-testing:… or -skip-testing:…>
+round() {
+  local dir="$build/$kind/$1" id="$2" try; shift 2
+  mkdir -p "$dir"
+  # Again only when Apple's test runner could not attach to the simulator; a test that fails is never run twice.
+  for try in 1 2 3; do
+    rm -rf "$dir/result.xcresult"
+    xcodebuild test-without-building -project "$here/Likhon.xcodeproj" -scheme Likhon -derivedDataPath "$build/dd" \
+      -destination "id=$id" -parallel-testing-enabled NO -resultBundlePath "$dir/result.xcresult" "$@" 2>&1 \
+      | tee "$dir/test-output.txt" | grep -E "Test (Case|Suite)|error:|PROBE|MEMORY|\*\* " || true
+    grep "failed to initialize for UI testing" "$dir/test-output.txt" >/dev/null || break
+    echo "the test runner could not attach (try $try)"
+  done
+  xcrun xcresulttool export attachments --path "$dir/result.xcresult" --output-path "$dir/raw" || true
+  # Only the tests' own pictures, under their own names (not Xcode's videos and event files).
+  python3 - "$dir/raw" "$build/$kind/screenshots" <<'PY'
+import json, os, shutil, sys
+raw, out = sys.argv[1:]
+for test in json.load(open(raw + "/manifest.json")) if os.path.exists(raw + "/manifest.json") else []:
+    for a in test["attachments"]:
+        name = a["suggestedHumanReadableName"].split("_")[0]
+        if a["exportedFileName"].endswith(".png") and " " not in name:
+            shutil.copy(raw + "/" + a["exportedFileName"], f"{out}/{name}.png")
+PY
+  grep -q "TEST EXECUTE SUCCEEDED" "$dir/test-output.txt"
 }
 
 run_tests() {
@@ -76,36 +106,31 @@ run_tests() {
   esac
   prepare
   [ -d "$build/LikhonEngine.xcframework" ] || engine
-  mkdir -p "$build/$kind"
+  rm -rf "${build:?}/$kind"
+  mkdir -p "$build/$kind/screenshots"
   xcodebuild build-for-testing -quiet -project "$here/Likhon.xcodeproj" -scheme Likhon -derivedDataPath "$build/dd" \
     -destination "generic/platform=iOS Simulator" ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
-  local id; id="$(simulator "$kind" "$type")"
-  rm -rf "$build/$kind/screenshots" "$build/$kind/raw"
-  local status=0 try
-  # Again only when Apple's test runner could not attach to the simulator; a test that fails is never run twice.
+  local id="" try status=0 t="-only-testing:LikhonUITests"
   for try in 1 2 3; do
-  rm -rf "$build/$kind/result.xcresult"
-  xcodebuild test-without-building -project "$here/Likhon.xcodeproj" -scheme Likhon -derivedDataPath "$build/dd" \
-    -destination "id=$id" -parallel-testing-enabled NO -resultBundlePath "$build/$kind/result.xcresult" \
-    ${LIKHON_ONLY:+-only-testing:"LikhonUITests/$LIKHON_ONLY"} 2>&1 | tee "$build/$kind/test-output.txt" \
-    | grep -E "Test (Case|Suite)|error:|PROBE|MEMORY|\*\* " || true
-  grep "failed to initialize for UI testing" "$build/$kind/test-output.txt" >/dev/null || break
-  echo "the test runner could not attach (try $try)"
+    id="$(simulator "$kind" "$type")" && break
+    id=""; echo "the simulator did not start (try $try)"
   done
-  grep -q "TEST EXECUTE SUCCEEDED" "$build/$kind/test-output.txt" && status=0 || status=1
-  xcrun xcresulttool export attachments --path "$build/$kind/result.xcresult" --output-path "$build/$kind/raw" || true
-  # Only the tests' own pictures, under their own names (not Xcode's videos and event files).
-  mkdir -p "$build/$kind/screenshots"
-  python3 - "$build/$kind" <<'PY'
-import json, os, shutil, sys
-d = sys.argv[1]
-for test in json.load(open(d + "/raw/manifest.json")) if os.path.exists(d + "/raw/manifest.json") else []:
-    for a in test["attachments"]:
-        name = a["suggestedHumanReadableName"].split("_")[0]
-        if a["exportedFileName"].endswith(".png") and " " not in name:
-            shutil.copy(d + "/raw/" + a["exportedFileName"], f"{d}/screenshots/{name}.png")
-PY
-  xcrun simctl shutdown "$id" || true
+  [ -n "$id" ] || return 1
+  if [ -n "${LIKHON_ONLY:-}" ]; then
+    round only "$id" "$t/$LIKHON_ONLY" || status=1
+  else
+    # A new simulator is so slow at first that Apple's test tool gives up on it. This pass only warms it up; its result
+    # does not count, and the same test runs again below.
+    round warm-up "$id" "$t/KeyboardTests/test2FieldAndWebPage" || echo "(warm-up: not counted)"
+    round light "$id" "-skip-testing:LikhonUITests/KeyboardTests/testFloatingKeyboard" || status=1
+    sim 120 ui "$id" appearance dark || status=1
+    sleep 5
+    round dark "$id" "$t/KeyboardTests/test8Screenshots" "$t/SetupTests/testLooks" || status=1
+    sim 120 ui "$id" appearance light || true
+    # Last, because a floating keyboard stays afloat.
+    if [ "$kind" = ipad ]; then round floating "$id" "$t/KeyboardTests/testFloatingKeyboard" || status=1; fi
+  fi
+  sim 120 shutdown "$id" || true
   return $status
 }
 

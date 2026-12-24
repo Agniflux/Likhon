@@ -27,8 +27,7 @@ final class KeyboardTests: XCTestCase {
     private func suggestion(_ i: Int) -> XCUIElement { app.buttons["suggestion-\(i)"].firstMatch }
 
     /// Starts on the page of test fields with the cursor in `field` and Likhon on screen.
-    @discardableResult private func open(_ field: String, dark: Bool = false) -> XCUIElement {
-        XCUIDevice.shared.appearance = dark ? .dark : .light
+    @discardableResult private func open(_ field: String) -> XCUIElement {
         app.launchArguments = ["-likhonTestFields"]
         app.launch()
         let e = focus(field)
@@ -100,7 +99,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double((app.buttons["strip-settings"].firstMatch.value as? String ?? "").components(separatedBy: "|")[0]) ?? -1
+        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")
@@ -232,20 +231,19 @@ final class KeyboardTests: XCTestCase {
 
     // MARK: Looks
 
+    /// Runs twice: build-ios.sh switches the simulator to dark for the second time.
     func test8Screenshots() {
-        for dark in [false, true] {
-            open("view", dark: dark)
-            type("ami banglay")
-            shot(dark ? "typing-dark-upright" : "typing-light-upright")
-            XCUIDevice.shared.orientation = .landscapeLeft
-            sleep(2)
-            XCTAssert(key("space").waitForExistence(timeout: 10))
-            shot(dark ? "typing-dark-sideways" : "typing-light-sideways")
-            type("i ")
-            XCUIDevice.shared.orientation = .portrait
-            sleep(1)
-        }
-        XCUIDevice.shared.appearance = .light
+        let look = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? "dark" : "light"
+        open("view")
+        type("ami banglay")
+        shot("typing-\(look)-upright")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        XCTAssert(key("space").waitForExistence(timeout: 10))
+        shot("typing-\(look)-sideways")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(2)
+        app.buttons["strip-settings"].tap(); shot("settings-\(look)"); app.buttons["settings-done"].tap()
     }
 
     /// The small floating keyboard of an iPad: the phone layout, although the device is an iPad.
@@ -256,6 +254,11 @@ final class KeyboardTests: XCTestCase {
         app.otherElements["keys"].firstMatch.pinch(withScale: 0.3, velocity: -2)
         sleep(3)
         shot("floating")
+        if !app.otherElements["keys"].firstMatch.exists {
+            print("PROBE floating: no keyboard after the pinch")
+            v.tap(); sleep(3); shot("floating-after-tap")
+            if !app.otherElements["keys"].firstMatch.exists { print("PROBE \(app.debugDescription)"); return XCTFail("no keyboard after the pinch") }
+        }
         let width = app.otherElements["keys"].firstMatch.frame.width
         print("PROBE floating: \(wide) -> \(width)")
         try XCTSkipUnless(width < 500, "the simulator did not float the keyboard (width \(width)); not tested")
@@ -268,7 +271,8 @@ final class KeyboardTests: XCTestCase {
     /// Every key on screen is inside the screen and big enough to hit.
     func test9KeysFit() {
         open("view")
-        for o in [UIDeviceOrientation.portrait, .landscapeLeft] {
+        // Upright a second time too: a wrong height shows after turning back.
+        for o in [UIDeviceOrientation.portrait, .landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = o
             sleep(2)
             let screen = app.frame
@@ -281,35 +285,6 @@ final class KeyboardTests: XCTestCase {
                 XCTAssert(screen.contains(f), "\(id) \(f) is outside \(screen)")
                 XCTAssert(f.width >= 24 && f.height >= 30, "\(id) is too small: \(f)")
             }
-        }
-    }
-
-    /// EXPERIMENT, not to be kept.
-    func testHeightVariants() {
-        continueAfterFailure = true
-        for _ in 0..<3 {
-            open("view")
-            let gear = app.buttons["strip-settings"].firstMatch
-            gear.press(forDuration: 2)  // the next launch takes the next variant
-            if app.buttons["settings-done"].exists { app.buttons["settings-done"].tap() }
-            type("ami ")
-            print("PROBE upright \(key("q").frame) \(gear.value ?? "")")
-            XCUIDevice.shared.orientation = .landscapeLeft
-            sleep(4)
-            print("PROBE sideways \(key("q").frame) \(gear.value ?? "")")
-            XCUIDevice.shared.orientation = .portrait
-            sleep(4)
-            print("PROBE upright again \(key("q").frame) \(gear.value ?? "")")
-        }
-        guard isPad else { return }
-        let v = open("view")
-        for (i, scale) in [0.6, 0.3].enumerated() {
-            app.otherElements["keys"].firstMatch.pinch(withScale: scale, velocity: -1)
-            for t in 0..<3 { sleep(2); shot("float\(i)-\(t)") }
-            print("PROBE float \(scale) \(app.otherElements["keys"].firstMatch.exists ? "\(app.otherElements["keys"].firstMatch.frame)" : "gone")")
-            v.tap(); sleep(3); shot("float\(i)-tapped")
-            print("PROBE float after tap \(app.otherElements["keys"].firstMatch.exists ? "\(app.otherElements["keys"].firstMatch.frame)" : "gone")")
-            if !app.otherElements["keys"].firstMatch.exists { break }
         }
     }
 }

@@ -93,42 +93,18 @@ final class KeyboardViewController: UIInputViewController {
         nextKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         view.addSubview(keys)
         view.addSubview(strip)
-        var h = view.heightAnchor.constraint(equalToConstant: 260)
+        // The height is asked for by a plate behind the keys that touches all four edges. Asked for on `view` itself, it
+        // loses to iOS's own constraint, and the keyboard grows at every rotation.
+        let plate = UIView()
+        plate.isUserInteractionEnabled = false
+        plate.translatesAutoresizingMaskIntoConstraints = false
+        view.insertSubview(plate, at: 0)
+        let h = plate.heightAnchor.constraint(equalToConstant: 260)
         h.priority = UILayoutPriority(999)
-        #if DEBUG  // EXPERIMENT: which way of asking for a height survives a rotation
-        variant = Shared.store.integer(forKey: "heightVariant") % 3
-        if variant == 1 {  // the height comes from a view pinned to all four edges
-            h.isActive = false
-            let plate = UIView()
-            plate.isUserInteractionEnabled = false
-            plate.translatesAutoresizingMaskIntoConstraints = false
-            view.insertSubview(plate, at: 0)
-            NSLayoutConstraint.activate([plate.topAnchor.constraint(equalTo: view.topAnchor), plate.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-                                         plate.leadingAnchor.constraint(equalTo: view.leadingAnchor), plate.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
-            h = plate.heightAnchor.constraint(equalToConstant: 260)
-            h.priority = UILayoutPriority(999)
-        }
-        if variant == 2 { (view as? UIInputView)?.allowsSelfSizing = true }
-        let press = UILongPressGestureRecognizer(target: self, action: #selector(nextVariant(_:)))
-        press.minimumPressDuration = 1.2
-        strip.gear.addGestureRecognizer(press)
-        #endif
-        h.isActive = true
+        NSLayoutConstraint.activate([plate.topAnchor.constraint(equalTo: view.topAnchor), plate.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                     plate.leadingAnchor.constraint(equalTo: view.leadingAnchor), plate.trailingAnchor.constraint(equalTo: view.trailingAnchor), h])
         height = h
     }
-
-    #if DEBUG
-    private var variant = 0
-    @objc private func nextVariant(_ g: UILongPressGestureRecognizer) {
-        if g.state == .began { Shared.store.set((variant + 1) % 3, forKey: "heightVariant") }
-    }
-    private var seen: [String] = []
-    private func diagnosis() -> String {
-        var s = "v\(variant) want \(height?.constant ?? -1) \(type(of: view!)) tamic \(view.translatesAutoresizingMaskIntoConstraints)"
-        s += " keys \(keys.frame) passes " + seen.suffix(40).joined(separator: " ")
-        return s
-    }
-    #endif
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -147,10 +123,6 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        #if DEBUG
-        let now = "\(Int(view.bounds.width))x\(Int(view.bounds.height))+\(Int(view.safeAreaInsets.bottom))"
-        if seen.last != now { seen.append(now) }
-        #endif
         refresh()
         // Clear of the notch and the rounded corners. Below, iOS keeps the gesture bar clear itself, outside this view;
         // its bottom inset must not count here, because it grows with the height asked for.
@@ -244,7 +216,7 @@ final class KeyboardViewController: UIInputViewController {
             view.setNeedsLayout()
         }
         #if DEBUG
-        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes()) + "|" + diagnosis()
+        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
         #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
     }

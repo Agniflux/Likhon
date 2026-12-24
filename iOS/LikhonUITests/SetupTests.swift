@@ -22,7 +22,6 @@ final class SetupTests: XCTestCase {
         XCTAssert(app.buttons["agreement-accept"].waitForExistence(timeout: 30))
         XCTAssertFalse(app.buttons["open-settings"].exists, "the app opened before the agreement")
         XCTAssert((app.textViews["text-page"].value as? String ?? "").contains("Agniflux Enterprise"), "no agreement text")
-        shot("app-agreement-light")
         app.buttons["agreement-decline"].tap()
         XCTAssertFalse(app.buttons["open-settings"].exists, "declining opened the app")
         app.terminate()
@@ -31,23 +30,32 @@ final class SetupTests: XCTestCase {
         app.launch()
         if app.buttons["agreement-accept"].waitForExistence(timeout: 10) { app.buttons["agreement-accept"].tap() }
         XCTAssert(app.buttons["open-settings"].waitForExistence(timeout: 10), "accepting did not open the app")
-        shot("app-home-light")
         app.terminate()
         app.launch()
         XCTAssert(app.buttons["open-settings"].waitForExistence(timeout: 20), "the answer was not kept")
 
-        XCUIDevice.shared.appearance = .dark
-        sleep(1)
-        shot("app-home-dark")
-        XCUIDevice.shared.appearance = .light
         let credits = app.buttons["open-credits"]
         for _ in 0..<5 where !credits.isHittable { app.swipeUp() }
         credits.tap()
         XCTAssert(app.staticTexts["NOTICE"].waitForExistence(timeout: 10) || app.buttons["NOTICE"].exists, "no credits page")
-        shot("app-credits-light")
+        shot("app-credits")
         for name in ["NOTICE", "NOTICES.md", "DICTIONARY-LICENSE.txt", "HindSiliguri-OFL.txt", "rust-crates.txt"] {
             for _ in 0..<3 where !(app.buttons[name].exists || app.staticTexts[name].exists) { app.swipeUp() }
             XCTAssert(app.buttons[name].exists || app.staticTexts[name].exists, "no \(name)")
         }
+    }
+
+    /// Run a second time by build-ios.sh with the simulator in dark.
+    func testLooks() {
+        let look = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? "dark" : "light"
+        app.launchArguments = ["-agreementAccepted", "no"]
+        app.launch()
+        XCTAssert(app.buttons["agreement-accept"].waitForExistence(timeout: 30))
+        shot("app-agreement-\(look)")
+        app.terminate()
+        app.launchArguments = ["-agreementAccepted", "yes"]
+        app.launch()
+        XCTAssert(app.buttons["open-settings"].waitForExistence(timeout: 30))
+        shot("app-home-\(look)")
     }
 }

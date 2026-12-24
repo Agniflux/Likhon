@@ -68,13 +68,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: iphone, only: KeyboardTests/testHeightVariants }
-          - { device: ipad, only: KeyboardTests/testHeightVariants }
-          - { device: iphone, ios: "18.6", only: KeyboardTests/testHeightVariants }
+          - { device: iphone }
+          - { device: ipad }
+          - { device: iphone, ios: "18.6" }
     env:
       LIKHON_IOS: ${{ matrix.ios }}
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,14 +85,13 @@ jobs:
           key: ${{ needs.engine.outputs.key }}
           fail-on-cache-miss: true
       - run: ./iOS/build-ios.sh test ${{ matrix.device }}
-        env: { LIKHON_ONLY: "${{ matrix.only }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: likhon-${{ matrix.device }}${{ matrix.ios }}-tests
           path: |
             iOS/build/${{ matrix.device }}/screenshots
-            iOS/build/${{ matrix.device }}/test-output.txt
+            iOS/build/${{ matrix.device }}/*/test-output.txt
 
   ipa:
     needs: engine
