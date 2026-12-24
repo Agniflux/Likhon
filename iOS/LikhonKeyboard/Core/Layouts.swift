@@ -13,6 +13,8 @@ struct Key: Equatable {
         case text(String)
         case shift, backspace, enter, space, language, nextKeyboard, hide
         case page(Page)
+        /// Straight to a Bangla layout, or to English (nil).
+        case layout(BanglaLayout?)
     }
     struct Alternate: Equatable {
         var label: String
@@ -264,7 +266,12 @@ enum Layouts {
         let s = units / 10
         var left = [special("page", .page(r.page == .letters ? .symbols : .letters), 1.3 * s, label: r.page == .letters ? "123" : (r.bangla ? "কখগ" : "ABC"))]
         if r.needsNextKeyboard { left.append(special("next", .nextKeyboard, 1.0 * s)) }
-        left.append(special("language", .language, 1.2 * s, label: r.bangla ? "EN" : "বাং"))
+        // A tap switches Bangla and English; a hold offers every layout. The labels are ids in text.json.
+        var language = special("language", .language, 1.2 * s, label: r.bangla ? "EN" : "বাং")
+        language.hint = "…"
+        language.alternates = BanglaLayout.allCases.map { .init(label: "layout.\($0.rawValue)", action: .layout($0)) }
+            + [.init(label: "english", action: .layout(nil))]
+        left.append(language)
         var right: [Key] = []
         // The wide letter pages and Probhat have these keys in their own rows.
         let ownStops = r.page != .letters || r.wide || (isFixed && r.layout == .probhat)

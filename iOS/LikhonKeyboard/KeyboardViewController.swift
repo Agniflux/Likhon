@@ -225,7 +225,10 @@ final class KeyboardViewController: UIInputViewController {
         let enter = textDocumentProxy.returnKeyType ?? .default
         if view.bounds.width > 0, shown.map({ $0 == (r, m, shift, enter) }) != true {
             shown = (r, m, shift, enter)
-            let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
+            var layout = Layouts.make(r, fixed: Shared.labels[s.layout])
+            for row in layout.rows.indices { for i in layout.rows[row].indices where layout.rows[row][i].action == .language {
+                for a in layout.rows[row][i].alternates.indices { layout.rows[row][i].alternates[a].label = Text[layout.rows[row][i].alternates[a].label] }
+            } }
             keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
             let h = m.height(rows: layout.rows.count)
             if height?.constant != h { height?.constant = h }
@@ -258,7 +261,7 @@ final class KeyboardViewController: UIInputViewController {
         case .space: return .init(title: Text[bangla ? "bangla" : "english"], spoken: Text["key.space"], quiet: true)
         case .language: return .init(special: true, spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"], active: true)
         case .page(let p): return .init(special: true, spoken: Text[p == .letters ? "key.letters" : "key.symbols"])
-        case .engine, .text: return .init()
+        case .engine, .text, .layout: return .init()
         }
     }
 
@@ -311,6 +314,16 @@ extension KeyboardViewController: KeyboardViewDelegate {
             page = .letters
             shift = .off
             capitalize()
+        case .layout(let layout):
+            typist.finish()
+            bangla = layout != nil
+            Shared.settings.bangla = bangla
+            if let l = layout { Shared.settings.layout = l }
+            Shared.settings.save(to: Shared.store)
+            typist.apply(Shared.settings)
+            page = .letters
+            shift = .off
+            capitalize()
         case .hide: typist.finish(); dismissKeyboard()
         case .nextKeyboard: typist.finish(); advanceToNextInputMode()  // VoiceOver; touches go through `nextKey`
         }
@@ -319,6 +332,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     private func released() { if shift == .once { shift = .off }; capitalizeAll() }
     private func capitalizeAll() { if !bangla, textDocumentProxy.autocapitalizationType == .allCharacters { capitalize() } }
+
+    func currentChoice(of key: Key) -> Int? {
+        guard key.action == .language else { return nil }
+        return key.alternates.firstIndex { $0.action == .layout(bangla ? Shared.settings.layout : nil) }
+    }
 
     func backspaceHeld(words: Bool) {
         if words { typist.deleteWord() } else { typist.backspace() }

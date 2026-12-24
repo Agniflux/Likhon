@@ -199,6 +199,29 @@ final class KeyboardTests: XCTestCase {
         type("ami "); expect(v, "Hello world. Ok আমি ", "and back to Bangla")
     }
 
+    /// Holds the language key and slides to choice `i` (Phonetic, Probhat, Jatiya, English); nil lets go at once.
+    private func holdLanguage(_ i: Int?) {
+        let f = key("language").frame, cell = min(84, (app.frame.width - 12) / 4)
+        let from = key("language").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        guard let i = i else { return from.press(forDuration: 1) }
+        let x = max(f.midX - cell / 2 - 2, 4) + 2 + cell * (CGFloat(i) + 0.5)
+        from.press(forDuration: 1, thenDragTo: from.withOffset(CGVector(dx: x - f.midX, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    func testHoldLanguageKeyForLayouts() {
+        let v = open("view")
+        holdLanguage(1); XCTAssert(app.staticTexts["Probhat"].waitForExistence(timeout: 5), "Probhat")
+        type("ami "); expect(v, "আমি ", "Probhat a, m, i")
+        holdLanguage(nil); XCTAssert(app.staticTexts["Probhat"].exists, "letting go without moving changed the layout")
+        holdLanguage(2); XCTAssert(app.staticTexts["Jatiya"].waitForExistence(timeout: 5), "Jatiya")
+        type("hmd "); expect(v, "আমি আমি ", "Jatiya h, m, d")
+        holdLanguage(3); XCTAssert(app.staticTexts["English"].waitForExistence(timeout: 5), "English")
+        type("ok "); expect(v, "আমি আমি ok ", "English")
+        key("language").tap(); XCTAssert(app.staticTexts["Jatiya"].waitForExistence(timeout: 5), "a tap goes back to the last Bangla layout")
+        holdLanguage(0); XCTAssert(app.staticTexts["Phonetic"].waitForExistence(timeout: 5), "Phonetic")
+        type("ami "); expect(v, "আমি আমি ok আমি ", "Phonetic")
+    }
+
     func test7BackspaceHeld() {
         let v = open("view")
         type("ami tumi ")

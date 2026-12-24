@@ -139,6 +139,7 @@ struct Home: View {
                     }
                     Card(title: Text["know.title"], icon: "info") {
                         fact("languages", "know.english")
+                        fact("keyboard", "know.layouts")
                         fact("list-checks", "know.settings")
                         fact("shield-check", "know.private")
                         fact("circle-check", "know.password")

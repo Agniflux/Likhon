@@ -87,6 +87,11 @@
     "bn": "ইংরেজি লিখতে কীবোর্ডে EN চাপুন: সাধারণ QWERTY লেআউট আসবে। বাংলায় ফিরতে বাং চাপুন।",
     "status": "needs review"
   },
+  "know.layouts": {
+    "en": "Hold the same key to choose Phonetic, Probhat, Jatiya or English.",
+    "bn": "একই কী চেপে ধরে ফোনেটিক, প্রভাত, জাতীয় বা ইংরেজি বেছে নিন।",
+    "status": "needs review"
+  },
   "know.settings": {
     "en": "Settings for typing are on the keyboard: tap the gear at the top left.",
     "bn": "লেখার সেটিংস কীবোর্ডেই আছে: ওপরে বাঁয়ে গিয়ারে চাপুন।",

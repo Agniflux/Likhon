@@ -28,6 +28,8 @@ struct KeyboardMetrics: Equatable {
 
 protocol KeyboardViewDelegate: AnyObject {
     func keyPressed(_ action: Key.Action)
+    /// Which of a key's choices is in use now, to start on it: letting go without moving then changes nothing.
+    func currentChoice(of key: Key) -> Int?
     /// Backspace held down: `words` once it has been held for long enough to mean more than letters.
     func backspaceHeld(words: Bool)
     func shiftDoubleTapped()
@@ -61,6 +63,10 @@ final class KeyView: UIView {
         accessibilityTraits = .keyboardKey
         accessibilityIdentifier = "key-" + key.id
         accessibilityLabel = look.spoken ?? key.label
+        // What a hold offers, for VoiceOver.
+        accessibilityCustomActions = key.alternates.map { a in
+            UIAccessibilityCustomAction(name: a.label) { [weak self] _ in self?.onActivate?(a.action); return true }
+        }
 
         label.text = look.icon == nil && look.symbol == nil ? (look.title ?? key.label) : nil
         label.font = .likhon(look.special ? metrics.font * 0.72 : (key.label.count > 2 ? 13 : metrics.font))
@@ -178,6 +184,7 @@ final class KeyboardView: UIView {
         var view: KeyView
         var start: CGPoint
         var steps = 0
+        var moved = false
         var mode = Mode.key
         var timer: Timer?
         var choices: ChoicesView?
@@ -245,8 +252,10 @@ final class KeyboardView: UIView {
             self.hideBubble()
             p.mode = .choices
             let c = ChoicesView(p.view.key.alternates, over: self.convert(p.view.frame, to: overlay), in: overlay.bounds, metrics: self.metrics)
+            if let now = self.delegate?.currentChoice(of: p.view.key) { c.start(on: p.view.key.alternates[now]) }
             overlay.addSubview(c)
             p.choices = c
+            p.moved = false
         }
     }
 
@@ -256,7 +265,10 @@ final class KeyboardView: UIView {
             let at = t.location(in: self)
             switch p.mode {
             case .done: break
-            case .choices: p.choices?.select(x: t.location(in: overlay).x)
+            case .choices:
+                // A finger is never quite still: only a real move chooses something else.
+                if abs(at.x - p.start.x) > 12 { p.moved = true }
+                if p.moved { p.choices?.select(x: t.location(in: overlay).x) }
             case .slide: slide(p, to: at.x)
             case .key:
                 if p.view.key.action == .space {
@@ -359,7 +371,8 @@ final class ChoicesView: UIView {
     var selected: Key.Alternate? { choices[index] }
 
     init(_ alternates: [Key.Alternate], over key: CGRect, in room: CGRect, metrics: KeyboardMetrics) {
-        let cell = min(max(key.width, metrics.wide ? 48 : 36), (room.width - 12) / CGFloat(alternates.count))
+        let words = alternates.contains { $0.label.count > 4 }
+        let cell = min(words ? Self.wordCell : max(key.width, metrics.wide ? 48 : 36), (room.width - 12) / CGFloat(alternates.count))
         let w = cell * CGFloat(alternates.count) + 4, h = metrics.rowHeight
         let fromRight = key.midX > room.midX
         choices = fromRight ? alternates.reversed() : alternates
@@ -375,7 +388,7 @@ final class ChoicesView: UIView {
         for (i, c) in choices.enumerated() {
             let l = SignLabel(frame: CGRect(x: 2 + CGFloat(i) * cell, y: 2, width: cell, height: h - 4))
             l.text = c.label
-            l.font = .likhon(c.label.count > 2 ? 12 : metrics.font)
+            l.font = .likhon(words ? 15 : c.label.count > 2 ? 12 : metrics.font)
             l.adjustsFontSizeToFitWidth = true
             l.textAlignment = .center
             l.textColor = Design.ink
@@ -389,6 +402,12 @@ final class ChoicesView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
+
+    static let wordCell: CGFloat = 84
+
+    func start(on choice: Key.Alternate) {
+        if let i = choices.firstIndex(of: choice) { index = i; mark() }
+    }
 
     func select(x: CGFloat) {
         let cell = labels[0].frame.width
