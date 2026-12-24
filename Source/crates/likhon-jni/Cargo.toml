@@ -1,0 +1,17 @@
+[package]
+name = "likhon-jni"
+description = "The typing engine for the Android keyboard: a thin JNI layer over likhon-ffi's Session."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lib]
+# cdylib: liblikhon_jni.so in the APK. rlib: the tests.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+likhon-ffi = { path = "../likhon-ffi" }
+likhon-store = { path = "../likhon-store" }
+# The JNI types only (MIT OR Apache-2.0); no code of its own runs.
+jni-sys = "0.4.1"

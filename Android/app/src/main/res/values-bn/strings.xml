@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+     not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!-- ALL BANGLA HERE NEEDS REVIEW by a native speaker. -->
+<resources>
+
+    <!-- The same words as the desktop app (Source/shared/text/phrases/app), where they are also marked "needs review". -->
+    <string name="app_name">লিখন</string>
+    <string name="name_both">লিখন · Likhon</string>
+    <string name="settings">সেটিংস</string>
+    <string name="agreement">সফটওয়্যার লাইসেন্স চুক্তি</string>
+    <string name="agreement_intro">অনুগ্রহ করে এই চুক্তি পড়ুন। আপনি রাজি হলে তবেই লিখন চালু হবে। শেষ হালনাগাদ %1$s।</string>
+    <string name="accept">আমি রাজি</string>
+    <string name="decline">রাজি নই</string>
+    <string name="credits">ওপেন সোর্স কৃতজ্ঞতা</string>
+    <string name="credits_note">লাইব্রেরি, ফন্ট ও টাইপিং ডেটা</string>
+    <string name="layout">লেআউট</string>
+    <string name="layout_phonetic">ফোনেটিক</string>
+    <string name="layout_probhat">প্রভাত</string>
+    <string name="layout_jatiya">জাতীয়</string>
+    <string name="digits">সংখ্যা</string>
+    <string name="suggestions">প্রস্তাব</string>
+    <string name="autocorrect">সাধারণ ভুল বানান ঠিক করুন</string>
+    <string name="learned">শেখা শব্দ</string>
+    <string name="learned_none">এখনো নেই</string>
+    <string name="learned_forget">সব মুছুন</string>
+    <string name="learned_forgotten">শেখা শব্দ মুছে ফেলা হয়েছে।</string>
+    <string name="cancel">বাতিল</string>
+    <string name="privacy">গোপনীয়তা</string>
+    <string name="key_send">পাঠান</string>
+
+    <!-- New for Android: NEEDS REVIEW by a native speaker. -->
+    <string name="about">লিখন %1$s। এটি পরীক্ষার সংস্করণ: আসল ফোনে এখনো কেউ চালিয়ে দেখেননি।</string>
+    <string name="step_title">%1$d. %2$s</string>
+    <string name="step_agreement">চুক্তি পড়ুন</string>
+    <string name="step_agreement_note">সফটওয়্যার লাইসেন্স চুক্তিতে রাজি হলে তবেই লিখন লিখবে।</string>
+    <string name="step_agreement_do">পড়ুন ও রাজি হোন</string>
+    <string name="step_on">লিখন চালু করুন</string>
+    <string name="step_on_note">কিবোর্ডের তালিকায় লিখন চালু করুন। সব কিবোর্ডের বেলাতেই Android একই সতর্কতা দেখায়: কিবোর্ডটি আপনার লেখা সংগ্রহ করতে পারে। লিখনের ইন্টারনেট ব্যবহারের অনুমতিই নেই, তাই কিছু পাঠায় না।</string>
+    <string name="step_on_do">কিবোর্ড সেটিংস খুলুন</string>
+    <string name="step_choose">লিখন বেছে নিন</string>
+    <string name="step_choose_note">লেখার কিবোর্ড হিসেবে লিখন বেছে নিন।</string>
+    <string name="step_choose_do">কিবোর্ড বাছুন</string>
+    <string name="done">হয়ে গেছে</string>
+    <string name="try_it">লিখে দেখুন</string>
+    <string name="try_it_note">ফোনেটিকে ami লিখে স্পেস দিন: আমি।</string>
+    <string name="try_it_hint">এখানে লিখুন</string>
+    <string name="gate_text">লিখন দিয়ে লিখতে আগে এর চুক্তি পড়ে রাজি হোন।</string>
+    <string name="gate_open">লিখন খুলুন</string>
+    <string name="gate_other">অন্য কিবোর্ড ব্যবহার করুন</string>
+    <string name="note_private">ব্যক্তিগত ঘর: কোনো প্রস্তাব নেই, কিছু শেখা হয় না</string>
+    <string name="digits_latin">ইংরেজি সংখ্যা: 1 2 3</string>
+    <string name="digits_bangla">বাংলা সংখ্যা: ১ ২ ৩</string>
+    <string name="dari">দাঁড়ি কী চাপলে দাঁড়ি (।) বসবে</string>
+    <string name="dari_note">ফোনেটিকে। দুবার চাপলে ফুলস্টপ বসে।</string>
+    <string name="show_suggestions">প্রস্তাব দেখান</string>
+    <string name="learn">আমার লেখা শব্দ শিখুন</string>
+    <string name="learn_note">এই ফোনেই থাকে। পাসওয়ার্ডের ঘরে কখনো নয়।</string>
+    <string name="learned_save">ফাইলে রাখুন</string>
+    <string name="learned_forget_ask">এই ফোনে লিখনের শেখা সব শব্দ মুছবেন?</string>
+    <string name="saved">রাখা হয়েছে।</string>
+    <string name="failed">কাজটি হয়নি।</string>
+    <string name="keys">কী</string>
+    <string name="vibrate">কী চাপলে কাঁপবে</string>
+    <string name="preview">আঙুলের ওপরে অক্ষর দেখান</string>
+    <string name="privacy_note">আপনি যা টাইপ করেন তা এই ফোনের বাইরে যায় না। লিখনের ইন্টারনেট ব্যবহারের অনুমতি নেই, এটি কোনো লগ রাখে না, কোনো অনুমতিও চায় না। শেখা শব্দ এর নিজের গোপন জায়গায় থাকে, কোনো ব্যাকআপে যায় না।</string>
+    <string name="key_shift">শিফট</string>
+    <string name="key_backspace">ব্যাকস্পেস</string>
+    <string name="key_enter">এন্টার</string>
+    <string name="key_search">খুঁজুন</string>
+    <string name="key_next">পরেরটি</string>
+    <string name="key_previous">আগেরটি</string>
+    <string name="key_done">শেষ</string>
+    <string name="key_space">স্পেস</string>
+    <string name="key_language">বাংলা বা ইংরেজি</string>
+    <string name="key_symbols">চিহ্ন</string>
+    <string name="key_more_symbols">আরও চিহ্ন</string>
+    <string name="key_letters">অক্ষর</string>
+    <string name="key_hide">কিবোর্ড লুকান</string>
+    <plurals name="learned_count">
+        <item quantity="one">%1$dটি শব্দ শেখা হয়েছে।</item>
+        <item quantity="other">%1$dটি শব্দ শেখা হয়েছে।</item>
+    </plurals>
+</resources>

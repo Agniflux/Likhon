@@ -1106,6 +1106,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "likhon-jni"
+version = "0.2.2"
+dependencies = [
+ "jni-sys 0.4.1",
+ "likhon-ffi",
+ "likhon-store",
+]
+
+[[package]]
 name = "likhon-packs"
 version = "0.2.2"
 

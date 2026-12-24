@@ -36,6 +36,13 @@ As the MPL-2.0 requires, the source of these files is available to everyone who 
 The full text of the MPL-2.0 is in the app (Settings > About > Open-source credits) and in the
 [license texts](/legal/third-party-licenses.txt).
 
+## Android {#android}
+
+The Android app also contains the parts below. Their license texts are in the app (Open-source credits).
+
+- Kotlin standard library and JetBrains annotations, Copyright JetBrains s.r.o. and contributors: Apache License 2.0.
+- jni-sys (Rust), Copyright (c) 2015 The rust-jni-sys Developers: MIT License.
+
 ## Names and trademarks {#names}
 
 Avro Keyboard, Bijoy, Proshika, UniJoy, Khipro, Windows and other product names belong to their owners. Likhon uses

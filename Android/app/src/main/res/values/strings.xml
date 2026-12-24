@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+     not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!-- English is the source language. Bangla: values-bn/strings.xml. -->
+<resources>
+
+    <!-- The same words as the desktop app (Source/shared/text/phrases/app). -->
+    <string name="app_name">Likhon</string>
+    <string name="name_both">Likhon · লিখন</string>
+    <string name="settings">Settings</string>
+    <string name="agreement">Software license agreement</string>
+    <string name="agreement_intro">Please read this agreement. Likhon starts only if you accept it. It was last updated on %1$s.</string>
+    <string name="accept">I accept</string>
+    <string name="decline">Decline</string>
+    <string name="credits">Open-source credits</string>
+    <string name="credits_note">Libraries, fonts and typing data</string>
+    <string name="layout">Layout</string>
+    <string name="layout_phonetic">Phonetic</string>
+    <string name="layout_probhat">Probhat</string>
+    <string name="layout_jatiya">Jatiya</string>
+    <string name="digits">Digits</string>
+    <string name="suggestions">Suggestions</string>
+    <string name="autocorrect">Autocorrect common misspellings</string>
+    <string name="learned">Learned words</string>
+    <string name="learned_none">None yet</string>
+    <string name="learned_forget">Forget all</string>
+    <string name="learned_forgotten">Learned words forgotten.</string>
+    <string name="cancel">Cancel</string>
+    <string name="privacy">Privacy</string>
+    <string name="key_send">Send</string>
+
+    <!-- New for Android. -->
+    <string name="about">Likhon %1$s. A test build: nobody has tried it on a real phone yet.</string>
+    <string name="step_title">%1$d. %2$s</string>
+    <string name="step_agreement">Read the agreement</string>
+    <string name="step_agreement_note">Likhon types only after you accept the software license agreement.</string>
+    <string name="step_agreement_do">Read and accept</string>
+    <string name="step_on">Turn Likhon on</string>
+    <string name="step_on_note">Switch on Likhon in the list of keyboards. Android shows the same warning for every keyboard: that it could collect what you type. Likhon has no internet access and sends nothing.</string>
+    <string name="step_on_do">Open keyboard settings</string>
+    <string name="step_choose">Choose Likhon</string>
+    <string name="step_choose_note">Pick Likhon as the keyboard you type with.</string>
+    <string name="step_choose_do">Choose the keyboard</string>
+    <string name="done">Done</string>
+    <string name="try_it">Try it</string>
+    <string name="try_it_note">In Phonetic, type ami and a space: আমি.</string>
+    <string name="try_it_hint">Type here</string>
+    <string name="gate_text">To type with Likhon, first read and accept its agreement.</string>
+    <string name="gate_open">Open Likhon</string>
+    <string name="gate_other">Use another keyboard</string>
+    <string name="note_private">Private field: nothing is suggested or learned</string>
+    <string name="digits_latin">English digits: 1 2 3</string>
+    <string name="digits_bangla">Bangla digits: ১ ২ ৩</string>
+    <string name="dari">Full stop key types a dari (।)</string>
+    <string name="dari_note">In Phonetic. Press it twice for a full stop.</string>
+    <string name="show_suggestions">Show suggestions</string>
+    <string name="learn">Learn words I type</string>
+    <string name="learn_note">Stays on this phone. Never in password fields.</string>
+    <string name="learned_save">Save to a file</string>
+    <string name="learned_forget_ask">Forget every word Likhon learned on this phone?</string>
+    <string name="saved">Saved.</string>
+    <string name="failed">That did not work.</string>
+    <string name="keys">Keys</string>
+    <string name="vibrate">Vibrate on key press</string>
+    <string name="preview">Show the letter above the finger</string>
+    <string name="privacy_note">Nothing you type leaves this phone. Likhon has no internet access, keeps no log and asks for no permissions. The words it learns are in its own private storage and are not in any backup.</string>
+    <string name="key_shift">Shift</string>
+    <string name="key_backspace">Backspace</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_search">Search</string>
+    <string name="key_next">Next</string>
+    <string name="key_previous">Previous</string>
+    <string name="key_done">Done</string>
+    <string name="key_space">Space</string>
+    <string name="key_language">Bangla or English</string>
+    <string name="key_symbols">Symbols</string>
+    <string name="key_more_symbols">More symbols</string>
+    <string name="key_letters">Letters</string>
+    <string name="key_hide">Hide the keyboard</string>
+    <plurals name="learned_count">
+        <item quantity="one">%1$d word learned.</item>
+        <item quantity="other">%1$d words learned.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,330 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+// not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package app.likhon.keyboard
+
+import android.icu.text.BreakIterator
+import android.os.SystemClock
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.UnderlineSpan
+import android.view.KeyEvent
+import android.view.inputmethod.InputConnection
+
+/**
+ * Carries what the engine says into the text box: the word being typed is underlined ("composing" text) until it ends.
+ *
+ * The text box belongs to another app and answers late, so this class keeps count of where the cursor should be. An
+ * update that is not one of the places it moved the cursor to means the person (or the app) moved it: the word then
+ * ends as it stands, and nothing is typed twice.
+ *
+ * Main thread only. Holds one word in memory and writes nothing anywhere.
+ */
+class Typing(
+    private var engine: Engine,
+    private val connection: () -> InputConnection?,
+    /** The suggestion rows changed: the words, and which one Space would type. */
+    private val showRows: (List<String>, Int) -> Unit,
+) {
+    /** English types straight into the text box, without the engine. */
+    var english = false
+        private set
+
+    /** The layout file when a fixed layout is on. */
+    private var fixed: FixedLayout? = null
+    private var private = false
+
+    /** The word being typed, as shown underlined in the text box. */
+    private var word = ""
+
+    /** Where [word] starts, and the selection as it will be once the text box has done everything it was told. -1: not known. */
+    private var wordStart = -1
+    private var start = -1
+    private var end = -1
+
+    /** Places the cursor was sent to that the text box has not confirmed yet, and when. */
+    private val expected = ArrayDeque<Pair<Int, Long>>()
+    private var rows: List<String> = emptyList()
+    private var selected = 0
+
+    /** A loaded engine waiting for the word to end. */
+    private var next: Engine? = null
+
+    val typing get() = word.isNotEmpty()
+
+    // ---- What is being typed into -------------------------------------------------------------------------------------
+
+    /** A text box got the focus (or the app reset it), with its selection as the app gives it. */
+    fun begin(selectionStart: Int, selectionEnd: Int, private: Boolean) {
+        forget()
+        expected.clear()
+        start = selectionStart
+        end = selectionEnd
+        this.private = private
+        engine.setPrivate(private)
+    }
+
+    /** English, or Bangla with the layout the engine's settings name. */
+    fun use(english: Boolean, fixed: FixedLayout?) {
+        finish()
+        this.english = english
+        this.fixed = fixed
+    }
+
+    /** New settings, for the engine in use. Ends the word. */
+    fun applySettings(json: String) {
+        finish()
+        engine.applySettings(json)
+    }
+
+    /** Takes another engine (the one with the dictionary loaded) as soon as no word is being typed. */
+    fun replaceEngine(engine: Engine) {
+        next?.close()
+        next = engine
+        swap()
+    }
+
+    private fun swap() {
+        val n = next ?: return
+        if (typing) return
+        next = null
+        n.setPrivate(private)
+        engine.close()
+        engine = n
+    }
+
+    /** The text box is going away, or something else happens to the text: the word stays as it is. */
+    fun finish() {
+        if (!typing) return
+        connection()?.finishComposingText()
+        forget()
+    }
+
+    fun close() {
+        engine.close()
+        next?.close()
+        next = null
+    }
+
+    private fun forget() {
+        engine.reset()
+        word = ""
+        engine.setPrivate(private)
+        show(emptyList(), 0)
+        swap()
+    }
+
+    private fun show(rows: List<String>, selected: Int) {
+        this.rows = rows
+        this.selected = selected
+        showRows(rows, selected)
+    }
+
+    // ---- Keys -----------------------------------------------------------------------------------------------------------
+
+    /** Letter and punctuation keys: characters for the engine, or typed as they are in English. */
+    fun type(keys: String) {
+        if (english) return insert(keys)
+        for (ch in keys) key(ch)
+    }
+
+    fun space() = if (english) insert(" ") else key(' ')
+
+    private fun key(ch: Char) {
+        val ic = connection() ?: return
+        if (!typing && ch != ' ') startWord(ic, ch)
+        if (ch == ' ' && typing && !correctionFits(ic)) {
+            // The text is not what it was: no correction, only the space.
+            finish()
+            return insert(" ")
+        }
+        apply(ic, engine.key(ch))
+    }
+
+    /** Text a key shows, whatever the layout: symbols, digits, rare letters. */
+    fun text(text: String) {
+        val ic = connection() ?: return
+        if (typing) {
+            // A letter goes on with the word; anything else ends it like a punctuation key.
+            if (text[0].isBanglaLetter()) finish() else apply(ic, engine.end())
+        }
+        insert(text)
+    }
+
+    /** Before Enter does its work: the word ends with the selected suggestion, as Enter does everywhere in Likhon. */
+    fun enter() {
+        val ic = connection() ?: return
+        if (!typing) return
+        if (!correctionFits(ic)) finish() else apply(ic, engine.accept())
+    }
+
+    fun newLine() = insert("\n")
+
+    /** Suggestion [row] was tapped; [shown] is the word the person saw. */
+    fun pick(row: Int, shown: String) {
+        val ic = connection() ?: return
+        if (!typing || rows.getOrNull(row) != shown) return
+        if (!wordIsThere(ic)) return finish()
+        apply(ic, engine.pick(row))
+    }
+
+    fun backspace() {
+        val ic = connection() ?: return
+        if (typing) {
+            val step = engine.backspace()
+            if (step.used) return apply(ic, step)
+            finish()
+        }
+        if (start != end) {
+            val at = minOf(start, end)
+            ic.commitText("", 1)
+            return moveTo(at)
+        }
+        val before = ic.getTextBeforeCursor(CONTEXT, 0)
+        if (before.isNullOrEmpty()) {
+            // Nothing known before the cursor: the app decides (a terminal, or the start of the text).
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
+            return
+        }
+        val n = lastLength(before)
+        ic.deleteSurroundingText(n, 0)
+        if (start >= 0) moveTo(maxOf(0, start - n))
+    }
+
+    /** Sliding on the space bar: the cursor goes [steps] letters to the right, or to the left when negative. */
+    fun moveCursor(steps: Int) {
+        val ic = connection() ?: return
+        finish()
+        val right = steps > 0
+        val from = if (right) maxOf(start, end) else minOf(start, end)
+        val text = if (right) ic.getTextAfterCursor(CONTEXT, 0) else ic.getTextBeforeCursor(CONTEXT, 0)
+        if (text == null || from < 0) {
+            val code = if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+            repeat(kotlin.math.abs(steps)) {
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+            }
+            return
+        }
+        val letters = BreakIterator.getCharacterInstance().apply { setText(text.toString()) }
+        var at = if (right) letters.first() else letters.last()
+        repeat(kotlin.math.abs(steps)) {
+            val to = if (right) letters.next() else letters.previous()
+            if (to != BreakIterator.DONE) at = to
+        }
+        val to = if (right) from + at else from - (text.length - at)
+        if (to == start && to == end) return
+        ic.setSelection(to, to)
+        moveTo(to)
+    }
+
+    // ---- The text box answers -------------------------------------------------------------------------------------------
+
+    /** The text box says where its selection is now, and where its underlined text starts (-1: it has none). */
+    fun selectionChanged(newStart: Int, newEnd: Int, composingStart: Int) {
+        val old = SystemClock.uptimeMillis() - LATE
+        while (expected.isNotEmpty() && expected.first().second < old) expected.removeFirst()
+        if (newStart == newEnd && expected.any { it.first == newStart }) {
+            // Places it went through are done. This one stays: the same place is told again when only the underline changed.
+            while (expected.first().first != newStart) expected.removeFirst()
+            // Everything is confirmed, but the app dropped the underline: mark the word again, or it would be typed twice.
+            if (expected.size == 1 && typing && composingStart < 0) connection()?.setComposingRegion(wordStart, wordStart + word.length)
+            return
+        }
+        if (newStart == start && newEnd == end) return
+        val known = start >= 0
+        expected.clear()
+        start = newStart
+        end = newEnd
+        // The app had not said where the cursor was: this is the first time it does.
+        if (!known) wordStart = newStart - word.length else finish()
+    }
+
+    // ---- Doing it ---------------------------------------------------------------------------------------------------------
+
+    private fun apply(ic: InputConnection, step: Step) {
+        val had = typing
+        var at = if (had) wordStart else minOf(start, end)
+        val known = at >= 0
+        ic.beginBatchEdit()
+        if (step.commit.isNotEmpty()) {
+            ic.commitText(step.commit, 1)
+            at += step.commit.length
+        }
+        wordStart = if (known) at else -1
+        if (step.preedit.isNotEmpty()) {
+            val shown = SpannableString(step.preedit)
+            shown.setSpan(UnderlineSpan(), 0, shown.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or Spanned.SPAN_COMPOSING)
+            ic.setComposingText(shown, 1)
+            at += step.preedit.length
+        } else if (had && step.commit.isEmpty()) {
+            ic.setComposingText("", 1)
+            ic.finishComposingText()
+        }
+        ic.endBatchEdit()
+        word = step.preedit
+        if (word.isEmpty()) engine.setPrivate(private)
+        if (known) moveTo(at)
+        show(step.rows, step.selected)
+        swap()
+    }
+
+    private fun insert(text: String) {
+        val ic = connection() ?: return
+        ic.commitText(text, 1)
+        val at = minOf(start, end)
+        if (at >= 0) moveTo(at + text.length)
+    }
+
+    private fun moveTo(at: Int) {
+        start = at
+        end = at
+        if (expected.lastOrNull()?.first != at) expected.addLast(at to SystemClock.uptimeMillis())
+    }
+
+    /** A new word: looks at the letter before the cursor, once. */
+    private fun startWord(ic: InputConnection, ch: Char) {
+        val before = ic.getTextBeforeCursor(1, 0)?.lastOrNull() ?: return
+        if (!before.isBanglaLetter()) return
+        // It joins letters already in the text, so it is only a part of a word: not corrected and not learned.
+        engine.setPrivate(true)
+        val f = fixed ?: return
+        // A vowel sign typed right after a consonant that is already in the text belongs to it. The engine only knows
+        // the word being typed, so that consonant is taken back into it.
+        if (start != end || start < 1 || f.textFor(ch)?.singleOrNull() !in VOWEL_SIGNS || !before.isConsonant()) return
+        val key = f.keyFor("$before") ?: return
+        val step = engine.key(key)
+        if (step.preedit != "$before" || !ic.setComposingRegion(start - 1, start)) {
+            engine.reset()
+            return
+        }
+        word = step.preedit
+        wordStart = start - 1
+    }
+
+    /** True unless Space or Enter would correct the word and the word is no longer at the cursor. */
+    private fun correctionFits(ic: InputConnection) = (rows.getOrNull(selected) ?: word) == word || wordIsThere(ic)
+
+    /** The word is still right before the cursor. An app that does not say counts as yes. */
+    private fun wordIsThere(ic: InputConnection) = ic.getTextBeforeCursor(word.length, 0)?.toString()?.let { it == word } ?: true
+
+    private companion object {
+        const val CONTEXT = 64
+
+        /** An answer from the text box that takes longer than this (ms) is not waited for. */
+        const val LATE = 1000
+        val VOWEL_SIGNS = "ািীুূৃেৈোৌ".toSet()
+
+        fun Char.isBanglaLetter() = this in '\u0980'..'\u09FF' && (isLetter() || category == CharCategory.NON_SPACING_MARK || category == CharCategory.COMBINING_SPACING_MARK)
+        fun Char.isConsonant() = this in '\u0995'..'\u09B9' || this == '\u09DC' || this == '\u09DD' || this == '\u09DF'
+
+        /** How much one Backspace takes: one Bangla letter or sign, or a whole emoji. */
+        fun lastLength(text: CharSequence): Int {
+            val last = text.last()
+            if (Boards.isBangla(last) || last == '\u200C' || last == '\u200D') return 1
+            val letters = BreakIterator.getCharacterInstance().apply { setText(text.toString()) }
+            letters.last()
+            return text.length - letters.previous().coerceAtLeast(0)
+        }
+    }
+}

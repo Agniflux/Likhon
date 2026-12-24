@@ -1,0 +1,421 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+// not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+package app.likhon.keyboard
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
+import kotlin.math.abs
+
+/** Shift: off, for one letter, or locked. */
+enum class Shift { OFF, ONCE, LOCKED }
+
+/**
+ * The keys. Draws a [Board], turns touches into [Action]s, and lists the keys for screen readers.
+ *
+ * Every point belongs to a key: the gaps between keys and the empty ends of a row go to the nearest one.
+ */
+@SuppressLint("ViewConstructor")
+class KeyboardView(context: Context, private val overlay: KeyOverlay, private val listener: Listener) : View(context) {
+    interface Listener {
+        fun onKey(action: Action)
+
+        /** The space bar is being slid: letters to the right, or to the left when negative. */
+        fun onSlide(steps: Int)
+
+        /** Shift was let go after another key was typed with it held. */
+        fun onShiftReleased()
+    }
+
+    /** A key and where it is: [box] is drawn, [area] takes the touches. */
+    class Placed(val key: Key, val box: RectF, val area: RectF)
+
+    var vibrate = true
+
+    /** Shows the letter above the finger. Off in private fields. */
+    var preview = true
+    var shift = Shift.OFF
+        set(v) {
+            field = v
+            invalidate()
+        }
+    var board = Board(emptyList())
+        set(v) {
+            if (v.rows.size != field.rows.size) requestLayout()
+            field = v
+            place()
+            invalidate()
+            if (accessibility.isEnabled) sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        }
+
+    /** The height of one row, gaps included, in pixels. */
+    var rowHeight = 0f
+        set(v) {
+            field = v
+            requestLayout()
+        }
+
+    var placed: List<Placed> = emptyList()
+        private set
+
+    private val density = resources.displayMetrics.density
+    private val gapX = 3f * density
+    private val gapY get() = minOf(4f * density, rowHeight * 0.075f)
+    private val corner = 7f * density
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = resources.getFont(R.font.hind_siliguri)
+    }
+    private val cKey = context.getColor(R.color.key)
+    private val cSpecial = context.getColor(R.color.line)
+    private val cPressed = context.getColor(R.color.sel)
+    private val cInk = context.getColor(R.color.ink)
+    private val cMuted = context.getColor(R.color.muted)
+    private val cAccent = context.getColor(R.color.accent)
+    private val cOn = context.getColor(R.color.on)
+    private val icons = HashMap<Int, Drawable>()
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private val handler = Handler(Looper.getMainLooper())
+
+    // ---- Places ---------------------------------------------------------------------------------------------------------
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) =
+        setMeasuredDimension(MeasureSpec.getSize(widthSpec), (rowHeight * board.rows.size + paddingTop + paddingBottom).toInt())
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = place()
+
+    private fun place() {
+        cancelTouches()
+        val out = mutableListOf<Placed>()
+        val width = (width - paddingLeft - paddingRight).toFloat()
+        board.rows.forEachIndexed { r, row ->
+            val unit = width / row.units
+            val top = paddingTop + r * rowHeight
+            // The first and the last row also take the padding above and below them.
+            val areaTop = if (r == 0) 0f else top
+            val areaBottom = if (r == board.rows.lastIndex) height.toFloat() else top + rowHeight
+            var x = paddingLeft + row.before * unit
+            row.keys.forEachIndexed { i, key ->
+                val w = key.width * unit
+                val left = if (i == 0) 0f else x
+                val right = if (i == row.keys.lastIndex) this.width.toFloat() else x + w
+                out += Placed(key, RectF(x + gapX, top + gapY, x + w - gapX, top + rowHeight - gapY), RectF(left, areaTop, right, areaBottom))
+                x += w
+            }
+        }
+        placed = out
+    }
+
+    /** The key a touch belongs to. */
+    fun keyAt(x: Float, y: Float): Placed? {
+        val cx = x.coerceIn(0f, maxOf(0f, width - 1f))
+        val cy = y.coerceIn(0f, maxOf(0f, height - 1f))
+        return placed.firstOrNull { it.area.contains(cx, cy) }
+    }
+
+    // ---- Drawing --------------------------------------------------------------------------------------------------------
+
+    override fun onDraw(canvas: Canvas) {
+        for (p in placed) {
+            val pressed = touches.values.any { it.key === p }
+            val lit = p.key.action == Action.Shift && shift != Shift.OFF
+            val enter = p.key.action == Action.Enter
+            fill.color = when {
+                pressed -> cPressed
+                lit || enter -> cAccent
+                p.key.special -> cSpecial
+                else -> cKey
+            }
+            canvas.drawRoundRect(p.box, corner, corner, fill)
+            val ink = when {
+                pressed -> cInk
+                lit || enter -> cOn
+                p.key.action == Action.Space -> cMuted
+                else -> cInk
+            }
+            if (p.key.icon != 0) drawIcon(canvas, p, ink) else drawLabel(canvas, p, ink)
+        }
+    }
+
+    private fun drawIcon(canvas: Canvas, p: Placed, ink: Int) {
+        val icon = icons.getOrPut(p.key.icon) { context.getDrawable(p.key.icon)!!.mutate() }
+        val half = (minOf(p.box.height() * 0.25f, p.box.width() * 0.38f, 12 * density)).toInt()
+        val x = p.box.centerX().toInt()
+        val y = p.box.centerY().toInt()
+        icon.setBounds(x - half, y - half, x + half, y + half)
+        if (p.key.action == Action.Language) icon.setTintList(null) else icon.setTint(ink)
+        icon.draw(canvas)
+        // Shift lock: a line under the arrow.
+        if (p.key.action == Action.Shift && shift == Shift.LOCKED) {
+            fill.color = ink
+            canvas.drawRoundRect(RectF(x - half * 0.7f, y + half * 1.15f, x + half * 0.7f, y + half * 1.15f + 2 * density), density, density, fill)
+        }
+    }
+
+    private fun drawLabel(canvas: Canvas, p: Placed, ink: Int) {
+        val label = p.key.label
+        val small = p.key.special || label.length > 2 || p.key.action == Action.Space
+        val big = minOf(p.box.height() * 0.5f, 24 * density)
+        text.textSize = if (small && label != "⌫") minOf(big * 0.68f, 15 * density) else big
+        text.color = ink
+        val room = p.box.width() - 2 * density
+        val wide = text.measureText(label)
+        if (wide > room) text.textSize *= room / wide
+        val hint = p.key.hint
+        // Bangla letters hang from their headline: the font's own middle keeps them and Latin letters level.
+        val drop = if (hint.isEmpty() || p.key.action == Action.Space) 0f else p.box.height() * 0.09f
+        canvas.drawText(label, p.box.centerX(), middle(p.box.centerY() + drop), text)
+        if (hint.isNotEmpty() && p.box.height() > 28 * density) {
+            text.textSize = minOf(p.box.height() * 0.25f, 11 * density)
+            text.color = cMuted
+            canvas.drawText(hint, p.box.right - maxOf(text.measureText(hint) / 2 + 2 * density, 6 * density), p.box.top + text.textSize * 1.15f, text)
+        }
+    }
+
+    private fun middle(y: Float) = y - (text.fontMetrics.ascent * 0.72f + text.fontMetrics.descent * 0.28f) / 2 - text.fontMetrics.descent * 0.12f
+
+    // ---- Touches --------------------------------------------------------------------------------------------------------
+
+    private inner class Touch(var key: Placed, val downX: Float) {
+        /** Already done: a repeated Backspace, a slid space bar, or a key another finger finished. */
+        var done = false
+        var sliding = false
+        var slidX = downX
+        var choices: KeyOverlay.Choices? = null
+        val hold = Runnable { held(this) }
+    }
+
+    private val touches = LinkedHashMap<Int, Touch>()
+    private var typedWithShiftHeld = false
+
+    /** A finger is on Shift. */
+    val shiftHeld get() = touches.values.any { it.key.key.action == Action.Shift }
+
+    @SuppressLint("ClickableViewAccessibility") // Screen readers use the node provider below.
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val i = e.actionIndex
+                // The next key goes down before the last one is up: the last one is typed first.
+                for (t in touches.values.toList()) if (t.choices == null && t.key.key.action != Action.Shift) complete(t)
+                keyAt(e.getX(i), e.getY(i))?.let { down(e.getPointerId(i), it, e.getX(i)) }
+            }
+            MotionEvent.ACTION_MOVE -> for (i in 0 until e.pointerCount) touches[e.getPointerId(i)]?.let { moved(it, e.getX(i), e.getY(i)) }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> up(e.getPointerId(e.actionIndex))
+            MotionEvent.ACTION_CANCEL -> cancelTouches()
+        }
+        return true
+    }
+
+    private fun down(id: Int, p: Placed, x: Float) {
+        val t = Touch(p, x)
+        touches[id] = t
+        if (vibrate) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        when (p.key.action) {
+            Action.Backspace -> {
+                listener.onKey(Action.Backspace)
+                t.done = true
+                handler.postDelayed(t.hold, REPEAT_AFTER)
+            }
+            Action.Shift -> {
+                typedWithShiftHeld = false
+                listener.onKey(Action.Shift)
+                t.done = true
+            }
+            else -> if (p.key.choices.isNotEmpty()) handler.postDelayed(t.hold, HOLD)
+        }
+        showPreview(t)
+        invalidate()
+    }
+
+    private fun held(t: Touch) {
+        if (t.key.key.action == Action.Backspace) {
+            listener.onKey(Action.Backspace)
+            handler.postDelayed(t.hold, REPEAT)
+            return
+        }
+        if (t.done || t.sliding) return
+        if (vibrate) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        t.choices = overlay.showChoices(t.key.key.choices, t.key.box, left.toFloat(), top.toFloat())
+    }
+
+    private fun moved(t: Touch, x: Float, y: Float) {
+        t.choices?.let { return overlay.choose(it, x + left, abs(x - t.downX) > 8 * density) }
+        if (t.key.key.action == Action.Space) {
+            val step = SLIDE * density
+            if (!t.sliding && abs(x - t.downX) > step * 1.5f) {
+                t.sliding = true
+                t.done = true
+                t.slidX = x
+            }
+            if (t.sliding) {
+                val steps = ((x - t.slidX) / step).toInt()
+                if (steps != 0) {
+                    t.slidX += steps * step
+                    listener.onSlide(steps)
+                }
+            }
+            return
+        }
+        if (t.done) return
+        // A finger that rolls onto the next key means that one, once it is clearly there.
+        val now = keyAt(x, y) ?: return
+        if (now === t.key || t.key.box.let { x > it.left - gapX * 3 && x < it.right + gapX * 3 && y > it.top - gapY * 3 && y < it.bottom + gapY * 3 }) return
+        if (now.key.action == Action.Backspace || now.key.action == Action.Shift) return
+        handler.removeCallbacks(t.hold)
+        t.key = now
+        if (now.key.choices.isNotEmpty()) handler.postDelayed(t.hold, HOLD)
+        showPreview(t)
+        invalidate()
+    }
+
+    private fun up(id: Int) {
+        val t = touches[id] ?: return
+        complete(t)
+        touches.remove(id)
+        overlay.clear(t)
+        if (t.key.key.action == Action.Shift && typedWithShiftHeld) listener.onShiftReleased()
+        invalidate()
+    }
+
+    private fun complete(t: Touch) {
+        handler.removeCallbacks(t.hold)
+        if (t.done) return
+        t.done = true
+        val chosen = t.choices
+        t.choices = null
+        overlay.clear(t)
+        if (shiftHeld) typedWithShiftHeld = true
+        listener.onKey(if (chosen != null) overlay.chosen(chosen).action else t.key.key.action)
+    }
+
+    private fun showPreview(t: Touch) {
+        val k = t.key.key
+        if (preview && !k.special && k.action != Action.Space) overlay.showPreview(t, k.label, t.key.box, left.toFloat(), top.toFloat()) else overlay.clear(t)
+    }
+
+    /** Lets go of everything without typing it: the keys changed, or the keyboard is going away. */
+    fun cancelTouches() {
+        for (t in touches.values) handler.removeCallbacks(t.hold)
+        // The fingers may still be down: their keys are done.
+        for (t in touches.values) t.done = true
+        if (touches.isNotEmpty()) overlay.clearAll()
+        touches.values.forEach { it.choices = null }
+    }
+
+    override fun onDetachedFromWindow() {
+        cancelTouches()
+        touches.clear()
+        super.onDetachedFromWindow()
+    }
+
+    // ---- Screen readers -------------------------------------------------------------------------------------------------
+
+    fun describe(k: Key): CharSequence = if (k.description != 0) resources.getString(k.description) else k.label
+
+    private var hovered = -1
+
+    override fun dispatchHoverEvent(e: MotionEvent): Boolean {
+        if (!accessibility.isTouchExplorationEnabled) return super.dispatchHoverEvent(e)
+        val now = if (e.actionMasked == MotionEvent.ACTION_HOVER_EXIT) -1 else placed.indexOf(keyAt(e.x, e.y))
+        if (now != hovered) {
+            if (hovered >= 0) announce(hovered, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT)
+            hovered = now
+            if (now >= 0) announce(now, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER)
+        }
+        return true
+    }
+
+    private fun announce(id: Int, type: Int) {
+        val p = placed.getOrNull(id) ?: return
+        if (!accessibility.isEnabled) return
+        @Suppress("DEPRECATION") // The replacement constructor needs Android 11.
+        val event = AccessibilityEvent.obtain(type)
+        event.setSource(this, id)
+        event.className = "android.widget.Button"
+        event.packageName = context.packageName
+        event.contentDescription = describe(p.key)
+        parent?.requestSendAccessibilityEvent(this, event)
+    }
+
+    private val nodes = object : AccessibilityNodeProvider() {
+        private var focused = -1
+
+        @Suppress("DEPRECATION")
+        override fun createAccessibilityNodeInfo(id: Int): AccessibilityNodeInfo? {
+            if (id == HOST_VIEW_ID) {
+                val node = AccessibilityNodeInfo.obtain(this@KeyboardView)
+                onInitializeAccessibilityNodeInfo(node)
+                placed.indices.forEach { node.addChild(this@KeyboardView, it) }
+                return node
+            }
+            val p = placed.getOrNull(id) ?: return null
+            val node = AccessibilityNodeInfo.obtain(this@KeyboardView, id)
+            node.className = "android.widget.Button"
+            node.packageName = context.packageName
+            node.contentDescription = describe(p.key)
+            node.setParent(this@KeyboardView)
+            val box = Rect().also { p.box.round(it) }
+            node.setBoundsInParent(box)
+            val at = IntArray(2).also { getLocationOnScreen(it) }
+            box.offset(at[0], at[1])
+            node.setBoundsInScreen(box)
+            node.isEnabled = true
+            node.isVisibleToUser = isShown
+            node.isClickable = true
+            node.isFocusable = true
+            node.isAccessibilityFocused = focused == id
+            node.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
+            node.addAction(if (focused == id) AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS else AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS)
+            return node
+        }
+
+        override fun performAction(id: Int, action: Int, args: Bundle?): Boolean {
+            if (id == HOST_VIEW_ID) return performAccessibilityAction(action, args)
+            val p = placed.getOrNull(id) ?: return false
+            when (action) {
+                AccessibilityNodeInfo.ACTION_CLICK -> {
+                    announce(id, AccessibilityEvent.TYPE_VIEW_CLICKED)
+                    listener.onKey(p.key.action)
+                }
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> {
+                    focused = id
+                    announce(id, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
+                }
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> {
+                    focused = -1
+                    announce(id, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
+                }
+                else -> return false
+            }
+            return true
+        }
+    }
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = nodes
+
+    companion object {
+        /** How long to hold a key for its choices, and Backspace before it repeats (ms). */
+        const val HOLD = 350L
+        const val REPEAT_AFTER = 400L
+        const val REPEAT = 50L
+
+        /** How far the finger slides on the space bar for one letter (dp). */
+        const val SLIDE = 12f
+    }
+}

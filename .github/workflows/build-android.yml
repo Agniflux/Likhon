@@ -1,0 +1,117 @@
+# Builds the Likhon Android test APK and types on it in emulators. Runs on every push to the Android branch, or by hand
+# once this file is on main. Nothing is published: the APK is an artifact of the run (Android/README.md).
+name: Build Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/android-keyboard"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Engine tests
+        run: cargo test --locked -p likhon-engine -p likhon-store -p likhon-ffi -p likhon-jni
+        working-directory: Source
+      - name: UniJoy must not be in the source
+        run: node Source/scripts/check-unijoy-excluded.mjs && node Source/scripts/check-unijoy-excluded.mjs Android
+      - name: Keyboard tests that need no phone
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          bash Android/build-android.sh --test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keyboard-drawings
+          path: |
+            Android/app/build/keyboard-pictures
+            Android/app/build/reports/tests
+
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK and NDK
+        run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          ndk="$(sed -n 's/^ *ndkVersion = "\(.*\)"/\1/p' Android/app/build.gradle.kts)"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;$ndk" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+      # Without the owner's secrets each run signs with a debug key made on this machine.
+      - name: The owner's key, if there is one
+        env:
+          KEYSTORE: ${{ secrets.LIKHON_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/likhon.keystore"
+            echo "LIKHON_KEYSTORE=$RUNNER_TEMP/likhon.keystore" >> "$GITHUB_ENV"
+          fi
+      - name: Build and check the APK
+        env:
+          LIKHON_BUILD: ${{ github.run_number }}
+          LIKHON_KEYSTORE_PASSWORD: ${{ secrets.LIKHON_ANDROID_KEYSTORE_PASSWORD }}
+          LIKHON_KEY_ALIAS: ${{ secrets.LIKHON_ANDROID_KEY_ALIAS }}
+          LIKHON_KEY_PASSWORD: ${{ secrets.LIKHON_ANDROID_KEY_PASSWORD }}
+        run: |
+          bash Android/build-android.sh
+          Android/gradlew -p Android :app:assembleTrialAndroidTest :app:lintTrial
+          mkdir -p tests && cp Android/app/build/outputs/apk/androidTest/trial/*.apk tests/tests.apk
+          cp Product/Android/*.apk tests/app.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: likhon-android-test
+          path: Product/Android/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-apks
+          path: tests/
+          retention-days: 3
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: api26-phone, image: "system-images;android-26;google_apis;x86_64", device: pixel_2 }
+          # The newest Android, with 16 KB memory pages.
+          - { name: api37-phone, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_6 }
+          - { name: api37-tablet, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_tablet }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: emulator-apks
+          path: tests
+      - name: Allow hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Type on the real keyboard
+        run: bash Android/scripts/emulator-tests.sh "${{ matrix.image }}" "${{ matrix.device }}" tests/app.apk tests/tests.apk out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-${{ matrix.name }}
+          path: out/
