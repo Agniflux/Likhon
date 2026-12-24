@@ -94,7 +94,14 @@ for test in json.load(open(raw + "/manifest.json")) if os.path.exists(raw + "/ma
         if a["exportedFileName"].endswith(".png") and " " not in name:
             shutil.copy(raw + "/" + a["exportedFileName"], f"{out}/{name}.png")
 PY
-  grep -q "TEST EXECUTE SUCCEEDED" "$dir/test-output.txt"
+  if grep -q "TEST EXECUTE SUCCEEDED" "$dir/test-output.txt"; then return 0; fi
+  # Why: the simulator's crash reports, and what iOS itself said about the keyboard's process.
+  mkdir -p "$dir/crashes"
+  find "$HOME/Library/Logs/DiagnosticReports" -name "Likhon*" -exec cp {} "$dir/crashes/" \; 2>/dev/null || true
+  ls "$dir/crashes"
+  sim 120 spawn "$id" log show --last 40m --style compact --predicate \
+    'eventMessage CONTAINS "app.likhon.keyboard.extension" OR (process == "LikhonKeyboard" AND messageType >= 16)' > "$dir/system-log.txt" 2>/dev/null || true
+  return 1
 }
 
 run_tests() {
@@ -118,7 +125,7 @@ run_tests() {
   [ -n "$id" ] || return 1
   if [ -n "${LIKHON_ONLY:-}" ]; then
     local only=() one; for one in $LIKHON_ONLY; do only+=("$t/$one"); done
-    round only "$id" "${only[@]}" || status=1
+    round only "$id" "${only[@]}" ${LIKHON_REPEAT:+-test-iterations "$LIKHON_REPEAT"} || status=1
   else
     # A new simulator is so slow at first that Apple's test tool gives up on it. This pass only warms it up; its result
     # does not count, and the same test runs again below.
