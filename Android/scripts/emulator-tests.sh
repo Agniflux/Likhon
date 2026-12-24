@@ -20,28 +20,36 @@ mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$manager/avdmanager" create avd --force --name likhon --package "$image" --device "$device"
 printf 'hw.keyboard=no\nhw.ramSize=4096\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/likhon.avd/config.ini"
 
-"$sdk/emulator/emulator" -avd likhon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > "$out/emulator.txt" 2>&1 &
+"$sdk/emulator/emulator" -avd likhon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -gpu swiftshader_indirect > "$out/emulator.txt" 2>&1 &
 emulator=$!
 trap '"$adb" emu kill > /dev/null 2>&1 || true' EXIT
-for _ in $(seq 300); do
+"$adb" wait-for-device logcat -b main,system,crash > "$out/boot-log.txt" 2>&1 &
+
+# Started, unlocked (apps can only read their own files after that), and the same system for 30 seconds: new Android
+# images restart their system once soon after they say they have started.
+state() {
+  [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] || return 0
+  "$adb" shell dumpsys user 2> /dev/null | grep RUNNING_UNLOCKED > /dev/null || return 0
+  "$adb" shell settings get global device_name > /dev/null 2>&1 || return 0
+  "$adb" shell pidof system_server 2> /dev/null | tr -d '\r'
+}
+last="" steady=0
+for _ in $(seq 180); do
   kill -0 "$emulator" 2> /dev/null || { echo "the emulator stopped" >&2; tail -20 "$out/emulator.txt"; exit 1; }
-  [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
-  sleep 2
+  now="$(state || true)"
+  if [ -n "$now" ] && [ "$now" = "$last" ]; then steady=$((steady + 1)); else steady=0; fi
+  [ "$now" = "$last" ] || echo "system process: ${now:-not ready}"
+  last="$now"
+  [ "$steady" -ge 10 ] && break
+  sleep 3
 done
-[ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] || { echo "the emulator did not start" >&2; tail -50 "$out/emulator.txt"; exit 1; }
-# The phone has started, but apps can only read their own files once it is unlocked.
-for _ in $(seq 60); do
-  if "$adb" shell dumpsys user 2> /dev/null | grep RUNNING_UNLOCKED > /dev/null; then break; fi
-  sleep 2
-done
-sleep 10
+[ "$steady" -ge 10 ] || { echo "the emulator did not settle" >&2; tail -20 "$out/emulator.txt"; grep -E "FATAL|WATCHDOG|Watchdog" "$out/boot-log.txt" | tail -20; exit 1; }
 echo "Android $("$adb" shell getprop ro.build.version.release | tr -d '\r'), API $("$adb" shell getprop ro.build.version.sdk | tr -d '\r'), memory pages of $("$adb" shell getconf PAGE_SIZE | tr -d '\r') bytes"
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do "$adb" shell settings put global "$s" 0; done
 "$adb" shell settings put secure show_ime_with_hard_keyboard 1
 
 "$adb" install -r "$app"
 "$adb" install -r "$tests"
-"$adb" logcat -c || true
 "$adb" shell am instrument -w -r app.likhon.keyboard.test.test/androidx.test.runner.AndroidJUnitRunner | tee "$out/tests.txt" | grep -E "^INSTRUMENTATION_STATUS: (test|stack)=|^INSTRUMENTATION_CODE|^OK|^Tests run|^FAILURES|waited for" || true
 "$adb" pull /sdcard/Android/data/app.likhon.keyboard.test/files/screenshots "$out/" || true
 "$adb" logcat -d > "$out/logcat.txt" || true

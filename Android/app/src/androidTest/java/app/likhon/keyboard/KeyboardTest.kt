@@ -264,7 +264,7 @@ class KeyboardTest {
 
     @Test fun nothingIsTypedBeforeTheAgreement() {
         field()
-        main { settings.store.edit().clear().commit() }
+        main { settings.store.edit().remove(Settings.AGREEMENT).commit() }
         val gate = device.wait(Until.findObject(By.text(app.getString(R.string.gate_open)).pkg(app.packageName)), 10_000)
         assertNotNull("the way to the agreement", gate)
         main { LikhonService.current!!.onKey(Action.Type("a")) }
