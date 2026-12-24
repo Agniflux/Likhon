@@ -93,7 +93,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double(app.descendants(matching: .any)["memory"].firstMatch.value as? String ?? "") ?? -1
+        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")

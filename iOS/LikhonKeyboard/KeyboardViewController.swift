@@ -191,8 +191,7 @@ final class KeyboardViewController: UIInputViewController {
             view.setNeedsLayout()
         }
         #if DEBUG
-        strip.accessibilityIdentifier = "memory"
-        strip.accessibilityValue = String(format: "%.1f", Self.megabytes())
+        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
         #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
     }

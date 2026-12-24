@@ -13,7 +13,7 @@ final class StripView: UIView {
     private let scroll = UIScrollView()
     private let stack = UIStackView()
     private let title = UILabel()
-    private let gear = UIButton(type: .custom)
+    let gear = UIButton(type: .custom)
     private var words: [String] = []
     private var selected = 0
 
