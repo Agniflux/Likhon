@@ -3,7 +3,7 @@
 A setup app and a keyboard extension in Swift, around the same Rust typing engine as every other Likhon
 (`Source/crates/likhon-ffi`). One `.ipa` serves both devices, from iOS and iPadOS 16.
 
-**Status: test builds only. Not tested on a real device.** It has been tested in Apple's simulators (see
+**Status: test builds only. One real iPhone so far, and only a first look.** It has been tested in Apple's simulators (see
 [Tested and not tested](#tested-and-not-tested)). The `.ipa` is unsigned: it cannot be installed as it is.
 
 | File | What |
@@ -54,7 +54,9 @@ screenshots are on the run's page under Artifacts.
 
 ## Try it on a real device (sideloading)
 
-A tester signs the `.ipa` with their own Apple ID, using a sideloading tool on a computer. With a free Apple ID it
+A tester signs the `.ipa` with their own Apple ID, using a sideloading tool on a computer. In Sideloadly the signing mode must
+be "Apple ID Sideload", and "Remove App Extensions" must stay off, or the keyboard is missing. An Apple ID with security
+keys cannot sign there; use one with a trusted phone number. With a free Apple ID it
 runs for about 7 days and then has to be signed again. The tool gives the app and the keyboard new ids; both must be
 signed. After installing: Settings, General, VPN & Device Management, trust your own Apple ID; then follow the steps in the
 app. With a Mac, opening `Likhon.xcodeproj`, choosing your team on both targets and pressing Run does the same.
@@ -98,7 +100,9 @@ This is a list to check, not legal advice.
 
 ## Tested and not tested
 
-**Nobody has tried Likhon on a real iPhone or iPad yet.** Everything below ran in Apple's simulators or on Linux.
+**One real device so far:** on 2026-12-24 the owner installed it on an iPhone 15 Pro (iOS 27.4 beta) with Sideloadly and
+reported that it works. Which apps and functions were tried is not recorded yet. Everything else below ran in Apple's
+simulators or on Linux.
 
 Tested by `run-core-tests.sh` (Linux): every key of every layout, and the typing rules against the real engine and
 dictionary, on a stand-in for a text field.
@@ -119,7 +123,7 @@ no permissions, no network calls in the keyboard, no UniJoy.
 
 Not tested:
 
-- any real device: feel, speed, heat, memory limits, and installing a signed `.ipa`;
+- on real devices: any iPad, any other iPhone, and in detail: speed, heat, memory limits, other apps;
 - iOS 16, 17 and versions other than those above; iPhones with a home button, small and very large screens;
 - a device with a home button: its number pad is the one tested on the iPad;
 - the small floating keyboard and Split View on an iPad: the simulator could not be made to float the keyboard;
