@@ -19,7 +19,7 @@ import android.view.inputmethod.InputConnection
  * and only when the word is no longer right before the cursor did someone move it. The word then ends as it stands, and
  * nothing is typed twice.
  *
- * Main thread only. Holds one word in memory and writes nothing anywhere.
+ * Main thread only. Holds the word being typed and the last few before it in memory, and writes nothing anywhere.
  */
 class Typing(
     private var engine: Engine,
@@ -53,6 +53,17 @@ class Typing(
 
     val typing get() = word.isNotEmpty()
 
+    /**
+     * A change just sent to the text box, with the end of the text before and after it. Kept in memory for a second: an app
+     * that starts its text box anew loses what is typed in that moment, and then it is done again.
+     */
+    private class Change(val before: String, val removed: String, var commit: String, var word: String, val after: String, val at: Long)
+
+    private val changes = ArrayDeque<Change>()
+
+    /** The end of the text before the cursor, as it will be. Null: not known, ask the app. */
+    private var tail: String? = null
+
     /** What the app told while a step was being done, and how many steps are open. */
     private val told = ArrayDeque<() -> Unit>()
     private var steps = 0
@@ -79,6 +90,7 @@ class Typing(
     }
 
     private fun started(selectionStart: Int, selectionEnd: Int, private: Boolean) {
+        elsewhere()
         forget()
         expected.clear()
         start = selectionStart
@@ -94,6 +106,7 @@ class Typing(
 
     private fun restarted(selectionStart: Int, selectionEnd: Int, private: Boolean) {
         val ic = connection()
+        if (ic != null && private == this.private && selectionStart == selectionEnd && doneAgain(ic)) return
         if (!typing || ic == null || private != this.private || selectionStart != selectionEnd || !wordIsThere(ic, unknown = false)) {
             return started(selectionStart, selectionEnd, private)
         }
@@ -137,6 +150,10 @@ class Typing(
     private fun finishNow() {
         if (!typing) return
         connection()?.finishComposingText()
+        changes.lastOrNull()?.let {
+            it.commit += it.word
+            it.word = ""
+        }
         forget()
     }
 
@@ -227,9 +244,11 @@ class Typing(
         }
         if (start != end) {
             val at = minOf(start, end)
+            elsewhere()
             ic.commitText("", 1)
             return moveTo(at)
         }
+        elsewhere()
         val before = ic.getTextBeforeCursor(CONTEXT, 0)
         if (before.isNullOrEmpty()) {
             // Nothing known before the cursor: the app decides (a terminal, or the start of the text).
@@ -248,6 +267,7 @@ class Typing(
     private fun moveCursorNow(letters: Int) {
         val ic = connection() ?: return
         finish()
+        elsewhere()
         val right = letters > 0
         val from = cursor(ic) ?: if (right) maxOf(start, end) else minOf(start, end)
         val text = if (right) ic.getTextAfterCursor(CONTEXT, 0) else ic.getTextBeforeCursor(CONTEXT, 0)
@@ -291,6 +311,7 @@ class Typing(
         if (newStart == start && newEnd == end) return
         if (typing && stillTyping(composingStart, composingEnd, newStart)) return
         val known = start >= 0
+        elsewhere()
         expected.clear()
         start = newStart
         end = newEnd
@@ -353,6 +374,7 @@ class Typing(
         val had = typing
         var at = if (had) wordStart else minOf(start, end)
         val known = at >= 0
+        remember(ic, word, step.commit, step.preedit)
         ic.beginBatchEdit()
         if (step.commit.isNotEmpty()) {
             ic.commitText(step.commit, 1)
@@ -376,9 +398,59 @@ class Typing(
 
     private fun insert(text: String) {
         val ic = connection() ?: return
+        remember(ic, "", text, "")
         ic.commitText(text, 1)
         val at = minOf(start, end)
         if (at >= 0) moveTo(at + text.length)
+    }
+
+    /** The cursor is in another place now, or something was deleted: nothing before this is done again. */
+    private fun elsewhere() {
+        changes.clear()
+        tail = null
+    }
+
+    private fun remember(ic: InputConnection, removed: String, commit: String, word: String) {
+        if (removed.isEmpty() && start != end) return elsewhere()
+        val before = tail ?: ic.getTextBeforeCursor(TAIL, 0)?.toString()
+        if (before == null || !before.endsWith(removed)) return elsewhere()
+        val after = (before.removeSuffix(removed) + commit + word).takeLast(TAIL)
+        val now = SystemClock.uptimeMillis()
+        while (changes.isNotEmpty() && changes.first().at < now - LATE) changes.removeFirst()
+        changes.addLast(Change(before, removed, commit, word, after, now))
+        tail = after
+    }
+
+    /** After the text box started anew: what it lost is typed again. False when it has everything, or is a different text. */
+    private fun doneAgain(ic: InputConnection): Boolean {
+        val last = changes.lastOrNull()?.takeIf { it.at >= SystemClock.uptimeMillis() - LATE && it.word == word } ?: return false
+        val text = ic.getTextBeforeCursor(TAIL, 0)?.toString() ?: return false
+        fun isAt(end: String) = if (end.isEmpty()) text.isEmpty() else text.endsWith(end)
+        if (isAt(last.after)) return false
+        val lost = changes.indexOfLast { isAt(it.before) }
+        if (lost < 0) return false
+        val first = changes[lost]
+        val commit = changes.drop(lost).joinToString("") { it.commit }
+        // The missing text stands right after the cursor: nothing was lost, the cursor was moved back over it.
+        val missing = (commit + word).removePrefix(first.removed)
+        if (missing.isEmpty() || ic.getTextAfterCursor(missing.length, 0)?.startsWith(missing) != false) return false
+        ic.beginBatchEdit()
+        ic.finishComposingText()
+        if (first.removed.isNotEmpty()) ic.deleteSurroundingText(first.removed.length, 0)
+        if (commit.isNotEmpty()) ic.commitText(commit, 1)
+        if (word.isNotEmpty()) ic.setComposingText(underlined(word), 1)
+        ic.endBatchEdit()
+        // It keeps the time of the first one: a text box that refuses it is not asked for ever.
+        changes.clear()
+        changes.addLast(Change(first.before, first.removed, commit, word, last.after, first.at))
+        expected.clear()
+        val at = cursor(ic)
+        if (at != null) place(at) else {
+            start = -1
+            end = -1
+            wordStart = -1
+        }
+        return true
     }
 
     private fun moveTo(at: Int) {
@@ -420,6 +492,9 @@ class Typing(
 
     private companion object {
         const val CONTEXT = 64
+        
+        /** Longer than any word being typed. */
+        const val TAIL = 100
 
         /** An answer from the text box that takes longer than this (ms) is not waited for. */
         const val LATE = 1000

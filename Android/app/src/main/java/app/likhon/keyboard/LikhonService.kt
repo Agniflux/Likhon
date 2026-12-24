@@ -36,6 +36,9 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
     /** English for this field only (a password, an address), without changing what the person last chose. */
     private var english = false
     private var privateField = false
+
+    /** The field is one that starts in English. */
+    private var latinField = false
     private var shown: BoardState? = null
 
     /** The dictionary and the person's words are open. */
@@ -167,10 +170,13 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (!restarting) {
+        // A web page names its field only once it is tapped: that comes as the same field started anew.
+        val latin = wantsLatin(info)
+        if (!restarting || latin != latinField) {
+            latinField = latin
             page = if (isNumber(info)) Page.NUMBERS else Page.LETTERS
             shift = Shift.OFF
-            val wanted = settings.english || wantsLatin(info)
+            val wanted = settings.english || latin
             if (wanted != english) {
                 english = wanted
                 typing.use(english, boards.fixed(settings.layout))

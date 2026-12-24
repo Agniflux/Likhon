@@ -168,11 +168,10 @@ class KeyboardTest {
     @Test fun typesInWebPages() {
         for (kind in listOf("textarea", "rich")) {
             val mark = open { putExtra("web", kind) }
-            val line = device.wait(Until.findObject(By.desc("web")), 20_000) ?: throw AssertionError("no web page")
-            until("the web page", seen = { line.text.orEmpty() }) { line.text == "||" }
+            until("the web page") { device.findObject(By.desc("web"))?.text == "||" }
             SystemClock.sleep(1500)
             // The page starts right under the line that shows its text.
-            tap(Point(device.displayWidth / 2, line.visibleBounds.bottom + (60 * app.resources.displayMetrics.density).toInt()))
+            tap(Point(device.displayWidth / 2, device.findObject(By.desc("web")).visibleBounds.bottom + (60 * app.resources.displayMetrics.density).toInt()))
             waitForField(mark)
             fun page() = device.findObject(By.desc("web"))?.text.orEmpty()
             type("ami ")

@@ -37,6 +37,9 @@ enum class Habit {
 
     /** The same, starting the input anew each time. */
     RESTARTS_AT_ONCE,
+
+    /** Starts anew after every change, and what is typed before the keyboard knows of it is lost. */
+    RESTARTS_AND_LOSES,
 }
 
 /** A text box in another app: Android's own editing code, whose answers arrive when [answer] is called. */
@@ -56,15 +59,16 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
 
     val connection = object : BaseInputConnection(View(RuntimeEnvironment.getApplication()), true) {
         override fun getEditable() = text
-        override fun beginBatchEdit(): Boolean = true.also { depth++ }
-        override fun endBatchEdit(): Boolean = true.also { if (--depth == 0) report() }
-        override fun commitText(t: CharSequence, at: Int) = super.commitText(t, at).also { report() }
-        override fun setComposingText(t: CharSequence, at: Int) = super.setComposingText(t, at).also { report() }
-        override fun setComposingRegion(a: Int, b: Int) = super.setComposingRegion(a, b).also { report() }
-        override fun finishComposingText() = super.finishComposingText().also { report() }
-        override fun deleteSurroundingText(b: Int, a: Int) = super.deleteSurroundingText(b, a).also { report() }
-        override fun setSelection(a: Int, b: Int) = super.setSelection(a, b).also { report() }
-        override fun getExtractedText(r: ExtractedTextRequest?, f: Int) = if (!tellsText) null else ExtractedText().also {
+        override fun beginBatchEdit(): Boolean = true.also { if (depth == 0) deafStep = deaf; depth++ }
+        override fun endBatchEdit(): Boolean = true.also { if (--depth == 0) { deafStep = false; report() } }
+        override fun commitText(t: CharSequence, at: Int) = if (deaf || deafStep) true else super.commitText(t, at).also { report() }
+        override fun setComposingText(t: CharSequence, at: Int) = if (deaf || deafStep) true else super.setComposingText(t, at).also { report() }
+        override fun setComposingRegion(a: Int, b: Int) = if (deaf || deafStep) true else super.setComposingRegion(a, b).also { report() }
+        override fun finishComposingText() = if (deaf || deafStep) true else super.finishComposingText().also { report() }
+        override fun deleteSurroundingText(b: Int, a: Int) = if (deaf || deafStep) true else super.deleteSurroundingText(b, a).also { report() }
+        override fun setSelection(a: Int, b: Int) = if (deaf || deafStep) true else super.setSelection(a, b).also { report() }
+        override fun getTextBeforeCursor(n: Int, f: Int) = if (deaf || deafStep) null else super.getTextBeforeCursor(n, f)
+        override fun getExtractedText(r: ExtractedTextRequest?, f: Int) = if (!tellsText || deaf || deafStep) null else ExtractedText().also {
             it.text = text
             it.selectionStart = Selection.getSelectionStart(text)
             it.selectionEnd = Selection.getSelectionEnd(text)
@@ -72,11 +76,16 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
         override fun sendKeyEvent(e: KeyEvent) = true.also { keysSent++ }
     }
 
+    private val restarts get() = habit == Habit.RESTARTS || habit == Habit.RESTARTS_AT_ONCE || habit == Habit.RESTARTS_AND_LOSES
+
+    /** The keyboard still talks to the text box as it was before it started anew: nobody listens. */
+    private val deaf get() = habit == Habit.RESTARTS_AND_LOSES && answers.isNotEmpty() && depth == 0
+    private var deafStep = false
     private val composing get() = BaseInputConnection.getComposingSpanStart(text)
 
     private fun report() {
         if (depth > 0) return
-        if ((habit == Habit.RESTARTS || habit == Habit.RESTARTS_AT_ONCE) && last.start == Selection.getSelectionStart(text) && last.end == Selection.getSelectionEnd(text)) return
+        if (restarts && last.start == Selection.getSelectionStart(text) && last.end == Selection.getSelectionEnd(text)) return
         val now = Told(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), composing, BaseInputConnection.getComposingSpanEnd(text))
         if (now == last) return
         val old = last
@@ -102,7 +111,7 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
         while (left-- > 0 && answers.isNotEmpty()) {
             val a = answers.removeFirst()
             if (dropsUnderline) BaseInputConnection.removeComposingSpans(text)
-            if (habit == Habit.RESTARTS || habit == Habit.RESTARTS_AT_ONCE) {
+            if (restarts) {
                 // The app's own editing code forgets the underline when it starts anew.
                 BaseInputConnection.removeComposingSpans(text)
                 typing.restart(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), false)

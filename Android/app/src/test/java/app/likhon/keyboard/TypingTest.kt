@@ -76,13 +76,27 @@ class TypingTest {
         }
         for (habit in Habit.entries) for (seed in 0 until 120) {
             val r = Random(seed)
-            val keys = String(CharArray(30) { "amibngldeshkrtoOTU  <.,/"[r.nextInt(24)] })
+            // A deletion with no word being typed cannot be told apart from one the app refused.
+            val some = if (habit == Habit.RESTARTS_AND_LOSES) "amibngldeshkrtoOTU  .,/" else "amibngldeshkrtoOTU  <.,/"
+            val keys = String(CharArray(30) { some[r.nextInt(some.length)] })
             val late = Bench(box = Box(habit = habit, tellsText = seed % 2 == 0), wait = true, dictionary = false)
             for (k in keys) {
                 late.type("$k")
                 late.answer(r.nextInt(4))
             }
             assertEquals("$habit $seed: $keys", Bench(dictionary = false).type(keys).text, late.answer().text)
+        }
+    }
+
+    @Test fun `English is not lost either when the app starts anew`() {
+        for (seed in 0 until 60) {
+            val r = Random(seed)
+            val late = Bench("english", box = Box(habit = Habit.RESTARTS_AND_LOSES), wait = true)
+            for (k in "Hello there, ok 12 ") {
+                late.type("$k")
+                late.answer(r.nextInt(3))
+            }
+            assertEquals("Hello there, ok 12 ", late.answer().text)
         }
     }
 
@@ -268,5 +282,14 @@ class TypingTest {
         b.type("i ")
         assertEquals("আমি ", b.text)
         assertTrue(b.type("bangla").rows.size > 1)
+    }
+
+    @Test fun `going back over the last word does not type it again`() {
+        // The app starts anew at every move: what stands after the cursor is not lost.
+        for (at in 0..9) {
+            val b = Bench(box = Box(habit = Habit.RESTARTS)).type("ami bangla").tap(at)
+            assertEquals("$at", "আমি বাংলা", b.text)
+            assertEquals("$at", "আমি বাংলা".let { it.take(at) + "ক" + it.drop(at) }, b.type("k").text)
+        }
     }
 }
