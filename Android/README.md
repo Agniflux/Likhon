@@ -82,7 +82,7 @@ session, and never put in git, chat or email. Whoever has it can publish as Likh
 | --- | --- |
 | `cargo test -p likhon-jni` | The Rust layer, with the shipped dictionary |
 | `app/src/test` (no phone needed) | The real engine typing into a text box that answers late; every key of every layout; touches; drawings of the keyboard in `app/build/keyboard-pictures` |
-| `app/src/androidTest` (emulators in GitHub Actions) | Injected touches on the real keyboard, typing into another app's text box: Android 8 (API 26) and Android 16 (API 36) on a phone, and Android 16 with 16 KB pages on a tablet |
+| `app/src/androidTest` (emulators in GitHub Actions) | Injected touches on the real keyboard, typing into another app's text box, web pages, an app that restarts its text box after every letter, and Likhon's own box: Android 8 (API 26) and Android 16 (API 36) on a phone, and Android 16 with 16 KB pages on a tablet |
 
 **Not tested: Android 17 (API 37), the newest.** Its emulator images crash by themselves on GitHub's machines, before Likhon
 is installed: the system stops (`hasReadColorBufferDma`) whenever it reads a picture of the screen. Tried in December 2026
