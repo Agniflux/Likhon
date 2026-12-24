@@ -27,6 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Fingers on the real keyboard, typing into a text box of another process. */
 @RunWith(AndroidJUnit4::class)
@@ -186,16 +187,24 @@ class KeyboardTest {
         SystemClock.sleep(500)
         expect("আমি বাংলা")
         assertFalse(main { LikhonService.current!!.typing.typing })
-        // A tap in the text box while a word is being typed.
-        type("k")
-        until("the letter") { "ক" in boxText() }
-        val with = boxText()
-        val box = device.findObject(By.desc("box")).visibleBounds
-        tap(Point(box.left + 20, box.centerY()))
-        SystemClock.sleep(700)
-        expect(with)
-        type("m ")
-        until("the second letter") { boxText().length == with.length + 2 }
+        // Taps in the text box while a word is being typed, several times: this is where a slow app could upset the keyboard.
+        val touched = AtomicInteger()
+        main { view().keyboard.setOnTouchListener { _, e -> false.also { if (e.actionMasked == MotionEvent.ACTION_DOWN) touched.incrementAndGet() } } }
+        fun state() = "\"${boxText()}\", $touched touches reached the keys, connected: ${main { LikhonService.current?.currentInputConnection != null }}"
+        repeat(6) { round ->
+            val before = boxText().length
+            type("k")
+            until("the letter, round $round", 10_000, ::state) { boxText().length == before + 1 }
+            val with = boxText()
+            val box = device.findObject(By.desc("box")).visibleBounds
+            tap(Point(if (round % 2 == 0) box.left + 20 else box.right - 20, box.centerY()))
+            SystemClock.sleep(500)
+            // Android may slide the keyboard in again when the text box is tapped.
+            settle()
+            expect(with)
+            type("m ")
+            until("the second letter, round $round", 10_000, ::state) { boxText().length == with.length + 2 }
+        }
     }
 
     /** Slides on the space bar by [letters]. */
