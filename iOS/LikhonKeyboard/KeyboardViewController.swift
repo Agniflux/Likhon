@@ -62,6 +62,9 @@ final class KeyboardViewController: UIInputViewController {
     private enum Shift { case off, once, locked }
     /// What is on screen now, to rebuild the keys only when something about them changed.
     private var shown: (LayoutRequest, KeyboardMetrics, Shift, UIReturnKeyType)?
+    /// The keys' own height. Never taken from the view's: iOS sizes the view by what is in it, and would add to it at
+    /// every pass.
+    private var keysHeight: CGFloat = 0
     /// The kind of field the page and language were last chosen for.
     private var fieldKind: String?
 
@@ -90,13 +93,22 @@ final class KeyboardViewController: UIInputViewController {
         nextKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         view.addSubview(keys)
         view.addSubview(strip)
-        let h = view.heightAnchor.constraint(equalToConstant: 260)
+        var h = view.heightAnchor.constraint(equalToConstant: 260)
         h.priority = UILayoutPriority(999)
         #if DEBUG  // EXPERIMENT: which way of asking for a height survives a rotation
-        variant = Shared.store.integer(forKey: "heightVariant") % 5
-        if variant == 1 || variant == 2 { (view as? UIInputView)?.allowsSelfSizing = true }
-        if variant == 2 { view.translatesAutoresizingMaskIntoConstraints = false }
-        if variant == 3 { h.priority = .required }
+        variant = Shared.store.integer(forKey: "heightVariant") % 3
+        if variant == 1 {  // the height comes from a view pinned to all four edges
+            h.isActive = false
+            let plate = UIView()
+            plate.isUserInteractionEnabled = false
+            plate.translatesAutoresizingMaskIntoConstraints = false
+            view.insertSubview(plate, at: 0)
+            NSLayoutConstraint.activate([plate.topAnchor.constraint(equalTo: view.topAnchor), plate.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                                         plate.leadingAnchor.constraint(equalTo: view.leadingAnchor), plate.trailingAnchor.constraint(equalTo: view.trailingAnchor)])
+            h = plate.heightAnchor.constraint(equalToConstant: 260)
+            h.priority = UILayoutPriority(999)
+        }
+        if variant == 2 { (view as? UIInputView)?.allowsSelfSizing = true }
         let press = UILongPressGestureRecognizer(target: self, action: #selector(nextVariant(_:)))
         press.minimumPressDuration = 1.2
         strip.gear.addGestureRecognizer(press)
@@ -108,21 +120,13 @@ final class KeyboardViewController: UIInputViewController {
     #if DEBUG
     private var variant = 0
     @objc private func nextVariant(_ g: UILongPressGestureRecognizer) {
-        if g.state == .began { Shared.store.set((variant + 1) % 5, forKey: "heightVariant") }
+        if g.state == .began { Shared.store.set((variant + 1) % 3, forKey: "heightVariant") }
     }
-    override func viewWillTransition(to size: CGSize, with c: UIViewControllerTransitionCoordinator) {
-        super.viewWillTransition(to: size, with: c)
-        print("transition", size)
-        if variant == 4 {
-            height?.isActive = false
-            c.animate(alongsideTransition: nil) { [weak self] _ in self?.height?.isActive = true; self?.view.setNeedsLayout() }
-        }
-    }
+    private var seen: [String] = []
     private func diagnosis() -> String {
         var s = "v\(variant) want \(height?.constant ?? -1) \(type(of: view!)) tamic \(view.translatesAutoresizingMaskIntoConstraints)"
-        var v: UIView? = view
-        while let x = v { s += " | \(type(of: x)) \(x.frame) \(x.autoresizingMask.rawValue)"; v = x.superview }
-        return s + " || " + view.constraintsAffectingLayout(for: .vertical).map(\.description).joined(separator: " ; ")
+        s += " keys \(keys.frame) passes " + seen.suffix(40).joined(separator: " ")
+        return s
     }
     #endif
 
@@ -143,6 +147,10 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
+        #if DEBUG
+        let now = "\(Int(view.bounds.width))x\(Int(view.bounds.height))+\(Int(view.safeAreaInsets.bottom))"
+        if seen.last != now { seen.append(now) }
+        #endif
         refresh()
         // Clear of the notch and the rounded corners. Below, iOS keeps the gesture bar clear itself, outside this view;
         // its bottom inset must not count here, because it grows with the height asked for.
@@ -150,8 +158,8 @@ final class KeyboardViewController: UIInputViewController {
         let room = view.bounds.inset(by: UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: sides.right))
         guard let m = shown?.1 else { return }
         strip.frame = CGRect(x: room.minX, y: room.minY, width: room.width, height: m.stripHeight)
-        keys.frame = CGRect(x: room.minX, y: strip.frame.maxY, width: room.width, height: max(room.height - m.stripHeight, 0))
-        panel?.frame = room
+        keys.frame = CGRect(x: room.minX, y: strip.frame.maxY, width: room.width, height: keysHeight)
+        panel?.frame = CGRect(x: room.minX, y: 0, width: room.width, height: m.stripHeight + keysHeight)
     }
 
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
@@ -231,6 +239,7 @@ final class KeyboardViewController: UIInputViewController {
             } }
             keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
             let h = m.height(rows: layout.rows.count)
+            keysHeight = h - m.stripHeight
             if height?.constant != h { height?.constant = h }
             view.setNeedsLayout()
         }

@@ -286,19 +286,20 @@ final class KeyboardTests: XCTestCase {
 
     /// EXPERIMENT, not to be kept.
     func testHeightVariants() {
-        for v in 0..<5 {
+        continueAfterFailure = true
+        for _ in 0..<3 {
             open("view")
             let gear = app.buttons["strip-settings"].firstMatch
+            gear.press(forDuration: 2)  // the next launch takes the next variant
+            if app.buttons["settings-done"].exists { app.buttons["settings-done"].tap() }
+            type("ami ")
             print("PROBE upright \(key("q").frame) \(gear.value ?? "")")
             XCUIDevice.shared.orientation = .landscapeLeft
             sleep(4)
             print("PROBE sideways \(key("q").frame) \(gear.value ?? "")")
-            shot("variant\(v)-sideways")
             XCUIDevice.shared.orientation = .portrait
-            sleep(3)
-            print("PROBE upright again \(key("q").frame)")
-            gear.press(forDuration: 2)
-            if app.buttons["settings-done"].exists { app.buttons["settings-done"].tap() }
+            sleep(4)
+            print("PROBE upright again \(key("q").frame) \(gear.value ?? "")")
         }
         guard isPad else { return }
         let v = open("view")
