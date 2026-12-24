@@ -83,8 +83,8 @@
     "status": "needs review"
   },
   "know.settings": {
-    "en": "Settings for typing are on the keyboard: tap the gear at the top right.",
-    "bn": "লেখার সেটিংস কীবোর্ডেই আছে: ওপরে ডানে গিয়ারে চাপুন।",
+    "en": "Settings for typing are on the keyboard: tap the gear at the top left.",
+    "bn": "লেখার সেটিংস কীবোর্ডেই আছে: ওপরে বাঁয়ে গিয়ারে চাপুন।",
     "status": "needs review"
   },
   "know.private": {

@@ -1,6 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
 // not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// The row above the keys: suggestions while a word is typed, the layout's name otherwise, and the gear.
+// The row above the keys: the gear, then suggestions while a word is typed or the layout's name. The word Space types
+// stands in the middle, with the next two beside it; the rest scroll in.
 
 import UIKit
 
@@ -40,7 +41,8 @@ final class StripView: UIView {
         self.words = words
         self.selected = selected
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for (i, w) in words.enumerated() {
+        for (place, i) in Self.order(words.count, selected).enumerated() {
+            let w = words[i]
             let b = UIButton(type: .custom)
             b.setTitle(w, for: .normal)
             b.titleLabel?.font = .likhon(18)
@@ -54,7 +56,7 @@ final class StripView: UIView {
             b.accessibilityIdentifier = "suggestion-\(i)"
             b.addTarget(self, action: #selector(pick(_:)), for: .touchUpInside)
             stack.addArrangedSubview(b)
-            if i > 0 {
+            if place > 0 {
                 let line = UIView(frame: CGRect(x: -2.5, y: 9, width: 1, height: 16))
                 line.backgroundColor = Design.muted.withAlphaComponent(0.35)
                 line.isUserInteractionEnabled = false
@@ -65,14 +67,22 @@ final class StripView: UIView {
         setNeedsLayout()
     }
 
+    /// Which suggestion stands where: 3 words, the second chosen, gives [0, 1, 2]; the first chosen gives [1, 0, 2].
+    static func order(_ count: Int, _ selected: Int) -> [Int] {
+        guard count > 1, (0..<count).contains(selected) else { return Array(0..<count) }
+        var others = (0..<count).filter { $0 != selected }
+        others.insert(selected, at: 1)
+        return others
+    }
+
     @objc private func pick(_ b: UIButton) { onPick?(b.tag, words[b.tag]) }
     @objc private func openSettings() { onSettings?() }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        gear.frame = CGRect(x: bounds.width - 46, y: 0, width: 44, height: bounds.height)
-        title.frame = CGRect(x: 12, y: 0, width: bounds.width - 64, height: bounds.height)
-        scroll.frame = CGRect(x: 4, y: 3, width: bounds.width - 54, height: bounds.height - 6)
+        gear.frame = CGRect(x: 2, y: 0, width: 44, height: bounds.height)
+        title.frame = CGRect(x: 50, y: 0, width: bounds.width - 62, height: bounds.height)
+        scroll.frame = CGRect(x: 48, y: 3, width: bounds.width - 52, height: bounds.height - 6)
         // Three words share the bar, as people know it; a longer one takes the room it needs, and the rest scroll in.
         let third = (scroll.bounds.width - 8) / CGFloat(min(max(words.count, 1), bounds.width >= 600 ? 5 : 3))
         var width: CGFloat = 0

@@ -168,8 +168,8 @@ final class KeyboardTests: XCTestCase {
         key("page").tap(); key("3").tap(); key("page").tap(); expect(v, "আমি আমি ১২3", "Latin digits")
         key("language").tap()
         type("ok "); expect(v, "আমি আমি ১২3ok ", "English")
-        // A long press on e: the digit, the capital, then the accents.
-        key("a").press(forDuration: 0.9); expect(v, "আমি আমি ১২3ok A", "long press")
+        // A long press types the sign shown in the key's corner.
+        key("a").press(forDuration: 0.9); expect(v, "আমি আমি ১২3ok @", "long press")
         key("language").tap()
         app.buttons["strip-settings"].tap(); shot("settings"); app.buttons["settings-done"].tap()
     }

@@ -19,8 +19,8 @@ const box = {};
 vm.runInNewContext(fs.readFileSync(path.join(ref, 'design-v2/icons.js'), 'utf8'), box);
 
 const COLORS = ['bg', 'surface', 'surface2', 'ink', 'muted', 'line', 'accent', 'on', 'sel', 'red', 'green', 'greenSoft'];
-// The keyboard's own surfaces: the system keyboard's order of light and dark (ground, raised keys, darker function
-// keys), in Likhon's tokens. [use, light token, dark token]
+// The keyboard's own surfaces: keys that stand out from the ground, and function keys that
+// step back, in Likhon's tokens. [use, light token, dark token]
 const KEYS = {
   ground: ['Behind the keys', 'surface2', 'bg'],
   key: ['Letters, digits and signs', 'surface', 'line'],

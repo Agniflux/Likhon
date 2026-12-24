@@ -120,6 +120,9 @@ enum Layouts {
         "a": "àáâäãåæ", "c": "çć", "e": "èéêë", "i": "ìíîï", "n": "ñ", "o": "òóôöõøœ", "s": "śšß", "u": "ùúûü", "y": "ÿý", "z": "žź",
     ]
 
+    /// The sign each letter offers first when held, shown small in its corner.
+    private static let held: [Character: String] = Dictionary(uniqueKeysWithValues: zip("asdfghjklzxcvbnm", "@#$%&-+()*\"':;!?".map(String.init)))
+
     /// A letter: through the engine in Phonetic (where t and T are different letters), as it is in English.
     private static func letter(_ c: Character, _ r: LayoutRequest, digit d: Character? = nil) -> Key {
         let c2 = r.shift ? shift(c) : c, other = r.shift ? c : shift(c)
@@ -129,6 +132,9 @@ enum Layouts {
             let own = r.bangla && r.banglaDigits ? bangla[d]! : String(d)
             k.hint = own
             k.alternates.append(.init(label: own, action: .text(own)))
+        } else if let h = held[c].map({ r.bangla && $0 == "$" ? "৳" : $0 }) {
+            k.hint = h
+            k.alternates.append(.init(label: h, action: .text(h)))
         }
         k.alternates.append(.init(label: String(other), action: act(other)))
         if !r.bangla, let a = accents[c] {
@@ -263,12 +269,10 @@ enum Layouts {
         // The wide letter pages and Probhat have these keys in their own rows.
         let ownStops = r.page != .letters || r.wide || (isFixed && r.layout == .probhat)
         if !ownStops {
-            var k = sized(stop(r), 1.0 * s)
-            k.alternates.insert(.init(label: ",", action: .text(",")), at: 0)
-            k.hint = ","
-            right.append(k)
+            left.append(sized(comma(r), 0.9 * s))
+            right.append(sized(stop(r), 0.9 * s))
         }
-        right.append(r.wide && r.page == .letters ? special("hide", .hide, 1.3 * s) : special("enter", .enter, 2.0 * s))
+        right.append(r.wide && r.page == .letters ? special("hide", .hide, 1.3 * s) : special("enter", .enter, 1.7 * s))
         let taken = (left + right).reduce(0) { $0 + $1.width + $1.gap }
         return left + [special("space", .space, units - taken)] + right
     }

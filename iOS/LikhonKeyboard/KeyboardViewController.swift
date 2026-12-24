@@ -242,7 +242,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .text(let s): typist.text(s); released()
         case .space:
             if bangla { typist.key(" ") } else { typist.text(" ") }
-            if page != .letters && !numbers { page = .letters }  // as after a sign on the system keyboard
+            if page != .letters && !numbers { page = .letters }
             capitalize()
         case .enter: typist.text("\n"); capitalize()
         case .backspace: typist.backspace(); capitalize()

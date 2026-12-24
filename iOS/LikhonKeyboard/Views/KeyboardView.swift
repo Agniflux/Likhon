@@ -17,10 +17,10 @@ struct KeyboardMetrics: Equatable {
 
     /// By the room the keyboard is given, never by the device: a floating iPad keyboard is as narrow as a phone's.
     static func fitting(width: CGFloat, verticalCompact: Bool) -> KeyboardMetrics {
-        if verticalCompact { return .init(rowHeight: 39, stripHeight: 34, gapX: 6, gapY: 7, font: 21, corner: 5, wide: false) }
-        if width >= 1000 { return .init(rowHeight: 68, stripHeight: 50, gapX: 12, gapY: 11, font: 26, corner: 7, wide: true) }
-        if width >= 600 { return .init(rowHeight: 58, stripHeight: 48, gapX: 10, gapY: 9, font: 24, corner: 6, wide: true) }
-        return .init(rowHeight: width < 350 ? 47 : 54, stripHeight: 44, gapX: 6, gapY: 11, font: 23, corner: 6, wide: false)
+        if verticalCompact { return .init(rowHeight: 39, stripHeight: 34, gapX: 5, gapY: 5, font: 21, corner: 6, wide: false) }
+        if width >= 1000 { return .init(rowHeight: 68, stripHeight: 50, gapX: 8, gapY: 8, font: 26, corner: 8, wide: true) }
+        if width >= 600 { return .init(rowHeight: 58, stripHeight: 48, gapX: 7, gapY: 7, font: 24, corner: 8, wide: true) }
+        return .init(rowHeight: width < 350 ? 47 : 54, stripHeight: 44, gapX: 5, gapY: 7, font: 24, corner: 7, wide: false)
     }
 
     func height(rows: Int) -> CGFloat { stripHeight + CGFloat(rows) * rowHeight + 6 }
@@ -43,22 +43,19 @@ final class KeyView: UIView {
     private let base: UIColor
     var onActivate: ((Key.Action) -> Void)?
 
-    var pressed = false { didSet { backgroundColor = pressed ? (dims ? Design.sel : base) : base } }
-    /// Function keys and the space bar change colour when pressed; a letter on a phone shows its bubble instead.
-    private let dims: Bool
+    var pressed = false { didSet { backgroundColor = pressed ? Design.sel : base } }
 
     init(key: Key, metrics: KeyboardMetrics, look: Look) {
         self.key = key
         base = look.special ? Design.functionKey : Design.key
-        dims = metrics.wide || look.special || key.action == .space
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         backgroundColor = base
         layer.cornerRadius = metrics.corner
-        // The thin edge under each key.
+        // Flat keys: only a hint of an edge, so white keys stand out from the light ground.
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOffset = CGSize(width: 0, height: 1)
-        layer.shadowOpacity = 0.28
+        layer.shadowOpacity = 0.12
         layer.shadowRadius = 0
         isAccessibilityElement = true
         accessibilityTraits = .keyboardKey
@@ -330,25 +327,19 @@ final class KeyboardView: UIView {
     }
 }
 
-/// The pressed key, enlarged above the finger and joined to the key it came from.
+/// The pressed key, enlarged above the finger.
 final class BubbleView: UIView {
     init(_ text: String, over key: CGRect, in room: CGRect, metrics: KeyboardMetrics) {
         let head = CGSize(width: max(key.width * 1.55, 46), height: min(metrics.rowHeight, max(key.minY - 1, 28)))
         let x = min(max(key.midX - head.width / 2, 2), room.width - head.width - 2)
-        super.init(frame: CGRect(x: x, y: max(key.minY - head.height, 0), width: head.width, height: key.maxY - max(key.minY - head.height, 0)))
+        super.init(frame: CGRect(x: x, y: max(key.minY - head.height - 4, 0), width: head.width, height: head.height))
         isUserInteractionEnabled = false
-        let top = CGRect(x: 0, y: 0, width: head.width, height: key.minY - frame.minY + 2)
-        let stem = CGRect(x: key.minX - frame.minX, y: top.maxY - 10, width: key.width, height: frame.height - top.maxY + 10)
-        let path = UIBezierPath(roundedRect: top, cornerRadius: 10)
-        path.append(UIBezierPath(roundedRect: stem, cornerRadius: metrics.corner))
-        let shape = CAShapeLayer()
-        shape.path = path.cgPath
-        shape.fillColor = Design.bubble.resolvedColor(with: UITraitCollection.current).cgColor
-        shape.shadowOpacity = 0.25
-        shape.shadowRadius = 3
-        shape.shadowOffset = CGSize(width: 0, height: 1)
-        layer.addSublayer(shape)
-        let l = SignLabel(frame: top)
+        backgroundColor = Design.bubble
+        layer.cornerRadius = 10
+        layer.shadowOpacity = 0.25
+        layer.shadowRadius = 3
+        layer.shadowOffset = CGSize(width: 0, height: 1)
+        let l = SignLabel(frame: bounds)
         l.text = text
         l.font = .likhon(metrics.font * 1.5)
         l.textColor = Design.ink
