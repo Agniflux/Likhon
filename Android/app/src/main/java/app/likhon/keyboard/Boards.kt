@@ -22,6 +22,7 @@ sealed interface Action {
     data object Language : Action
     data object OtherKeyboards : Action
     data object Hide : Action
+    data object Settings : Action
     data object Letters : Action
     data object Symbols : Action
     data object MoreSymbols : Action
@@ -198,10 +199,10 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     private fun bottom(s: BoardState): Row {
         // Probhat has its comma and dari among the letters.
         val own = s.layout == "probhat"
-        val keys = mutableListOf(Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols))
+        val keys = mutableListOf(Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols), settings())
         if (!own) keys += comma(s)
         keys += language(s)
-        keys += space(s, if (own) 6f else 4f)
+        keys += space(s, if (own) 7f else 3f)
         if (!own) keys += fullStop(s)
         keys += enter(s, 1.5f)
         return Row(keys)
@@ -231,8 +232,9 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         val last = Row(
             listOf(
                 Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols),
+                settings(),
                 language(s).copy(width = 1.25f),
-                space(s, 7f),
+                space(s, 6f),
                 Key("", Action.Hide, 1.5f, icon = R.drawable.ic_chevron_down, description = R.string.key_hide),
             ),
         )
@@ -286,8 +288,9 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
                 Row(
                     listOf(
                         Key(if (english) "ABC" else "কখগ", Action.Letters, 1.5f, description = R.string.key_letters),
+                        settings(),
                         language(s),
-                        space(s, 6f),
+                        space(s, 5f),
                         enter(s, 1.5f),
                     ),
                 ),
@@ -314,6 +317,9 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     private fun backspace(width: Float) = Key("⌫", Action.Backspace, width, description = R.string.key_backspace)
     private fun enter(s: BoardState, width: Float) = Key("", Action.Enter, width, icon = s.enterIcon, description = s.enterDescription)
     private fun space(s: BoardState, width: Float) = Key(NAMES.getValue(s.layout), Action.Space, width, description = R.string.key_space)
+
+    /** The gear. There is no globe key: Android shows its own under the keyboard. */
+    private fun settings() = Key("", Action.Settings, icon = R.drawable.ic_settings, description = R.string.settings)
 
     /** Tap: Bangla or English. Long press: every layout, starting on the one in use, and the phone's other keyboards. */
     private fun language(s: BoardState) = Key(

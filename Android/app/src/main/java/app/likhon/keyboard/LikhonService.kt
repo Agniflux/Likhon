@@ -253,6 +253,7 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
             Action.Enter -> pressEnter()
             Action.Shift -> pressShift()
             Action.Hide -> onHide()
+            Action.Settings -> open(SettingsActivity::class.java)
             Action.Letters -> page = Page.LETTERS
             Action.Symbols -> {
                 page = Page.SYMBOLS
@@ -345,7 +346,6 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
     override fun onHide() = requestHideSelf(0)
     override fun onOtherKeyboards() = getSystemService(InputMethodManager::class.java).showInputMethodPicker()
     override fun onOpenApp() = open(MainActivity::class.java)
-    override fun onSettings() = open(SettingsActivity::class.java)
 
     private fun open(screen: Class<*>) {
         requestHideSelf(0)

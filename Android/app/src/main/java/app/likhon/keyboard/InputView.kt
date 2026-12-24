@@ -25,7 +25,6 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
     interface Actions : KeyboardView.Listener {
         fun onPick(row: Int, word: String)
         fun onOpenApp()
-        fun onSettings()
         fun onHide()
         fun onOtherKeyboards()
     }
@@ -34,8 +33,7 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
     val keyboard = KeyboardView(context, overlay, actions)
     private val density = resources.displayMetrics.density
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val strip = LinearLayout(context)
-    private val middle = FrameLayout(context)
+    private val strip = FrameLayout(context)
     private val scroll = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         isFillViewport = true
@@ -65,13 +63,12 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
     init {
         setBackgroundColor(context.getColor(R.color.keyboard))
         scroll.addView(words, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
-        // The gear stays where it is, with suggestions or without.
-        strip.addView(iconButton(R.drawable.ic_settings, R.string.settings) { actions.onSettings() })
-        strip.addView(middle, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        // As much room on the left as the button takes on the right: the name stays in the middle.
+        idle.addView(View(context), LinearLayout.LayoutParams(dp(48), 1))
         idle.addView(note, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
         idle.addView(iconButton(R.drawable.ic_chevron_down, R.string.key_hide) { actions.onHide() })
-        middle.addView(idle, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        middle.addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        strip.addView(idle, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        strip.addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         column.addView(strip, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(if (landscapePhone()) 36 else 44)))
         column.addView(keyboard, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -133,7 +130,7 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         // Three words at a time (five on a tablet), the one Space types second; the rest by sliding the strip.
         val others = rows.indices.filter { it != selected }
         val order = if (selected in rows.indices && others.isNotEmpty()) listOf(others[0], selected) + others.drop(1) else rows.indices.toList()
-        val share = (width - column.paddingLeft - column.paddingRight - dp(GEAR)) / minOf(if (tablet) 5 else 3, maxOf(1, rows.size))
+        val share = (width - column.paddingLeft - column.paddingRight) / minOf(if (tablet) 5 else 3, maxOf(1, rows.size))
         for (i in 0 until words.childCount) {
             val view = words.getChildAt(i) as TextView
             view.visibility = if (i < rows.size) View.VISIBLE else View.GONE
@@ -204,7 +201,7 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         contentDescription = context.getString(title)
         scaleType = ImageView.ScaleType.CENTER
         background = ripple(R.color.keyboard)
-        layoutParams = LinearLayout.LayoutParams(dp(GEAR), ViewGroup.LayoutParams.MATCH_PARENT)
+        layoutParams = LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.MATCH_PARENT)
         setOnClickListener { click() }
     }
 
@@ -217,9 +214,4 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
     }
 
     private fun dp(n: Int) = (n * density).toInt()
-
-    private companion object {
-        /** The width of a button on the strip (dp). */
-        const val GEAR = 48
-    }
 }

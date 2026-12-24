@@ -11,8 +11,8 @@ release, no store page and no download on the website.
 - Phonetic, Probhat, Jatiya and a standard English QWERTY keyboard, with a key that switches Bangla and English (hold it for every layout and
   the phone's other keyboards).
 - A suggestion strip, autocorrect and learned words, from the same dictionary and engine as the other systems.
-- The same keys as Likhon on iPhone and iPad: a digit or sign in the corner of every letter (hold the key for it), the gear
-  always at the left of the suggestions, and a number row on tablets.
+- The same keys as Likhon on iPhone and iPad: a digit or sign in the corner of every letter (hold the key for it), the
+  gear for Settings at the left of the bottom row, and a number row on tablets. No globe key: Android shows its own.
 - Bangla or English digits, two symbol pages, Shift and Shift lock, repeating Backspace, more letters on a long press, and
   sliding on the space bar to move the cursor. Light and dark. Phones and tablets, upright and sideways.
 - Password fields, private browsing and fields that ask for no suggestions: nothing is suggested and nothing learned.

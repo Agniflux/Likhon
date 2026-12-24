@@ -340,6 +340,12 @@ class KeyboardTest {
         assertTrue(device.wait(Until.hasObject(By.text(app.getString(R.string.step_agreement_do)).pkg(app.packageName)), 15_000))
     }
 
+    @Test fun theGearKeyOpensSettings() {
+        field()
+        press(Action.Settings)
+        assertTrue(device.wait(Until.hasObject(By.text(app.getString(R.string.layout)).pkg(app.packageName)), 15_000))
+    }
+
     @Test fun screenReadersFindTheKeys() {
         field()
         val found = device.wait(Until.findObject(By.desc(app.getString(R.string.key_backspace)).pkg(app.packageName)), 10_000)

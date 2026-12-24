@@ -41,7 +41,6 @@ class ViewTest {
             picked += word
         }
         override fun onOpenApp() = Unit
-        override fun onSettings() = Unit
         override fun onHide() = Unit
         override fun onOtherKeyboards() = Unit
     }
@@ -119,17 +118,22 @@ class ViewTest {
     }
 
     @Test fun `a shaky finger does not choose, a moving one does`() {
-        val k = input(BoardState("jatiya")).keyboard
-        val (x, y) = k.placed.first { it.key.action == Action.Language }.box.let { it.centerX() to it.centerY() }
-        val dp = k.resources.displayMetrics.density
-        for ((moved, same) in listOf(11f to true, -11f to true, 13f to false)) {
-            k.touch(MotionEvent.ACTION_DOWN, x to y)
-            pass(KeyboardView.HOLD + 20)
-            k.touch(MotionEvent.ACTION_MOVE, x + moved * dp to y)
-            k.touch(MotionEvent.ACTION_UP, x + moved * dp to y)
-            assertEquals("$moved", same, log.keys.single() == Action.Layout("jatiya"))
-            log.keys.clear()
+        val under = mutableSetOf<Action>()
+        for (layout in Boards.NAMES.keys) {
+            // The symbols page: there the key has the same place for every layout.
+            val k = input(BoardState(layout, Page.SYMBOLS)).keyboard
+            val (x, y) = k.placed.first { it.key.action == Action.Language }.box.let { it.centerX() to it.centerY() }
+            val dp = k.resources.displayMetrics.density
+            for (moved in listOf(11f, -11f, 13f)) {
+                k.touch(MotionEvent.ACTION_DOWN, x to y)
+                pass(KeyboardView.HOLD + 20)
+                k.touch(MotionEvent.ACTION_MOVE, x + moved * dp to y)
+                k.touch(MotionEvent.ACTION_UP, x + moved * dp to y)
+                if (moved == 13f) under += log.keys.single() else assertEquals("$layout $moved", Action.Layout(layout), log.keys.single())
+                log.keys.clear()
+            }
         }
+        assertEquals("what is under the finger is taken, whatever was in use: $under", 1, under.size)
     }
 
     @Test fun `screen readers get every choice of a held key as an action`() {

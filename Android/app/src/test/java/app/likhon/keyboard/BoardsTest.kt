@@ -65,7 +65,8 @@ class BoardsTest {
         for (layout in Boards.NAMES.keys) for (tablet in listOf(false, true)) for (page in listOf(Page.LETTERS, Page.SYMBOLS, Page.MORE_SYMBOLS)) {
             val b = board(layout, tablet, page = page)
             val actions = b.rows.flatMap { it.keys }.map { it.action }
-            for (a in listOf(Action.Backspace, Action.Enter, Action.Space, Action.Language)) assertTrue("$layout $page $a", a in actions)
+            for (a in listOf(Action.Backspace, Action.Enter, Action.Space, Action.Language, Action.Settings)) assertTrue("$layout $page $a", a in actions)
+            assertEquals("the gear is second from the left in the bottom row", Action.Settings, b.rows.last().keys[1].action)
             assertTrue(b.rows.all { r -> r.keys.isNotEmpty() && r.units < 16 })
             assertTrue(b.rows.flatMap { it.keys }.all { it.label.isNotEmpty() || it.icon != 0 })
         }

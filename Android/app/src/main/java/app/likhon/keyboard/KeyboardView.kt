@@ -158,7 +158,8 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         val x = p.box.centerX().toInt()
         val y = p.box.centerY().toInt()
         icon.setBounds(x - half, y - half, x + half, y + half)
-        if (p.key.action == Action.Language) icon.setTintList(null) else icon.setTint(ink)
+        // Two-coloured icons keep their colours.
+        if (p.key.action == Action.Language || p.key.action == Action.Settings) icon.setTintList(null) else icon.setTint(ink)
         icon.draw(canvas)
         drawHint(canvas, p)
         // Shift lock: a line under the arrow.
