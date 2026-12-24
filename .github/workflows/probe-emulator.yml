@@ -14,14 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: no-directmem, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -GLDirectMem" }
-          - { n: no-dma, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -GLDMA,-GLDMA2" }
-          - { n: swangle, i: "android-37.2;google_apis_ps16k", a: "-gpu swangle_indirect" }
-          - { n: vulkan, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature Vulkan,GuestAngle" }
-          - { n: auto, i: "android-37.2;google_apis_ps16k", a: "-gpu auto" }
-          - { n: 4k-pages, i: "android-37.2;google_apis", a: "-gpu swiftshader_indirect" }
-          - { n: a370, i: "android-37.0;google_apis_ps16k", a: "-gpu swiftshader_indirect" }
-          - { n: a36, i: "android-36;google_apis_ps16k", a: "-gpu swiftshader_indirect" }
+          - { n: directmem, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature GLDirectMem" }
+          - { n: no-minigbm, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -Minigbm" }
+          - { n: lavapipe, i: "android-37.2;google_apis_ps16k", a: "-gpu lavapipe -feature Vulkan" }
+          - { n: no-hostcomp, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -HostComposition" }
+          - { n: directmem-vk, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader -feature GLDirectMem,Vulkan" }
+          - { n: no-guestangle, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -GuestAngle" }
+          - { n: threebutton, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect", nav: 1 }
     steps:
       - name: ${{ matrix.n }}
         run: |
@@ -34,5 +33,5 @@ jobs:
           echo no | $M/avdmanager create avd --force --name p --package "system-images;${{ matrix.i }};x86_64" --device pixel_6 > /dev/null
           $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 ${{ matrix.a }} > e.txt 2>&1 &
           $A wait-for-device logcat -b crash > c.txt 2>&1 &
-          for i in $(seq 40); do echo "$((i*6))s $($A shell pidof system_server surfaceflinger 2>&1 | tr -d '\r') boot=$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; sleep 6; done
+          for i in $(seq 40); do [ -z "${{ matrix.nav }}" ] || $A shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton 2>&1 | head -1; echo "$((i*6))s $($A shell pidof system_server surfaceflinger 2>&1 | tr -d '\r') boot=$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; sleep 6; done
           grep -h "Abort message" c.txt | sed 's/.*Abort/Abort/' | sort | uniq -c; grep -iE "ERROR|feature" e.txt | head -5
