@@ -39,8 +39,11 @@ screenshots are on the run's page under Artifacts.
 - **Password fields** always show Apple's keyboard. Likhon also treats one-time codes, card numbers, user names and any
   field with correction switched off as private: no suggestions, nothing learned.
 - **An attached physical keyboard** does not reach Likhon. Apple gives keyboard extensions no keys from it.
-- **The word being typed** is underlined (marked text). If an app handles that badly, switch off "Underline the word being
-  typed" in the keyboard's settings, and the word is typed plainly and replaced.
+- **The word being typed** is ordinary text, and is replaced as it changes. "Underline the word being typed" in the
+  keyboard's settings marks it instead. It is off by default: while text is marked, iOS does not tell a keyboard that the
+  person tapped elsewhere, so the next letters would still go into the old word.
+- **Switching.** A tap on EN or বাং changes the language. Holding it offers Phonetic, Probhat, Jatiya and English; the gear
+  has the Bangla layouts too.
 - **The layout follows the width it is given**, not the device: an iPad gets a number row, its small floating keyboard gets
   the phone layout.
 - Suggestions and autocorrect work in Phonetic, as in the engine on every system. Probhat, Jatiya and English have none.
@@ -89,3 +92,32 @@ This is a list to check, not legal advice.
 | The larger word list | MPL-2.0 | `Source/assets/dict/mpl/SOURCE.md` says the sources of 676,678 added words are still being recorded. Finish that first |
 | The agreement | Likhon's own | It does not name iPhone or iPad yet, and speaks of the Settings and files of other systems |
 
+## Tested and not tested
+
+**Nobody has tried Likhon on a real iPhone or iPad yet.** Everything below ran in Apple's simulators or on Linux.
+
+Tested by `run-core-tests.sh` (Linux): every key of every layout, and the typing rules against the real engine and
+dictionary, on a stand-in for a text field.
+
+Tested by `LikhonUITests` in simulators of iPhone 16 (iOS 26.2 and 18.6) and iPad Pro 11-inch (iPadOS 26.2):
+
+- typing, backspace, suggestions, Return and dari in a text view, a text field and a web page;
+- tapping elsewhere in the middle of a word, and moving the cursor by sliding on the space bar;
+- no suggestions and no learning in one-time-code fields and in fields without correction; learning in ordinary ones;
+- the three Bangla layouts, English, both kinds of digits, long presses, and the menu on a held EN;
+- every key inside the screen, upright, sideways and upright again; pictures in light and dark;
+- the agreement, the home page and the credits of the setup app;
+- memory: about 33 MB with the dictionary open. The test's limit is 40 MB. Apple does not publish its own.
+
+Tested on the finished `.ipa` (`check_ipa` in `build-ios.sh`): contents, version, both devices, unsigned, no full access,
+no permissions, no network calls in the keyboard, no UniJoy.
+
+Not tested:
+
+- any real device: feel, speed, heat, memory limits, and installing a signed `.ipa`;
+- iOS 16, 17 and versions other than those above; iPhones with a home button, small and very large screens;
+- the small floating keyboard and Split View on an iPad: the simulator could not be made to float the keyboard;
+- other apps, such as messengers, browsers other than Apple's web view, and office apps;
+- typing with "Underline the word being typed" switched on, since it stopped being the default;
+- VoiceOver used by a person, and larger text sizes;
+- TestFlight, App Store upload and review.

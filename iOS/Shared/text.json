@@ -212,8 +212,8 @@
     "status": "needs review"
   },
   "kb.underlineP": {
-    "en": "Switch off if an app loses or doubles words.",
-    "bn": "কোনো অ্যাপে শব্দ হারালে বা দুবার এলে বন্ধ করুন।",
+    "en": "While a word is underlined, tapping elsewhere does not end it.",
+    "bn": "নিচে দাগ থাকা অবস্থায় অন্য জায়গায় ট্যাপ করলে শব্দটি শেষ হয় না।",
     "status": "needs review"
   },
   "kb.forget": {

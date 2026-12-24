@@ -141,20 +141,8 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: The field
 
-    override func textWillChange(_ textInput: UITextInput?) { super.textWillChange(textInput); note("tw") }
-    override func selectionWillChange(_ textInput: UITextInput?) { super.selectionWillChange(textInput); note("sw") }
-    private var notes: [String] = []  // PROBE
-    private func note(_ what: String) {
-        #if DEBUG
-        let p = textDocumentProxy
-        notes.append("\(what)@\(Int(min(Date().timeIntervalSince(typist.lastEdit), 99) * 1000))[\(p.documentContextBeforeInput ?? "nil")|\(p.selectedText ?? "")|\(p.documentContextAfterInput ?? "nil")]")
-        strip.gear.accessibilityValue = String(format: "%.1f|", Self.megabytes()) + notes.suffix(30).joined(separator: " ")
-        #endif
-    }
-
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        note("td")
         readField()
         typist.fieldChanged()
         refresh()
@@ -162,7 +150,6 @@ final class KeyboardViewController: UIInputViewController {
 
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
-        note("sd")
         typist.fieldChanged()
         refresh()
     }
@@ -229,7 +216,7 @@ final class KeyboardViewController: UIInputViewController {
             view.setNeedsLayout()
         }
         #if DEBUG
-        note("r")
+        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
         #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
     }

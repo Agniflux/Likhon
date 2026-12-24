@@ -21,7 +21,7 @@ enum Agreement {
     /// The date of the current agreement, as on the other systems (Mac/Sources/Agreement.swift).
     static let date = "2026-11-21"
     static let key = "agreementAccepted"
-    static var text: String { Document.read("eula." + (Text.isBangla ? "bn" : "en"), "txt") }
+    static var text: String { Document.unwrapped(Document.read("eula." + (Text.isBangla ? "bn" : "en"), "txt")) }
 }
 
 struct Root: View {
@@ -194,6 +194,16 @@ enum Document {
     static func read(_ name: String, _ ext: String) -> String { Bundle.main.url(forResource: name, withExtension: ext).map(read) ?? "" }
     static func read(_ url: URL) -> String {
         ((try? String(contentsOf: url, encoding: .utf8)) ?? "").replacingOccurrences(of: "\u{FEFF}", with: "").replacingOccurrences(of: "\r\n", with: "\n")
+    }
+
+    /// The agreement's file breaks its lines for a wide window. Here every paragraph and list item is one line, which the
+    /// screen breaks where it must. No word changes. The first paragraph (title, version, date) keeps its lines.
+    static func unwrapped(_ text: String) -> String {
+        text.components(separatedBy: "\n\n").enumerated().map { i, paragraph in
+            i == 0 ? paragraph : paragraph.components(separatedBy: "\n").reduce(into: "") { all, line in
+                if all.isEmpty { all = line } else { all += line.hasPrefix("- ") ? "\n" + line : " " + line.trimmingCharacters(in: .whitespaces) }
+            }
+        }.joined(separator: "\n\n")
     }
 }
 

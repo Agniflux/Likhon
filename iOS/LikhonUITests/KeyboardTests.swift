@@ -99,7 +99,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double((app.buttons["strip-settings"].firstMatch.value as? String ?? "").components(separatedBy: "|")[0]) ?? -1
+        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")
@@ -123,7 +123,7 @@ final class KeyboardTests: XCTestCase {
             expect(v, "আমি তুমি", "\(name): a tap elsewhere neither loses nor doubles the word")
             type("ar ")
             let after = v.value as? String ?? ""
-            print("PROBE \(name) after tap and typing: [\(after)] \(app.buttons["strip-settings"].firstMatch.value ?? "")")
+            print("PROBE \(name) after tap and typing: [\(after)]")
             // iOS chooses the edge of a word near the tap. Wherever that is, the old word stays whole and at the end.
             XCTAssert(after.hasSuffix("তুমি") && after.count > "আমি তুমি".count, "\(name): typed in the wrong place: \(after)")
         }
@@ -137,7 +137,10 @@ final class KeyboardTests: XCTestCase {
         from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -60, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.1)
         expect(v, "আমি তুমি", "sliding types nothing")
         type("x")
+        _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in (v.value as? String ?? "") != "আমি তুমি" }, object: nil)], timeout: 10)
         let t = v.value as? String ?? ""
+        shot("slide")
+        XCTAssertNotEqual(t, "আমি তুমি", "the letter after the slide was lost")
         print("PROBE slide: [\(t)]")
         XCTAssertFalse(t.hasPrefix("আমি তুমি"), "the cursor did not move: \(t)")
     }
@@ -192,7 +195,7 @@ final class KeyboardTests: XCTestCase {
         XCTAssert(app.staticTexts["English"].waitForExistence(timeout: 5))
         for row in ["qwertyuiop", "asdfghjkl", "zxcvbnm"] { for c in row { XCTAssert(key(String(c)).exists, "no \(c)") } }
         shot("english")
-        type("hello world"); expect(v, "Hello world", "letters as typed, nothing underlined or converted")
+        type("hello world"); expect(v, "Hello world", "letters as typed, nothing converted")
         XCTAssertFalse(suggestion(0).exists, "Bangla suggestions in English")
         type(". ok "); expect(v, "Hello world. Ok ", "a capital after a full stop")
         key("language").tap()

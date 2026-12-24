@@ -39,7 +39,8 @@ final class FakeField: TextTarget {
         if n < 0 { let k = min(-n, left.count); right = String(left.suffix(k)) + right; left = String(left.dropLast(k)) } else {
             let k = min(n, right.count); left += right.prefix(k); right = String(right.dropFirst(k)) }
     }
-    /// The person taps elsewhere: UIKit keeps the marked text as ordinary text.
+    /// The person taps elsewhere. For marked text this is an app that ends the marking and says so; iOS's own fields do
+    /// neither, which no keyboard can notice (KeyboardSettings.underline).
     func tap(at n: Int) { unmark(); settled(); let all = left + right; left = String(all.prefix(n)); right = String(all.dropFirst(n)) }
 }
 
