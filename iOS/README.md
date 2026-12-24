@@ -111,6 +111,7 @@ Tested by `LikhonUITests` in simulators of iPhone 16 (iOS 26.2 and 18.6) and iPa
 - the three Bangla layouts, English, both kinds of digits, long presses, and the menu on a held অ/A key;
 - every key inside the screen, upright, sideways and upright again; pictures in light and dark;
 - the agreement, the home page and the credits of the setup app;
+- number fields; going from field to field, eighteen times (a crash there was found and fixed this way);
 - memory: about 33 MB with the dictionary open. The test's limit is 40 MB. Apple does not publish its own.
 
 Tested on the finished `.ipa` (`check_ipa` in `build-ios.sh`): contents, version, both devices, unsigned, no full access,
@@ -120,6 +121,7 @@ Not tested:
 
 - any real device: feel, speed, heat, memory limits, and installing a signed `.ipa`;
 - iOS 16, 17 and versions other than those above; iPhones with a home button, small and very large screens;
+- a device with a home button: its number pad is the one tested on the iPad;
 - the small floating keyboard and Split View on an iPad: the simulator could not be made to float the keyboard;
 - other apps, such as messengers, browsers other than Apple's web view, and office apps;
 - typing with "Underline the word being typed" switched on, since it stopped being the default;

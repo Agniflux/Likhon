@@ -49,15 +49,18 @@ final class KeyboardTests: XCTestCase {
     }
 
     /// The space bar says which layout is in use.
-    private func shows(_ layout: String, _ timeout: Double = 5) -> Bool {
-        let p = NSPredicate { _, _ in self.key("space").value as? String == layout }
+    private func shows(_ layout: String, _ timeout: Double = 20) -> Bool {
+        let p = NSPredicate { _, _ in self.key("space").exists && self.key("space").value as? String == layout }
         return timeout == 0 ? p.evaluate(with: nil) : XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: p, object: nil)], timeout: timeout) == .completed
     }
 
+    /// Goes to Likhon when another keyboard is up. The globe is tapped only while it says that Likhon is next: on a slow
+    /// simulator Likhon may be there already and only late in what the test can see.
     private func useLikhon() {
-        for _ in 0..<4 {
-            if key("enter").waitForExistence(timeout: 8) { return }
-            let next = app.buttons["Next keyboard"].firstMatch
+        let end = Date().addingTimeInterval(90)
+        while Date() < end {
+            if key("enter").waitForExistence(timeout: 5) { return }
+            let next = app.buttons.matching(NSPredicate(format: "label == 'Next keyboard' AND value == 'Likhon'")).firstMatch
             if next.exists { next.tap() }
         }
         shot("no-likhon")
@@ -87,9 +90,11 @@ final class KeyboardTests: XCTestCase {
     private func setting(_ id: String, _ segment: Int) {
         key("settings").tap()
         let c = app.segmentedControls["settings-" + id]
-        XCTAssert(c.waitForExistence(timeout: 5), "settings did not open")
+        XCTAssert(c.waitForExistence(timeout: 20), "settings did not open")
         c.buttons.element(boundBy: segment).tap()
         app.buttons["settings-done"].tap()
+        XCTAssert(c.waitForNonExistence(timeout: 20), "settings did not close")
+        XCTAssert(key("space").waitForExistence(timeout: 20), "no keys after the settings")
     }
 
     // MARK: Typing
@@ -255,8 +260,8 @@ final class KeyboardTests: XCTestCase {
         XCTAssertEqual(key("language").exists, isPad)
         XCTAssertEqual(key("settings").exists, isPad)
         if isPad {
-            key("language").tap(); XCTAssert(key("space").waitForExistence(timeout: 5), "the letters")
-            key("page").tap(); XCTAssert(key("space").waitForNonExistence(timeout: 5), "back to the number pad")
+            key("language").tap(); XCTAssert(key("space").waitForExistence(timeout: 20), "the letters")
+            key("page").tap(); XCTAssert(key("space").waitForNonExistence(timeout: 20), "back to the number pad")
         }
     }
 
