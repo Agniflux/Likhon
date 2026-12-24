@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push waits for the run before it, so its emulator results are not lost.
+  cancel-in-progress: false
 
 jobs:
   test:

@@ -17,14 +17,26 @@ object KeyText {
     private const val SMALL = 0.45f
     private const val LARGER = 1.6f
 
+    /** Signs that stand on both sides of a letter: drawn as two halves with room between them, or they would collide. */
+    private val HALVES = mapOf("ো" to ("ে" to "া"), "ৌ" to ("ে" to "ৗ"))
+    private const val BETWEEN = 0.16f
+
     private fun isSign(label: String) = label.isNotEmpty() && Boards.isBangla(label[0]) &&
         label[0].category.let { it == CharCategory.NON_SPACING_MARK || it == CharCategory.COMBINING_SPACING_MARK }
 
     /** The room [label] takes: for a sign, only what is drawn. */
-    fun width(label: String, paint: Paint): Float = if (isSign(label)) sign(label, paint) { ink, _ -> ink.width().toFloat() } else paint.measureText(label)
+    fun width(label: String, paint: Paint): Float {
+        HALVES[label]?.let { (left, right) -> return width(left, paint) + BETWEEN * paint.textSize + width(right, paint) }
+        return if (isSign(label)) sign(label, paint) { ink, _ -> ink.width().toFloat() } else paint.measureText(label)
+    }
 
     /** Draws [label] with its middle at [x] and its baseline at [y]. */
     fun draw(canvas: Canvas, label: String, x: Float, y: Float, paint: Paint) {
+        HALVES[label]?.let { (left, right) ->
+            val half = width(label, paint) / 2
+            draw(canvas, left, x - half + width(left, paint) / 2, y, paint)
+            return draw(canvas, right, x + half - width(right, paint) / 2, y, paint)
+        }
         if (!isSign(label)) return canvas.drawText(label, x, y, paint)
         // Half the height of a letter above the baseline: the middle of the letters beside it.
         val middle = y - paint.textSize * 0.32f
