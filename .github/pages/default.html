@@ -56,7 +56,9 @@ sub { font-size:14px; line-height:1.5; vertical-align:baseline; color:var(--mute
 {% assign repo = 'href="https://github.com/Agniflux/Likhon/blob/main/' %}
 {% capture license %}{{ repo }}LICENSE"{% endcapture %}
 {% capture later %}{{ repo }}ENHANCEMENTS.md"{% endcapture %}
-{{ content | replace: 'href="LICENSE"', license | replace: 'href="ENHANCEMENTS.md"', later | replace: '[!IMPORTANT]', '<span class="alert">Important</span><br>' }}
+{% capture src %}src="{{ site.pictures }}{% endcapture %}
+{% capture srcset %}srcset="{{ site.pictures }}{% endcapture %}
+{{ content | replace: 'src=".github/readme/', src | replace: 'srcset=".github/readme/', srcset | replace: 'href="LICENSE"', license | replace: 'href="ENHANCEMENTS.md"', later | replace: '[!IMPORTANT]', '<span class="alert">Important</span><br>' }}
 </main>
 </body>
 </html>

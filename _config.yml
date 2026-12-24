@@ -18,17 +18,12 @@ commonmark:
 
 layouts_dir: .github/pages
 
-# Pages skips folders whose names start with a dot. The README's pictures are in one.
-include: [".github"]
+# GitHub never publishes a folder named .github on Pages, and the README's pictures are in one, so the page loads them from
+# this address instead (see .github/pages/default.html).
+pictures: https://raw.githubusercontent.com/Agniflux/Likhon/main/.github/readme/
 
-# Only the page, its pictures and its fonts are published here. Everything else is on GitHub.
+# Only the page and its fonts are published here. Everything else is on GitHub.
 exclude:
-  - .github/ISSUE_TEMPLATE
-  - .github/plans
-  - .github/workflows
-  - .github/pages
-  - .github/readme/make-art.py
-  - .github/*.md
   - Android
   - iOS
   - Linux
