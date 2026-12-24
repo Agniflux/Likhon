@@ -11,6 +11,8 @@ release, no store page and no download on the website.
 - Phonetic, Probhat, Jatiya and a standard English QWERTY keyboard, with a key that switches Bangla and English (hold it for every layout and
   the phone's other keyboards).
 - A suggestion strip, autocorrect and learned words, from the same dictionary and engine as the other systems.
+- The same keys as Likhon on iPhone and iPad: a digit or sign in the corner of every letter (hold the key for it), the gear
+  always at the left of the suggestions, and a number row on tablets.
 - Bangla or English digits, two symbol pages, Shift and Shift lock, repeating Backspace, more letters on a long press, and
   sliding on the space bar to move the cursor. Light and dark. Phones and tablets, upright and sideways.
 - Password fields, private browsing and fields that ask for no suggestions: nothing is suggested and nothing learned.
@@ -97,7 +99,9 @@ Chrome and other real apps; TalkBack with a person using it; folding phones; the
 - In Phonetic, a vowel typed right after a consonant that is already in the text gives the full vowel (the engine only
   knows the word being typed). In Probhat and Jatiya the vowel sign joins it.
 - A word that continues letters already in the text gets no suggestions and is not learned: it is only part of a word.
-- On phones Probhat's ে and ো sit after ল, where a phone has room, and not after প. Tablets have every key in its place.
+- Phones show Probhat and Jatiya without the digit row; digits are on the ?123 page. What sits above the digits is on a held
+  key: ঞ on ন and ৎ on ত, and the rare currency signs (৲ ৴ ৵ ৶ ৷ ৸ ৹ ৺) on ৳ of the ?123 page. Tablets have every key in its
+  place.
 - The engine has no AltGr yet. The rare AltGr letters are on a long press, except the nukta (়) and Assamese ৰ and ৱ:
   a vowel sign after them would come out wrong.
 - Suggestions show the shorter words first, because the dictionary does not record how common a word is.

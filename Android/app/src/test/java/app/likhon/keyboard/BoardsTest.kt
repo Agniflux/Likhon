@@ -37,7 +37,8 @@ class BoardsTest {
 
     @Test fun `every Bangla letter of a fixed layout is on the phone`() {
         for (layout in listOf("probhat", "jatiya")) {
-            val keys = listOf(false, true).flatMap { board(layout, false, it).rows.flatMap { r -> r.keys } }
+            val boards = listOf(board(layout, false), board(layout, false, shift = true), board(layout, false, page = Page.SYMBOLS), board(layout, false, page = Page.MORE_SYMBOLS))
+            val keys = boards.flatMap { it.rows }.flatMap { r -> r.keys }
             val there = keys.flatMap { k -> listOf(k.label) + k.choices.map { it.label } }.toSet()
             val all = Repo.layout(layout).keys.values.flatMap { listOf(it.normal, it.shift, it.altgr, it.shiftAltgr) }.filterNotNull().filter { Boards.isBangla(it[0]) }.toSet()
             // Left out on purpose until the engine has AltGr (README.md): the nukta, and Assamese ra and wa.
@@ -45,10 +46,18 @@ class BoardsTest {
         }
     }
 
-    @Test fun `a tablet has every key of a full keyboard`() {
-        for (layout in listOf("phonetic", "english", "probhat", "jatiya")) {
+    @Test fun `a tablet has every key of a full keyboard for the fixed layouts`() {
+        for (layout in listOf("probhat", "jatiya")) {
             val typed = board(layout, true).rows.flatMap { it.keys }.mapNotNull { (it.action as? Action.Type)?.keys }.toSet()
             assertEquals("`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./".map { "$it" }.toSet(), typed)
+        }
+    }
+
+    @Test fun `held letters give the signs in their corners, the same on phones and tablets`() {
+        for (tablet in listOf(false, true)) for ((layout, taka) in listOf("phonetic" to "৳", "english" to "$")) {
+            val keys = board(layout, tablet).rows.flatMap { it.keys }.filter { it.label.length == 1 && it.label[0] in "asdfghjklzxcvbnm" }
+            assertEquals("@#$taka%&-+()*\"':;!?", keys.joinToString("") { it.hint })
+            for (k in keys) assertEquals(Action.Text(k.hint), k.choices.first().action)
         }
     }
 
@@ -63,9 +72,9 @@ class BoardsTest {
     }
 
     @Test fun `phonetic marks go into the word`() {
-        val comma = board("phonetic", false).rows.last().keys[1]
-        val got = comma.choices.map { c -> Bench(dictionary = false).type("k").also { it.typing.type((c.action as Action.Type).keys) }.text }
-        assertEquals(listOf("কঁ", "কঃ", "ক্" + Boards.ZWNJ), got)
+        val stop = board("phonetic", false).rows.last().keys.first { it.action == Action.Type(".") }
+        val got = stop.choices.mapNotNull { it.action as? Action.Type }.map { a -> Bench(dictionary = false).type("k").also { it.typing.type(a.keys) }.text }
+        assertEquals(listOf("কঃ", "কঁ", "ক্" + Boards.ZWNJ), got)
     }
 
     @Test fun `digits follow the setting, with the other kind on a long press`() {

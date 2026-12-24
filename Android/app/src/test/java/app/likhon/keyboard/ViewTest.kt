@@ -155,7 +155,7 @@ class ViewTest {
         pass(KeyboardView.HOLD + 20)
         k.touch(MotionEvent.ACTION_MOVE, x + 45 * k.resources.displayMetrics.density to y)
         k.touch(MotionEvent.ACTION_UP, x to y)
-        assertEquals(listOf(Action.Type(":")), log.keys.toList())
+        assertEquals(listOf(Action.Text(":")), log.keys.toList())
     }
 
     @Test fun `backspace repeats while held`() {

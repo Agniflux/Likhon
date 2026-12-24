@@ -308,7 +308,7 @@ class KeyboardTest {
         expect("কাম কাব ")
         main { settings.layout = "phonetic" }
         // A tablet has its own row of digits.
-        if (main { view().tablet }) press(Action.Type("1")) else press(Action.Type("q"), hold = KeyboardView.HOLD + 250)
+        if (main { view().tablet }) press(Action.Text("1")) else press(Action.Type("q"), hold = KeyboardView.HOLD + 250)
         press(Action.Symbols)
         press(Action.Text("?"))
         expect("কাম কাব 1?")

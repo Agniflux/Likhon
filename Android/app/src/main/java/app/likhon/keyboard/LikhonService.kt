@@ -252,6 +252,7 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
             Action.Backspace -> typing.backspace()
             Action.Enter -> pressEnter()
             Action.Shift -> pressShift()
+            Action.Hide -> onHide()
             Action.Letters -> page = Page.LETTERS
             Action.Symbols -> {
                 page = Page.SYMBOLS

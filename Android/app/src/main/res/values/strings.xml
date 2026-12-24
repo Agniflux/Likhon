@@ -51,7 +51,7 @@
     <string name="gate_other">Use another keyboard</string>
     <string name="note_private">Private field: nothing is suggested or learned</string>
     <string name="layout_english">English (QWERTY)</string>
-    <string name="layout_note">The key beside the comma switches between Bangla and English. Hold it to see every layout.</string>
+    <string name="layout_note">The অ/A key switches between Bangla and English. Hold it to see every layout.</string>
     <string name="digits_latin">English digits: 1 2 3</string>
     <string name="digits_bangla">Bangla digits: ১ ২ ৩</string>
     <string name="dari">Full stop key types a dari (।)</string>
