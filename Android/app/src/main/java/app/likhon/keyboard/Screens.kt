@@ -25,6 +25,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -56,12 +57,15 @@ abstract class Screen : Activity() {
             addView(page, LinearLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, dp(640)), WRAP_CONTENT))
         }
         val scroll = ScrollView(this).apply {
-            setBackgroundColor(getColor(R.color.bg))
             isFillViewport = true
-            clipToPadding = false
             addView(column)
         }
-        scroll.setOnApplyWindowInsetsListener { v, insets ->
+        // The keyboard makes the scrolling part itself smaller: only then does it bring the box being typed in into view.
+        val frame = FrameLayout(this).apply {
+            setBackgroundColor(getColor(R.color.bg))
+            addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        }
+        frame.setOnApplyWindowInsetsListener { v, insets ->
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT >= 30) {
                 val e = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
@@ -71,7 +75,7 @@ abstract class Screen : Activity() {
             }
             insets
         }
-        setContentView(scroll)
+        setContentView(frame)
     }
 
     protected fun dp(n: Int) = (n * density).toInt()

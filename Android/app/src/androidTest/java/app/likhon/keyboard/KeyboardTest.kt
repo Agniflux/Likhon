@@ -196,6 +196,8 @@ class KeyboardTest {
         box.click()
         until("the keyboard on the screen") { main { LikhonService.current?.run { isInputViewShown && currentInputEditorInfo?.packageName == app.packageName } == true } }
         settle()
+        val keys = main { IntArray(2).also { view().getLocationOnScreen(it) }[1] }
+        until("the box above the keyboard") { device.findObject(By.clazz("android.widget.EditText").pkg(app.packageName))?.visibleBounds?.let { it.height() > 20 && it.bottom <= keys } == true }
         type("ami bangladesh ")
         fun text() = device.findObject(By.clazz("android.widget.EditText").pkg(app.packageName))?.text.orEmpty()
         until("the text", 10_000, ::text) { text() == "আমি বাংলাদেশ " }
