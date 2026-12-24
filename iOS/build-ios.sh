@@ -60,6 +60,10 @@ simulator() {
   "${prefs[@]}" com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
   xcrun simctl shutdown "$id"
   xcrun simctl bootstatus "$id" -b >&2
+  # "Booted" comes long before the simulator is ready for a test on a slow runner: open the app once and let it settle.
+  xcrun simctl launch "$id" "$app_id" >&2 || true
+  sleep 45
+  xcrun simctl terminate "$id" "$app_id" >&2 || true
   echo "$id"
 }
 
@@ -77,11 +81,17 @@ run_tests() {
     -destination "generic/platform=iOS Simulator" ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
   local id; id="$(simulator "$kind" "$type")"
   rm -rf "$build/$kind/result.xcresult" "$build/$kind/screenshots"
-  local status=0
+  local status=0 try
+  # Again only when Apple's test runner could not attach to the simulator; a test that fails is never run twice.
+  for try in 1 2 3; do
+  rm -rf "$build/$kind/result.xcresult"
   xcodebuild test-without-building -project "$here/Likhon.xcodeproj" -scheme Likhon -derivedDataPath "$build/dd" \
     -destination "id=$id" -parallel-testing-enabled NO -resultBundlePath "$build/$kind/result.xcresult" \
     ${LIKHON_ONLY:+-only-testing:"LikhonUITests/$LIKHON_ONLY"} 2>&1 | tee "$build/$kind/test-output.txt" \
-    | grep -E "Test (Case|Suite)|error:|PROBE|MEMORY|\*\* " || status=$?
+    | grep -E "Test (Case|Suite)|error:|PROBE|MEMORY|\*\* " || true
+  grep "failed to initialize for UI testing" "$build/$kind/test-output.txt" >/dev/null || break
+  echo "the test runner could not attach (try $try)"
+  done
   grep -q "TEST EXECUTE SUCCEEDED" "$build/$kind/test-output.txt" && status=0 || status=1
   xcrun xcresulttool export attachments --path "$build/$kind/result.xcresult" --output-path "$build/$kind/screenshots" || true
   xcrun simctl shutdown "$id" || true

@@ -190,8 +190,23 @@ final class KeyboardViewController: UIInputViewController {
             if height?.constant != h { height?.constant = h }
             view.setNeedsLayout()
         }
+        #if DEBUG
+        strip.accessibilityIdentifier = "memory"
+        strip.accessibilityValue = String(format: "%.1f", Self.megabytes())
+        #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
     }
+
+    #if DEBUG
+    /// What iOS counts against the extension's memory limit, for the tests.
+    private static func megabytes() -> Double {
+        var info = task_vm_info_data_t()
+        var n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let r = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) {
+            task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
+        return r == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+    }
+    #endif
 
     private func look(_ key: Key, _ r: LayoutRequest) -> KeyView.Look {
         switch key.action {
