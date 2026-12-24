@@ -53,10 +53,32 @@ class Typing(
 
     val typing get() = word.isNotEmpty()
 
+    /** What the app told while a step was being done, and how many steps are open. */
+    private val told = ArrayDeque<() -> Unit>()
+    private var steps = 0
+
+    /**
+     * One step: a key, a move, an answer. A text box in Likhon's own process can answer in the middle of the change that
+     * caused it, before this class knows the new word: such an answer waits until the step is done.
+     */
+    private inline fun step(work: () -> Unit) {
+        steps++
+        try {
+            work()
+        } finally {
+            if (steps == 1) while (told.isNotEmpty()) told.removeFirst()()
+            steps--
+        }
+    }
+
     // ---- What is being typed into -------------------------------------------------------------------------------------
 
     /** A text box got the focus (or the app reset it), with its selection as the app gives it. */
     fun begin(selectionStart: Int, selectionEnd: Int, private: Boolean) {
+        if (steps > 0) told.addLast { started(selectionStart, selectionEnd, private) } else step { started(selectionStart, selectionEnd, private) }
+    }
+
+    private fun started(selectionStart: Int, selectionEnd: Int, private: Boolean) {
         forget()
         expected.clear()
         start = selectionStart
@@ -67,9 +89,13 @@ class Typing(
 
     /** The app started the same text box anew. Some do that after every letter: the word goes on if it is still there. */
     fun restart(selectionStart: Int, selectionEnd: Int, private: Boolean) {
+        if (steps > 0) told.addLast { restarted(selectionStart, selectionEnd, private) } else step { restarted(selectionStart, selectionEnd, private) }
+    }
+
+    private fun restarted(selectionStart: Int, selectionEnd: Int, private: Boolean) {
         val ic = connection()
         if (!typing || ic == null || private != this.private || selectionStart != selectionEnd || !wordIsThere(ic, unknown = false)) {
-            return begin(selectionStart, selectionEnd, private)
+            return started(selectionStart, selectionEnd, private)
         }
         expected.clear()
         place(selectionStart)
@@ -106,7 +132,9 @@ class Typing(
     }
 
     /** The text box is going away, or something else happens to the text: the word stays as it is. */
-    fun finish() {
+    fun finish() = step { finishNow() }
+
+    private fun finishNow() {
         if (!typing) return
         connection()?.finishComposingText()
         forget()
@@ -135,12 +163,14 @@ class Typing(
     // ---- Keys -----------------------------------------------------------------------------------------------------------
 
     /** Letter and punctuation keys: characters for the engine, or typed as they are in English. */
-    fun type(keys: String) {
+    fun type(keys: String) = step { typeNow(keys) }
+
+    private fun typeNow(keys: String) {
         if (english) return insert(keys)
         for (ch in keys) key(ch)
     }
 
-    fun space() = if (english) insert(" ") else key(' ')
+    fun space() = step { if (english) insert(" ") else key(' ') }
 
     private fun key(ch: Char) {
         val ic = connection() ?: return
@@ -154,7 +184,9 @@ class Typing(
     }
 
     /** Text a key shows, whatever the layout: symbols, digits, rare letters. */
-    fun text(text: String) {
+    fun text(text: String) = step { textNow(text) }
+
+    private fun textNow(text: String) {
         val ic = connection() ?: return
         if (typing) {
             // A letter goes on with the word; anything else ends it like a punctuation key.
@@ -164,23 +196,29 @@ class Typing(
     }
 
     /** Before Enter does its work: the word ends with the selected suggestion, as Enter does everywhere in Likhon. */
-    fun enter() {
+    fun enter() = step { enterNow() }
+
+    private fun enterNow() {
         val ic = connection() ?: return
         if (!typing) return
         if (!correctionFits(ic)) finish() else apply(ic, engine.accept())
     }
 
-    fun newLine() = insert("\n")
+    fun newLine() = step { insert("\n") }
 
     /** Suggestion [row] was tapped; [shown] is the word the person saw. */
-    fun pick(row: Int, shown: String) {
+    fun pick(row: Int, shown: String) = step { pickNow(row, shown) }
+
+    private fun pickNow(row: Int, shown: String) {
         val ic = connection() ?: return
         if (!typing || rows.getOrNull(row) != shown) return
         if (!wordIsThere(ic)) return finish()
         apply(ic, engine.pick(row))
     }
 
-    fun backspace() {
+    fun backspace() = step { backspaceNow() }
+
+    private fun backspaceNow() {
         val ic = connection() ?: return
         if (typing) {
             val step = engine.backspace()
@@ -204,25 +242,27 @@ class Typing(
         if (start >= 0) moveTo(maxOf(0, start - n))
     }
 
-    /** Sliding on the space bar: the cursor goes [steps] letters to the right, or to the left when negative. */
-    fun moveCursor(steps: Int) {
+    /** Sliding on the space bar: the cursor goes [letters] letters to the right, or to the left when negative. */
+    fun moveCursor(letters: Int) = step { moveCursorNow(letters) }
+
+    private fun moveCursorNow(letters: Int) {
         val ic = connection() ?: return
         finish()
-        val right = steps > 0
+        val right = letters > 0
         val from = cursor(ic) ?: if (right) maxOf(start, end) else minOf(start, end)
         val text = if (right) ic.getTextAfterCursor(CONTEXT, 0) else ic.getTextBeforeCursor(CONTEXT, 0)
         if (text == null || from < 0) {
             val code = if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
-            repeat(kotlin.math.abs(steps)) {
+            repeat(kotlin.math.abs(letters)) {
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             }
             return
         }
-        val letters = BreakIterator.getCharacterInstance().apply { setText(text.toString()) }
-        var at = if (right) letters.first() else letters.last()
-        repeat(kotlin.math.abs(steps)) {
-            val to = if (right) letters.next() else letters.previous()
+        val breaks = BreakIterator.getCharacterInstance().apply { setText(text.toString()) }
+        var at = if (right) breaks.first() else breaks.last()
+        repeat(kotlin.math.abs(letters)) {
+            val to = if (right) breaks.next() else breaks.previous()
             if (to != BreakIterator.DONE) at = to
         }
         val to = if (right) from + at else from - (text.length - at)
@@ -235,6 +275,10 @@ class Typing(
 
     /** The text box says where its selection is now, and where its underlined text is (-1: it has none). */
     fun selectionChanged(newStart: Int, newEnd: Int, composingStart: Int, composingEnd: Int) {
+        if (steps > 0) told.addLast { changed(newStart, newEnd, composingStart, composingEnd) } else step { changed(newStart, newEnd, composingStart, composingEnd) }
+    }
+
+    private fun changed(newStart: Int, newEnd: Int, composingStart: Int, composingEnd: Int) {
         val old = SystemClock.uptimeMillis() - LATE
         while (expected.isNotEmpty() && expected.first().second < old) expected.removeFirst()
         if (newStart == newEnd && expected.any { it.first == newStart }) {

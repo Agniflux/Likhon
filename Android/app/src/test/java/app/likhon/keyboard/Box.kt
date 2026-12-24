@@ -31,6 +31,12 @@ enum class Habit {
 
     /** Says the old place again after the new one. */
     ECHO,
+
+    /** Answers at once, in the middle of the change itself: a text box of Likhon's own on older Android. */
+    AT_ONCE,
+
+    /** The same, starting the input anew each time. */
+    RESTARTS_AT_ONCE,
 }
 
 /** A text box in another app: Android's own editing code, whose answers arrive when [answer] is called. */
@@ -44,6 +50,9 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
     private var last = Told(0, 0, -1, -1)
     private var depth = 0
     var keysSent = 0
+
+    /** Told at once, for the habits that do. */
+    var keyboard: Typing? = null
 
     val connection = object : BaseInputConnection(View(RuntimeEnvironment.getApplication()), true) {
         override fun getEditable() = text
@@ -67,7 +76,7 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
 
     private fun report() {
         if (depth > 0) return
-        if (habit == Habit.RESTARTS && last.start == Selection.getSelectionStart(text) && last.end == Selection.getSelectionEnd(text)) return
+        if ((habit == Habit.RESTARTS || habit == Habit.RESTARTS_AT_ONCE) && last.start == Selection.getSelectionStart(text) && last.end == Selection.getSelectionEnd(text)) return
         val now = Told(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), composing, BaseInputConnection.getComposingSpanEnd(text))
         if (now == last) return
         val old = last
@@ -80,6 +89,7 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
             Habit.ECHO -> { tell(now); tell(old); tell(now) }
             else -> tell(now)
         }
+        if (habit == Habit.AT_ONCE || habit == Habit.RESTARTS_AT_ONCE) keyboard?.let { answer(it) }
     }
 
     init {
@@ -92,7 +102,7 @@ class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, v
         while (left-- > 0 && answers.isNotEmpty()) {
             val a = answers.removeFirst()
             if (dropsUnderline) BaseInputConnection.removeComposingSpans(text)
-            if (habit == Habit.RESTARTS) {
+            if (habit == Habit.RESTARTS || habit == Habit.RESTARTS_AT_ONCE) {
                 // The app's own editing code forgets the underline when it starts anew.
                 BaseInputConnection.removeComposingSpans(text)
                 typing.restart(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), false)
@@ -133,6 +143,7 @@ class Bench(layout: String = "phonetic", private val wait: Boolean = false, priv
     init {
         typing.use(layout == "english", Repo.boards.fixed(layout))
         typing.begin(0, 0, false)
+        box.keyboard = typing
     }
 
     fun type(keys: String) = apply {
