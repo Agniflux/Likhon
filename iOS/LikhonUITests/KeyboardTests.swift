@@ -32,7 +32,7 @@ final class KeyboardTests: XCTestCase {
         app.launch()
         let e = focus(field)
         // An earlier test may have stopped in another layout or in English.
-        if !shows("ফোনেটিক", 0) {
+        if field != "number" && !shows("ফোনেটিক", 0) {
             if shows("English", 0) { key("language").tap() }
             setting("layout", 0)
             setting("digits", 0)
@@ -56,7 +56,7 @@ final class KeyboardTests: XCTestCase {
 
     private func useLikhon() {
         for _ in 0..<4 {
-            if key("space").waitForExistence(timeout: 8) { return }
+            if key("enter").waitForExistence(timeout: 8) { return }
             let next = app.buttons["Next keyboard"].firstMatch
             if next.exists { next.tap() }
         }
@@ -181,8 +181,8 @@ final class KeyboardTests: XCTestCase {
         shot("jatiya")
         setting("layout", 0)
         setting("digits", 1)
-        key("page").tap(); shot("symbols")
-        key("more").tap(); shot("symbols-more"); key("more").tap()
+        key("page").tap()
+        key("more").tap(); XCTAssert(key("√").exists, "the second symbol page"); key("more").tap()
         key("1").tap(); key("2").tap(); expect(v, "আমি আমি ১২", "Bangla digits")
         key("page").tap()
         setting("digits", 0)
@@ -243,6 +243,16 @@ final class KeyboardTests: XCTestCase {
         type("ami "); expect(v, "আমি আমি ok আমি ", "Phonetic")
     }
 
+    /// A number field gets the number pad, Latin digits and all.
+    func testNumberPad() {
+        let v = open("number")
+        for k in ["1", "0", ".", "5"] { key(k).tap() }
+        shot("numbers")
+        XCTAssertFalse(key("space").exists, "the letters' last row on the number pad")
+        expect(v, "10.5", "digits")
+        key("backspace").tap(); expect(v, "10.", "backspace")
+    }
+
     func test7BackspaceHeld() {
         let v = open("view")
         type("ami tumi ")
@@ -261,7 +271,14 @@ final class KeyboardTests: XCTestCase {
     func test8Screenshots() {
         let look = UIScreen.main.traitCollection.userInterfaceStyle == .dark ? "dark" : "light"
         open("view")
-        type("ami banglay")
+        shot("phonetic-\(look)")
+        key("page").tap(); shot("symbols-\(look)")
+        key("more").tap(); shot("symbols-more-\(look)")
+        key("page").tap()
+        setting("layout", 1); shot("probhat-\(look)")
+        setting("layout", 0)
+        type("ami bangla"); shot("suggestions-\(look)")
+        type("y")
         shot("typing-\(look)-upright")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(2)

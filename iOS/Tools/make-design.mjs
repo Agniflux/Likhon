@@ -34,6 +34,9 @@ const ICONS = {
   'scale': 'accent', 'info': 'accent', 'circle-check': 'accent', 'languages': 'accent',
 };
 
+// Backspace is not in the set: an outline of its own, the same on Android (.github/plans/phones-look.md), in the text colour.
+const BACKSPACE = ['M9 5.5H19.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12z', 'M11.5 9.5l5 5', 'M16.5 9.5l-5 5'];
+
 const out = new Map();
 const H = `// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
 // not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -61,14 +64,16 @@ ${Object.entries(KEYS).map(([n, [use, l, d]]) => `    /// ${use}
 const info = { info: { author: 'xcode', version: 1 } };
 const json = (o) => JSON.stringify(o, null, 2) + '\n';
 out.set('Icons.xcassets/Contents.json', json(info));
-for (const [name, tone] of Object.entries(ICONS)) {
-  if (!box.IconSet.flat[name]) throw new Error(`no icon "${name}" in icons.js`);
+for (const [name, tone] of [...Object.entries(ICONS), ['backspace', 'key']]) {
+  if (name !== 'backspace' && !box.IconSet.flat[name]) throw new Error(`no icon "${name}" in icons.js`);
   const pair = tone === 'key' ? ['ink', 'line'] : tone === 'on' ? ['on', 'on'] : ['accent', 'sel'];
   const images = [];
   for (const mode of ['light', 'dark']) {
     const file = `${name}-${mode}.svg`;
     // Letters knocked out of a filled shape are white in the set; in dark that shape is light, so they take the surface.
-    const svg = box.IconSet.toSVG(name, { size: 24, primary: tokens[pair[0]][mode], secondary: tokens[pair[1]][mode] });
+    const svg = name === 'backspace'
+      ? `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${tokens.ink[mode]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">\n${BACKSPACE.map((d) => `  <path d="${d}"/>`).join('\n')}\n</svg>\n`
+      : box.IconSet.toSVG(name, { size: 24, primary: tokens[pair[0]][mode], secondary: tokens[pair[1]][mode] });
     out.set(`Icons.xcassets/${name}.imageset/${file}`, svg.replaceAll('fill="#FFFFFF"', `fill="${tokens.surface[mode]}"`));
     images.push({ ...(mode === 'dark' ? { appearances: [{ appearance: 'luminosity', value: 'dark' }] } : {}), filename: file, idiom: 'universal' });
   }

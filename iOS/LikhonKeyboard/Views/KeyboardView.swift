@@ -71,18 +71,15 @@ final class KeyView: UIView {
             UIAccessibilityCustomAction(name: a.action == .nextKeyboard ? Text["key.next"] : a.label) { [weak self] _ in self?.onActivate?(a.action); return true }
         }
 
-        label.text = look.icon == nil && look.symbol == nil ? (look.title ?? key.label) : nil
+        label.text = look.icon == nil ? (look.title ?? key.label) : nil
         label.font = .likhon(look.quiet ? (metrics.wide ? 18 : 15) : look.special ? metrics.font * 0.72 : (key.label.count > 2 ? 13 : metrics.font))
         label.textColor = look.quiet ? Design.muted : Design.ink
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.5
         addSubview(label)
-        if let name = look.icon { icon.image = UIImage(named: name) } else if let symbol = look.symbol {
-            icon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: metrics.font * 0.8))
-            icon.tintColor = Design.ink
-        }
-        icon.contentMode = look.icon == nil ? .center : .scaleAspectFit
+        if let name = look.icon { icon.image = UIImage(named: name) }
+        icon.contentMode = .scaleAspectFit
         addSubview(icon)
         hint.text = key.hint
         hint.font = .likhon(metrics.wide ? 13 : 10)
@@ -101,8 +98,6 @@ final class KeyView: UIView {
         var title: String?
         /// An icon from Reference/design-v2/icons.js.
         var icon: String?
-        /// Apple's own symbol, where the icon set has none (the backspace).
-        var symbol: String?
         var spoken: String?
         /// For the space bar: the layout in use.
         var value: String?

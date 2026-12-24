@@ -67,11 +67,24 @@ func layoutTests(_ src: String) {
         }
     }
 
-    test("the phone's rows are those of the Android app") {
+    test("the phone's rows are those of .github/plans/phones-look.md") {
         func rows(_ l: BanglaLayout, _ page: Page = .letters, bangla: Bool = true) -> [String] {
             Layouts.make(.init(page: page, bangla: bangla, layout: l, needsNextKeyboard: false), fixed: labels(src, l)).rows.map { $0.map { $0.label.isEmpty ? $0.id : $0.label }.joined(separator: " ") }
         }
         let probhat = rows(.probhat), jatiya = rows(.jatiya), last = "অ/A space"
+        for bangla in [true, false] {
+            expect(Array(rows(.phonetic, bangla: bangla)[0...2]), ["q w e r t y u i o p", "a s d f g h j k l", "shift z x c v b n m backspace"], "Latin letters")
+        }
+        for (l, bangla) in [(BanglaLayout.phonetic, true), (.probhat, true), (.jatiya, true), (.phonetic, false)] {
+            expect(rows(l, .numbers, bangla: bangla), ["1 2 3 -", "4 5 6 /", "7 8 9 backspace", ". 0 , enter"], "number pad")
+            expect(Array(rows(l, .symbols, bangla: bangla)[0...2]), ["1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? backspace"], "symbols")
+            expect(Array(rows(l, .moreSymbols, bangla: bangla)[0...2]), ["1 2 3 4 5 6 7 8 9 0", "~ ` | • √ π ÷ × ° =", "?123 । ॥ { } [ ] \\ backspace"], "more symbols")
+        }
+        expect(rows(.phonetic, .symbols, bangla: false).last!, "settings ABC , \(last) . enter", "English symbols, last row")
+        let phonetic = Layouts.make(.init(), fixed: nil).rows
+        expect(phonetic[0].map(\.hint).joined(), "1234567890", "signs in the corners, top row")
+        expect((phonetic[1] + phonetic[2]).map(\.hint).joined(), "@#৳%&-+()*\"':;!?", "signs in the corners")
+        expect(phonetic[3].map(\.width), [1, 1.25, 1, 1, 3.25, 1, 1.5], "widths of the last row")
         expect(rows(.phonetic).last!, "settings ?123 , \(last) । enter", "Phonetic, last row")
         expect(rows(.phonetic, bangla: false).last!, "settings ?123 , \(last) . enter", "English, last row")
         expect(probhat[0], "১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০", "Probhat, digits")

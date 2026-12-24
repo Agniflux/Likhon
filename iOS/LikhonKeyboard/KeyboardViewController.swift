@@ -55,7 +55,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private var page = Page.letters
     private var bangla = true
-    /// A field for numbers: it opens on the digits and stays there.
+    /// A field for numbers: it opens on the number pad, or on the symbols, and stays there.
     private var numbers = false
     /// The key this field needs most, in place of the comma in English.
     private var fieldKey = ""
@@ -167,10 +167,11 @@ final class KeyboardViewController: UIInputViewController {
         fieldKind = kind
         typist.setPrivate(quiet)
         switch type {
-        case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation, .asciiCapableNumberPad: numbers = true
-        default: numbers = false
+        case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad: (numbers, page) = (true, .numbers)
+        // Signs belong to these fields too, and only the symbol pages have them.
+        case .numbersAndPunctuation: (numbers, page) = (true, .symbols)
+        default: (numbers, page) = (false, .letters)
         }
-        page = numbers ? .symbols : .letters
         fieldKey = type == .emailAddress ? "@" : type == .URL ? "/" : ""
         switch type {
         case .emailAddress, .URL, .asciiCapable: bangla = false
@@ -239,7 +240,7 @@ final class KeyboardViewController: UIInputViewController {
     private func look(_ key: Key, _ r: LayoutRequest) -> KeyView.Look {
         switch key.action {
         case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"])
-        case .backspace: return .init(special: true, symbol: "delete.left", spoken: Text["key.backspace"])
+        case .backspace: return .init(special: true, icon: "backspace", spoken: Text["key.backspace"])
         case .enter: return .init(special: true, main: true, icon: "corner-down-left", spoken: Text["key.enter"])
         case .settings: return .init(special: true, icon: "settings", spoken: Text["kb.settings"])
         case .hide: return .init(special: true, icon: "chevron-down", spoken: Text["key.hide"])

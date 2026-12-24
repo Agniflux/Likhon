@@ -36,17 +36,18 @@ final class SettingsPanel: UIView {
         [header, scroll].forEach(addSubview)
 
         choice("kb.layout", "layout", BanglaLayout.allCases.map { Text["layout." + $0.rawValue] },
-               BanglaLayout.allCases.firstIndex(of: settings.layout) ?? 0) { $0.layout = BanglaLayout.allCases[$1] }
+               BanglaLayout.allCases.firstIndex(of: settings.layout) ?? 0, icon: "languages") { $0.layout = BanglaLayout.allCases[$1] }
         choice("kb.digits", "digits", ["123", "১২৩"], settings.banglaDigits ? 1 : 0) { $0.banglaDigits = $1 == 1 }
         choice("kb.dari", "dari", ["।", "."], settings.dari ? 0 : 1) { $0.dari = $1 == 0 }
         toggle("kb.suggestions", "suggestions", \.suggestions)
         toggle("kb.autocorrect", "autocorrect", \.autocorrect)
         toggle("kb.learn", "learn", \.learn, note: "kb.learnP")
-        toggle("kb.underline", "underline", \.underline, note: "kb.underlineP")
         button(forget, Text["kb.forgetAll"], "settings-forget")
         forget.setTitleColor(Design.red, for: .normal)
         forget.addTarget(self, action: #selector(forgetWords), for: .touchUpInside)
         row(Text["kb.forget"], nil, forget)
+        // Only on iPhone and iPad, so after what every phone has.
+        toggle("kb.underline", "underline", \.underline, note: "kb.underlineP")
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -58,7 +59,7 @@ final class SettingsPanel: UIView {
         b.accessibilityIdentifier = id
     }
 
-    private func row(_ name: String, _ note: String?, _ control: UIView) {
+    private func row(_ name: String, _ note: String?, _ control: UIView, icon: String? = nil) {
         let l = UILabel()
         l.numberOfLines = 0
         let text = NSMutableAttributedString(string: name, attributes: [.font: UIFont.likhon(15), .foregroundColor: Design.ink])
@@ -68,6 +69,12 @@ final class SettingsPanel: UIView {
         control.setContentHuggingPriority(.required, for: .horizontal)
         control.setContentCompressionResistancePriority(.required, for: .horizontal)
         let r = UIStackView(arrangedSubviews: [l, control])
+        if let icon = icon {
+            let i = UIImageView(image: UIImage(named: icon))
+            i.setContentHuggingPriority(.required, for: .horizontal)
+            i.setContentCompressionResistancePriority(.required, for: .horizontal)
+            r.insertArrangedSubview(i, at: 0)
+        }
         r.alignment = .center
         r.spacing = 10
         r.isLayoutMarginsRelativeArrangement = true
@@ -76,7 +83,7 @@ final class SettingsPanel: UIView {
         stack.addArrangedSubview(r)
     }
 
-    private func choice(_ name: String, _ id: String, _ items: [String], _ index: Int, _ set: @escaping (inout KeyboardSettings, Int) -> Void) {
+    private func choice(_ name: String, _ id: String, _ items: [String], _ index: Int, icon: String? = nil, _ set: @escaping (inout KeyboardSettings, Int) -> Void) {
         let c = UISegmentedControl(items: items)
         c.selectedSegmentIndex = index
         c.selectedSegmentTintColor = Design.sel
@@ -88,7 +95,7 @@ final class SettingsPanel: UIView {
             set(&self.settings, c.selectedSegmentIndex)
             self.onChange?(self.settings)
         }, for: .valueChanged)
-        row(Text[name], nil, c)
+        row(Text[name], nil, c, icon: icon)
     }
 
     private func toggle(_ name: String, _ id: String, _ path: WritableKeyPath<KeyboardSettings, Bool>, note: String? = nil) {

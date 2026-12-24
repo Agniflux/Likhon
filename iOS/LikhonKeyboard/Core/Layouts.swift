@@ -35,7 +35,7 @@ struct Key: Equatable {
     var alternates: [Alternate] = []
 }
 
-enum Page: Equatable { case letters, symbols, moreSymbols }
+enum Page: Equatable { case letters, symbols, moreSymbols, numbers }
 
 struct KeyboardLayout {
     var rows: [[Key]]
@@ -96,6 +96,7 @@ enum Layouts {
     // MARK: Building
 
     static func make(_ r: LayoutRequest, fixed: FixedLabels?) -> KeyboardLayout {
+        if r.page == .numbers { return numberPad() }
         let isFixed = r.bangla && r.layout != .phonetic && fixed != nil
         var rows: [[Key]]
         var units: Double
@@ -280,6 +281,15 @@ enum Layouts {
         ]
     }
 
+    /// Number, phone and date fields: Latin digits only, whatever the settings say.
+    private static func numberPad() -> KeyboardLayout {
+        func row(_ s: String) -> [Key] { s.map { plain(String($0)) } }
+        var comma = plain(",", ["+", "*", "#", ":", "(", ")"], id: "comma")
+        comma.hint = "+"
+        return KeyboardLayout(rows: [row("123-"), row("456/"), row("789") + [special("backspace", .backspace, 1)],
+                                     row(".0") + [comma, special("enter", .enter, 1)]], units: 4)
+    }
+
     // MARK: Bottom row
 
     private static func bottom(_ r: LayoutRequest, units: Double, fixed: FixedLabels?) -> [Key] {
@@ -291,7 +301,7 @@ enum Layouts {
         language.hint = "…"
         language.alternates = BanglaLayout.allCases.map { .init(label: $0.ownName, action: .layout($0)) } + [.init(label: "English", action: .layout(nil))]
         // No globe key (owner, 2026-12-24): iOS has its own on most iPhones. Where it has none, the hold leads on.
-        if r.needsNextKeyboard { language.alternates.append(.init(label: "🌐", action: .nextKeyboard)) }
+        if r.needsNextKeyboard { language.alternates.append(.init(label: "…", action: .nextKeyboard)) }
         var left = [gear, page], right: [Key]
         if wide {
             // The wide letter pages have the comma, the stop and Return in their own rows.

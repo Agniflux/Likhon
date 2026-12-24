@@ -43,10 +43,10 @@ screenshots are on the run's page under Artifacts.
   keyboard's settings marks it instead. It is off by default: while text is marked, iOS does not tell a keyboard that the
   person tapped elsewhere, so the next letters would still go into the old word.
 - **Switching.** A tap on the অ/A key changes between Bangla and English. Holding it offers Phonetic, Probhat, Jatiya and English, and the
-  next keyboard (🌐) on devices where iOS shows no globe of its own: an iPad, an iPhone with a home button. The gear
+  next keyboard ("…") on devices where iOS shows no globe of its own: an iPad, an iPhone with a home button. The gear
   has the Bangla layouts too.
-- **The keys of a phone** are those of the Android app, in the same places (`CoreTests/LayoutTests.swift` holds the rows).
-  Every letter also has a sign in its corner for a long press, which Android has only on the top row.
+- **The look** is the same as on Android: rows, sizes and colours are in `.github/plans/phones-look.md`, and
+  `CoreTests/LayoutTests.swift` checks the rows. Number, phone and date fields get a number pad.
 - **The layout follows the width it is given**, not the device: an iPad gets a number row, its small floating keyboard gets
   the phone layout.
 - Suggestions and autocorrect work in Phonetic, as in the engine on every system. Probhat, Jatiya and English have none.
