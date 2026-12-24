@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-labelledby="keyboard-title">
+  <title id="keyboard-title">Keyboard</title>
+  <rect x="2.5" y="5.5" width="19" height="13" rx="2" fill="#263063" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="6.5" cy="9.5" r="0.875" fill="#8FA6FF"/>
+  <circle cx="10" cy="9.5" r="0.875" fill="#8FA6FF"/>
+  <circle cx="14" cy="9.5" r="0.875" fill="#8FA6FF"/>
+  <circle cx="17.5" cy="9.5" r="0.875" fill="#8FA6FF"/>
+  <circle cx="6.5" cy="12.5" r="0.875" fill="#8FA6FF"/>
+  <circle cx="17.5" cy="12.5" r="0.875" fill="#8FA6FF"/>
+  <path d="M8 15.25h8" fill="none" stroke="#8FA6FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

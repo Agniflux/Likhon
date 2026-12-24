@@ -33,7 +33,7 @@ engine() {
   local args=()
   for t in "${targets[@]}"; do args+=(--target "$t"); done
   # Only the static library: a dynamic one cannot be used here and would have to be signed.
-  ( cd "$src" && cargo rustc --release -p likhon-ffi --crate-type staticlib "${args[@]}" )
+  ( cd "$src" && cargo rustc --release -p likhon-ffi --lib --crate-type staticlib "${args[@]}" )
   local out="${CARGO_TARGET_DIR:-$src/target}"
   mkdir -p "$build/simulator"
   lipo -create "$out/aarch64-apple-ios-sim/release/liblikhon_ffi.a" "$out/x86_64-apple-ios/release/liblikhon_ffi.a" \
@@ -48,7 +48,9 @@ simulator() {
   local name="Likhon $1" type="$2" id
   id="$(xcrun simctl list devices | sed -n "s/^ *$name (\([0-9A-F-]*\)).*/\1/p" | head -1)"
   [ -n "$id" ] && xcrun simctl delete "$id"
-  id="$(xcrun simctl create "$name" "$type")"
+  # The iOS version this Xcode was made for: a newer simulator than the Xcode does not run its tests reliably.
+  local ios="${LIKHON_IOS:-$(xcrun --sdk iphonesimulator --show-sdk-version)}"
+  id="$(xcrun simctl create "$name" "$type" "com.apple.CoreSimulator.SimRuntime.iOS-${ios//./-}")"
   defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
   xcrun simctl bootstatus "$id" -b >&2
   xcrun simctl install "$id" "$build/dd/Build/Products/Debug-iphonesimulator/Likhon.app"

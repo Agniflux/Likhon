@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: xcodebuild -version && xcrun simctl list runtimes devicetypes | grep -E "iOS|iPhone 1[67]|iPad"
+      - run: xcodebuild -version && ls -d /Applications/Xcode*.app
       - uses: actions/cache@v4
         id: engine
         with:
