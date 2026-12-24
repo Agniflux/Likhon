@@ -85,7 +85,7 @@ final class KeyboardTests: XCTestCase {
     }
 
     private func setting(_ id: String, _ segment: Int) {
-        app.buttons["strip-settings"].tap()
+        key("settings").tap()
         let c = app.segmentedControls["settings-" + id]
         XCTAssert(c.waitForExistence(timeout: 5), "settings did not open")
         c.buttons.element(boundBy: segment).tap()
@@ -105,7 +105,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
+        let memory = Double(key("settings").value as? String ?? "") ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")
@@ -192,7 +192,7 @@ final class KeyboardTests: XCTestCase {
         // A long press types the sign shown in the key's corner.
         key("a").press(forDuration: 0.9); expect(v, "আমি আমি ১২3ok @", "long press")
         key("language").tap()
-        app.buttons["strip-settings"].tap(); shot("settings"); app.buttons["settings-done"].tap()
+        key("settings").tap(); shot("settings"); app.buttons["settings-done"].tap()
     }
 
     /// The standard English layout: what is typed is what appears, with a capital letter at the start of a sentence.
@@ -216,6 +216,17 @@ final class KeyboardTests: XCTestCase {
         guard let i = i else { return from.press(forDuration: 1) }
         let x = min(max(f.midX - cell / 2 - 2, 4), app.frame.width - 4 * cell - 8) + 2 + cell * (CGFloat(i) + 0.5)
         from.press(forDuration: 1, thenDragTo: from.withOffset(CGVector(dx: x - f.midX, dy: -40)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// The cursor goes from field to field: the keyboard must survive every change (iOS sends some of them half-empty).
+    func testChangingFields() {
+        open("view")
+        for round in 0..<3 {
+            for name in ["quiet", "code", "field", "email", "web", "view"] {
+                (name == "web" ? app.webViews.textViews.firstMatch : app.descendants(matching: .any)[name].firstMatch).tap()
+                XCTAssert(key("space").waitForExistence(timeout: 15), "round \(round): no keyboard in \(name)")
+            }
+        }
     }
 
     func testHoldLanguageKeyForLayouts() {
@@ -258,7 +269,7 @@ final class KeyboardTests: XCTestCase {
         shot("typing-\(look)-sideways")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
-        app.buttons["strip-settings"].tap(); shot("settings-\(look)"); app.buttons["settings-done"].tap()
+        key("settings").tap(); shot("settings-\(look)"); app.buttons["settings-done"].tap()
     }
 
     /// The small floating keyboard of an iPad: the phone layout, although the device is an iPad.

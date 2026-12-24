@@ -99,7 +99,6 @@ jobs:
           key: ${{ needs.stored.outputs.key }}
           fail-on-cache-miss: true
       - run: ./iOS/build-ios.sh test ${{ matrix.device }}
-        env: { LIKHON_ONLY: KeyboardTests/test5PrivateFields, LIKHON_REPEAT: 6 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

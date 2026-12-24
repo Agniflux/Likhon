@@ -52,7 +52,6 @@ final class KeyboardViewController: UIInputViewController {
     private let strip = StripView()
     private var panel: SettingsPanel?
     private var height: NSLayoutConstraint?
-    private let nextKey = UIButton(type: .custom)
 
     private var page = Page.letters
     private var bangla = true
@@ -88,12 +87,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.overlay = view
         keys.accessibilityIdentifier = "keys"
         strip.onPick = { [weak self] in self?.typist.pick($0, $1); self?.refresh() }
-        strip.onSettings = { [weak self] in self?.openSettings() }
         strip.onHide = { [weak self] in self?.dismissKeyboard() }
-        nextKey.accessibilityIdentifier = "key-next"
-        nextKey.accessibilityLabel = Text["key.next"]
-        // iOS follows these touches itself: a tap goes to the next keyboard, a hold lists them all.
-        nextKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         view.addSubview(keys)
         view.addSubview(strip)
         // The height is asked for by a plate behind the keys that touches all four edges. Asked for on `view` itself, it
@@ -147,6 +141,7 @@ final class KeyboardViewController: UIInputViewController {
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         readField()
+        if !textDocumentProxy.hasText { capitalize() }
         typist.fieldChanged()
         refresh()
     }
@@ -165,7 +160,9 @@ final class KeyboardViewController: UIInputViewController {
         // iOS has no "do not learn" sign for a field. Switched-off correction is the nearest: codes, names, addresses.
         let secret: [UITextContentType] = [.password, .newPassword, .oneTimeCode, .creditCardNumber, .username]
         let quiet = p.isSecureTextEntry == true || p.autocorrectionType == .no || content.map(secret.contains) == true
-        let kind = "\(type.rawValue) \(content?.rawValue ?? "") \(quiet) \(p.documentIdentifier)"
+        // Not by `documentIdentifier`: iOS has none for a moment while the cursor changes fields, and reading it then
+        // ends the keyboard (29 crash reports from the simulators, 2026-12-24).
+        let kind = "\(type.rawValue) \(content?.rawValue ?? "") \(quiet)"
         guard kind != fieldKind else { return }
         fieldKind = kind
         typist.setPrivate(quiet)
@@ -216,14 +213,14 @@ final class KeyboardViewController: UIInputViewController {
         if view.bounds.width > 0, shown.map({ $0 == (r, m, shift, enter) }) != true {
             shown = (r, m, shift, enter)
             let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
-            keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
+            keys.show(layout, metrics: m) { look($0, r) }
             let h = m.height(rows: layout.rows.count)
             keysHeight = h - m.stripHeight
             if height?.constant != h { height?.constant = h }
             view.setNeedsLayout()
         }
         #if DEBUG
-        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
+        keys.keyViews.first { $0.key.action == .settings }?.accessibilityValue = String(format: "%.1f", Self.megabytes())
         #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, hides: !m.wide)
     }
@@ -244,14 +241,14 @@ final class KeyboardViewController: UIInputViewController {
         case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"])
         case .backspace: return .init(special: true, symbol: "delete.left", spoken: Text["key.backspace"])
         case .enter: return .init(special: true, main: true, icon: "corner-down-left", spoken: Text["key.enter"])
-        case .nextKeyboard: return .init(special: true, symbol: "globe", spoken: Text["key.next"])
+        case .settings: return .init(special: true, icon: "settings", spoken: Text["kb.settings"])
         case .hide: return .init(special: true, icon: "chevron-down", spoken: Text["key.hide"])
         case .space:
             let name = bangla ? r.layout.ownName : "English"
             return .init(title: name, spoken: Text["key.space"], value: name, quiet: true)
         case .language: return .init(special: true, icon: "languages", spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"])
         case .page(let p): return .init(special: true, spoken: Text[p == .letters ? "key.letters" : "key.symbols"])
-        case .engine, .engineKeys, .text, .layout: return .init()
+        case .engine, .engineKeys, .text, .layout, .nextKeyboard: return .init()
         }
     }
 
@@ -316,7 +313,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             shift = .off
             capitalize()
         case .hide: typist.finish(); dismissKeyboard()
-        case .nextKeyboard: typist.finish(); advanceToNextInputMode()  // VoiceOver; touches go through `nextKey`
+        case .nextKeyboard: typist.finish(); advanceToNextInputMode()
+        case .settings: openSettings()
         }
         refresh()
     }

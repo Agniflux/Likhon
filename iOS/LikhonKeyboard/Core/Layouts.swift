@@ -13,7 +13,7 @@ struct Key: Equatable {
         case engineKeys(String)
         /// Exactly this text; the word being typed ends first.
         case text(String)
-        case shift, backspace, enter, space, language, nextKeyboard, hide
+        case shift, backspace, enter, space, language, settings, nextKeyboard, hide
         case page(Page)
         /// Straight to a Bangla layout, or to English (nil).
         case layout(BanglaLayout?)
@@ -70,7 +70,7 @@ struct LayoutRequest: Equatable {
     var dari = true
     /// In English, a key that suits the field instead of the comma: "@" for email, "/" for a web address.
     var fieldKey = ""
-    /// iOS asks for a next-keyboard key (it has none of its own on screen).
+    /// iOS shows no globe of its own (an iPad, an iPhone with a home button), so the keyboard must offer the way on.
     var needsNextKeyboard = true
 }
 
@@ -284,19 +284,21 @@ enum Layouts {
 
     private static func bottom(_ r: LayoutRequest, units: Double, fixed: FixedLabels?) -> [Key] {
         let s = units / 10, letters = r.page == .letters, wide = r.wide && letters
-        let page = special("page", .page(letters ? .symbols : .letters), 1.5 * s, label: letters ? "?123" : (r.bangla ? "কখগ" : "ABC"))
+        let gear = special("settings", .settings, s)
+        let page = special("page", .page(letters ? .symbols : .letters), (wide ? 1.3 : 1.25) * s, label: letters ? "?123" : (r.bangla ? "কখগ" : "ABC"))
         // A tap switches Bangla and English; a hold offers every layout. The key shows an icon.
         var language = special("language", .language, (wide ? 1.2 : 1) * s, label: "অ/A")
         language.hint = "…"
         language.alternates = BanglaLayout.allCases.map { .init(label: $0.ownName, action: .layout($0)) } + [.init(label: "English", action: .layout(nil))]
-        let next = r.needsNextKeyboard ? [special("next", .nextKeyboard, s)] : []
-        var left = [page], right: [Key]
+        // No globe key (owner, 2026-12-24): iOS has its own on most iPhones. Where it has none, the hold leads on.
+        if r.needsNextKeyboard { language.alternates.append(.init(label: "🌐", action: .nextKeyboard)) }
+        var left = [gear, page], right: [Key]
         if wide {
             // The wide letter pages have the comma, the stop and Return in their own rows.
-            left += next + [language]
+            left.append(language)
             right = [special("hide", .hide, 1.3 * s)]
         } else {
-            left += [sized(letters ? comma(r, fixed) : plain(",", id: "comma"), s)] + next + [language]
+            left += [sized(letters ? comma(r, fixed) : plain(",", id: "comma"), s), language]
             right = [sized(letters ? stop(r, fixed) : plain(".", ["।", "॥", "…"], id: "stop"), s), special("enter", .enter, 1.5 * s)]
         }
         let taken = (left + right).reduce(0) { $0 + $1.width + $1.gap }

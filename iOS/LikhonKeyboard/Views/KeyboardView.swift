@@ -68,7 +68,7 @@ final class KeyView: UIView {
         accessibilityValue = look.value
         // What a hold offers, for VoiceOver.
         accessibilityCustomActions = key.alternates.map { a in
-            UIAccessibilityCustomAction(name: a.label) { [weak self] _ in self?.onActivate?(a.action); return true }
+            UIAccessibilityCustomAction(name: a.action == .nextKeyboard ? Text["key.next"] : a.label) { [weak self] _ in self?.onActivate?(a.action); return true }
         }
 
         label.text = look.icon == nil && look.symbol == nil ? (look.title ?? key.label) : nil
@@ -101,7 +101,7 @@ final class KeyView: UIView {
         var title: String?
         /// An icon from Reference/design-v2/icons.js.
         var icon: String?
-        /// Apple's own symbol, where the icon set has none (the globe and the backspace).
+        /// Apple's own symbol, where the icon set has none (the backspace).
         var symbol: String?
         var spoken: String?
         /// For the space bar: the layout in use.
@@ -133,7 +133,6 @@ final class KeyboardView: UIView {
     private(set) var keyViews: [KeyView] = []
     private var layoutInUse = KeyboardLayout(rows: [], units: 10)
     private var metrics = KeyboardMetrics.fitting(width: 320, verticalCompact: false)
-    private var nextButton: UIButton?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -142,8 +141,8 @@ final class KeyboardView: UIView {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// Replaces the keys. `nextKeyboard` must be a real control: iOS follows its touches to show the keyboard list.
-    func show(_ layout: KeyboardLayout, metrics: KeyboardMetrics, nextKeyboard: UIButton?, look: (Key) -> KeyView.Look) {
+    /// Replaces the keys.
+    func show(_ layout: KeyboardLayout, metrics: KeyboardMetrics, look: (Key) -> KeyView.Look) {
         cancelTouches()
         layoutInUse = layout
         self.metrics = metrics
@@ -154,11 +153,6 @@ final class KeyboardView: UIView {
             addSubview(v)
             return v
         }
-        nextButton = nextKeyboard
-        if let b = nextKeyboard, let v = keyViews.first(where: { $0.key.action == .nextKeyboard }) {
-            v.isAccessibilityElement = false
-            addSubview(b)
-        } else { nextKeyboard?.removeFromSuperview() }
         setNeedsLayout()
     }
 
@@ -178,9 +172,6 @@ final class KeyboardView: UIView {
                 x += w
                 i += 1
             }
-        }
-        if let b = nextButton, let v = keyViews.first(where: { $0.key.action == .nextKeyboard }) {
-            b.frame = v.frame.insetBy(dx: -metrics.gapX / 2, dy: -metrics.gapY / 2)
         }
     }
 

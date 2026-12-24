@@ -34,7 +34,7 @@ screenshots are on the run's page under Artifacts.
 ## How it works, and what iOS does not allow
 
 - **No "Allow Full Access", no network, no permissions.** The setup app and the keyboard therefore cannot share data:
-  the typing settings and learned words live in the keyboard, and its settings open from the gear on the keyboard.
+  the typing settings and learned words live in the keyboard, and its settings open from the gear at the left of the bottom row.
   For the same reason the keyboard cannot tell whether the agreement was accepted in the app.
 - **Password fields** always show Apple's keyboard. Likhon also treats one-time codes, card numbers, user names and any
   field with correction switched off as private: no suggestions, nothing learned.
@@ -42,7 +42,8 @@ screenshots are on the run's page under Artifacts.
 - **The word being typed** is ordinary text, and is replaced as it changes. "Underline the word being typed" in the
   keyboard's settings marks it instead. It is off by default: while text is marked, iOS does not tell a keyboard that the
   person tapped elsewhere, so the next letters would still go into the old word.
-- **Switching.** A tap on the অ/A key changes between Bangla and English. Holding it offers Phonetic, Probhat, Jatiya and English; the gear
+- **Switching.** A tap on the অ/A key changes between Bangla and English. Holding it offers Phonetic, Probhat, Jatiya and English, and the
+  next keyboard (🌐) on devices where iOS shows no globe of its own: an iPad, an iPhone with a home button. The gear
   has the Bangla layouts too.
 - **The keys of a phone** are those of the Android app, in the same places (`CoreTests/LayoutTests.swift` holds the rows).
   Every letter also has a sign in its corner for a long press, which Android has only on the top row.

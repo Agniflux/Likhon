@@ -38,7 +38,10 @@ func layoutTests(_ src: String) {
         all { r, layout in
             let actions = layout.rows.joined().map(\.action)
             for a in [Key.Action.backspace, .enter, .space, .language] { expect(actions.contains(a), true, "\(a) missing: \(r)") }
-            expect(actions.contains(.nextKeyboard), r.needsNextKeyboard, "next keyboard: \(r)")
+            expect(actions.contains(.nextKeyboard), false, "a globe key: \(r)")
+            expect(layout.rows.last!.first!.action == .settings, true, "the gear is not first in the last row: \(r)")
+            let held = layout.rows.joined().first { $0.action == .language }!.alternates.map(\.action)
+            expect(held.contains(.nextKeyboard), r.needsNextKeyboard, "the way to the next keyboard: \(r)")
             if r.page == .letters { expect(actions.contains(.shift), true, "shift missing: \(r)") }
         }
     }
@@ -69,18 +72,18 @@ func layoutTests(_ src: String) {
             Layouts.make(.init(page: page, bangla: bangla, layout: l, needsNextKeyboard: false), fixed: labels(src, l)).rows.map { $0.map { $0.label.isEmpty ? $0.id : $0.label }.joined(separator: " ") }
         }
         let probhat = rows(.probhat), jatiya = rows(.jatiya), last = "অ/A space"
-        expect(rows(.phonetic).last!, "?123 , \(last) । enter", "Phonetic, last row")
-        expect(rows(.phonetic, bangla: false).last!, "?123 , \(last) . enter", "English, last row")
+        expect(rows(.phonetic).last!, "settings ?123 , \(last) । enter", "Phonetic, last row")
+        expect(rows(.phonetic, bangla: false).last!, "settings ?123 , \(last) . enter", "English, last row")
         expect(probhat[0], "১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০", "Probhat, digits")
         expect(probhat[1], "দ ূ ী র ট এ ু ি ও প", "Probhat, first letters")
         expect(probhat[2], "া স ড ত গ হ জ ক ল ে ো", "Probhat, middle")
         expect(probhat[3], "shift \u{09DF} শ চ আ ব ন ম ্ backspace", "Probhat, third")
-        expect(probhat[4], "?123 , \(last) । enter", "Probhat, last")
+        expect(probhat[4], "settings ?123 , \(last) । enter", "Probhat, last")
         expect(jatiya[1], "ঙ য ড প ট চ জ হ গ ড়", "Jatiya, first letters")
         expect(jatiya[2], "ৃ ু ি ব ্ া ক ত দ", "Jatiya, middle")
         expect(jatiya[3], "shift ঁ ো ে র ন স ম backspace", "Jatiya, third")
-        expect(jatiya[4], "?123 , \(last) . enter", "Jatiya, last")
-        expect(rows(.jatiya, .symbols), ["1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? backspace", "কখগ , \(last) . enter"], "symbols")
+        expect(jatiya[4], "settings ?123 , \(last) . enter", "Jatiya, last")
+        expect(rows(.jatiya, .symbols), ["1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? backspace", "settings কখগ , \(last) . enter"], "symbols")
         expect(rows(.phonetic, .moreSymbols)[1...2].joined(separator: " "), "~ ` | • √ π ÷ × ° = ?123 । ॥ { } [ ] \\ backspace", "more symbols")
     }
 

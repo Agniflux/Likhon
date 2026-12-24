@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
 // not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-// The row above the keys: the gear, then suggestions while a word is typed; between words the name and, on a phone, a
+// The row above the keys: suggestions while a word is typed; between words the name and, on a phone, a
 // button that hides the keyboard. The word Space types
 // stands in the middle, with the next two beside it; the rest scroll in.
 
@@ -9,13 +9,11 @@ import UIKit
 final class StripView: UIView {
     /// The row's number and the word it showed: a choice counts only while that row still says that word.
     var onPick: ((Int, String) -> Void)?
-    var onSettings: (() -> Void)?
     var onHide: (() -> Void)?
 
     private let scroll = UIScrollView()
     private let stack = UIStackView()
     private let title = UILabel()
-    let gear = UIButton(type: .custom)
     private let hide = UIButton(type: .custom)
     private var words: [String] = []
     private var selected = 0
@@ -31,14 +29,10 @@ final class StripView: UIView {
         hide.accessibilityIdentifier = "strip-hide"
         hide.accessibilityLabel = Text["key.hide"]
         hide.addTarget(self, action: #selector(hideKeyboard), for: .touchUpInside)
-        gear.setImage(UIImage(named: "settings"), for: .normal)
-        gear.accessibilityIdentifier = "strip-settings"
-        gear.accessibilityLabel = Text["kb.settings"]
-        gear.addTarget(self, action: #selector(openSettings), for: .touchUpInside)
         scroll.showsHorizontalScrollIndicator = false
         scroll.addSubview(stack)
         stack.spacing = 4
-        [title, scroll, gear, hide].forEach(addSubview)
+        [title, scroll, hide].forEach(addSubview)
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -85,15 +79,13 @@ final class StripView: UIView {
     }
 
     @objc private func pick(_ b: UIButton) { onPick?(b.tag, words[b.tag]) }
-    @objc private func openSettings() { onSettings?() }
     @objc private func hideKeyboard() { onHide?() }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        gear.frame = CGRect(x: 2, y: 0, width: 44, height: bounds.height)
         title.frame = CGRect(x: 48, y: 0, width: bounds.width - 96, height: bounds.height)
         hide.frame = CGRect(x: bounds.width - 46, y: 0, width: 44, height: bounds.height)
-        scroll.frame = CGRect(x: 48, y: 3, width: bounds.width - 52, height: bounds.height - 6)
+        scroll.frame = CGRect(x: 4, y: 3, width: bounds.width - 8, height: bounds.height - 6)
         // Three words share the bar, as people know it; a longer one takes the room it needs, and the rest scroll in.
         let third = (scroll.bounds.width - 8) / CGFloat(min(max(words.count, 1), bounds.width >= 600 ? 5 : 3))
         var width: CGFloat = 0
