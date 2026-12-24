@@ -68,6 +68,38 @@ class TypingTest {
         assertEquals("আমি বাংলাদেশ ", Bench(box = Box(dropsUnderline = true)).type("ami bangladesh ").text)
     }
 
+    @Test fun `apps with other habits get the same text`() {
+        for (habit in Habit.entries) for (wait in listOf(false, true)) for (tells in listOf(false, true)) {
+            fun bench() = Bench(box = Box(habit = habit, tellsText = tells), wait = wait)
+            assertEquals("$habit wait=$wait", "আমি", bench().type("ami").answer().text)
+            assertEquals("$habit wait=$wait", "আমি বাংলাদেশ। ", bench().type("ami banglaa<desh. ").answer().text)
+        }
+        for (habit in Habit.entries) for (seed in 0 until 120) {
+            val r = Random(seed)
+            val keys = String(CharArray(30) { "amibngldeshkrtoOTU  <.,/"[r.nextInt(24)] })
+            val late = Bench(box = Box(habit = habit, tellsText = seed % 2 == 0), wait = true, dictionary = false)
+            for (k in keys) {
+                late.type("$k")
+                late.answer(r.nextInt(4))
+            }
+            assertEquals("$habit $seed: $keys", Bench(dictionary = false).type(keys).text, late.answer().text)
+        }
+    }
+
+    @Test fun `a real move still ends the word, whatever habits the app has`() {
+        for (habit in Habit.entries) {
+            val b = Bench(box = Box(habit = habit)).type("ami bangla").tap(5)
+            assertEquals("$habit", "আমি বাংলা", b.text)
+            assertEquals("$habit", "আমি বকাংলা", b.type("k").text)
+        }
+    }
+
+    @Test fun `moving behind the same word elsewhere ends the word`() {
+        val b = Bench().type("ami ami").tap(3)
+        assertEquals("", b.underlined)
+        assertEquals("আমির আমি", b.type("r").text)
+    }
+
     @Test fun `backspace takes one key off the word, then letters off the text`() {
         val b = Bench().type("amir<")
         assertEquals("আমি", b.text)

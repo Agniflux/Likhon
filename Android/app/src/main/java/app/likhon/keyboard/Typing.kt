@@ -8,14 +8,16 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.UnderlineSpan
 import android.view.KeyEvent
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 
 /**
  * Carries what the engine says into the text box: the word being typed is underlined ("composing" text) until it ends.
  *
- * The text box belongs to another app and answers late, so this class keeps count of where the cursor should be. An
- * update that is not one of the places it moved the cursor to means the person (or the app) moved it: the word then
- * ends as it stands, and nothing is typed twice.
+ * The text box belongs to another app and answers late, so this class keeps count of where the cursor should be. When
+ * an app tells something else, the text itself decides: apps tell old places, half-done changes or their own counting,
+ * and only when the word is no longer right before the cursor did someone move it. The word then ends as it stands, and
+ * nothing is typed twice.
  *
  * Main thread only. Holds one word in memory and writes nothing anywhere.
  */
@@ -61,6 +63,17 @@ class Typing(
         end = selectionEnd
         this.private = private
         engine.setPrivate(private)
+    }
+
+    /** The app started the same text box anew. Some do that after every letter: the word goes on if it is still there. */
+    fun restart(selectionStart: Int, selectionEnd: Int, private: Boolean) {
+        val ic = connection()
+        if (!typing || ic == null || private != this.private || selectionStart != selectionEnd || !wordIsThere(ic, unknown = false)) {
+            return begin(selectionStart, selectionEnd, private)
+        }
+        expected.clear()
+        place(selectionStart)
+        underline(ic)
     }
 
     /** English, or Bangla with the layout the engine's settings name. */
@@ -196,7 +209,7 @@ class Typing(
         val ic = connection() ?: return
         finish()
         val right = steps > 0
-        val from = if (right) maxOf(start, end) else minOf(start, end)
+        val from = cursor(ic) ?: if (right) maxOf(start, end) else minOf(start, end)
         val text = if (right) ic.getTextAfterCursor(CONTEXT, 0) else ic.getTextBeforeCursor(CONTEXT, 0)
         if (text == null || from < 0) {
             val code = if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
@@ -220,24 +233,74 @@ class Typing(
 
     // ---- The text box answers -------------------------------------------------------------------------------------------
 
-    /** The text box says where its selection is now, and where its underlined text starts (-1: it has none). */
-    fun selectionChanged(newStart: Int, newEnd: Int, composingStart: Int) {
+    /** The text box says where its selection is now, and where its underlined text is (-1: it has none). */
+    fun selectionChanged(newStart: Int, newEnd: Int, composingStart: Int, composingEnd: Int) {
         val old = SystemClock.uptimeMillis() - LATE
         while (expected.isNotEmpty() && expected.first().second < old) expected.removeFirst()
         if (newStart == newEnd && expected.any { it.first == newStart }) {
             // Places it went through are done. This one stays: the same place is told again when only the underline changed.
             while (expected.first().first != newStart) expected.removeFirst()
             // Everything is confirmed, but the app dropped the underline: mark the word again, or it would be typed twice.
-            if (expected.size == 1 && typing && composingStart < 0) connection()?.setComposingRegion(wordStart, wordStart + word.length)
+            if (expected.size == 1 && typing && composingStart < 0) connection()?.let(::underline)
             return
         }
         if (newStart == start && newEnd == end) return
+        if (typing && stillTyping(composingStart, composingEnd, newStart)) return
         val known = start >= 0
         expected.clear()
         start = newStart
         end = newEnd
         // The app had not said where the cursor was: this is the first time it does.
         if (!known) wordStart = newStart - word.length else finish()
+    }
+
+    /** The app told a place Likhon did not send the cursor to. True when the cursor is still at the end of the word. */
+    private fun stillTyping(composingStart: Int, composingEnd: Int, told: Int): Boolean {
+        val ic = connection() ?: return false
+        if (!wordIsThere(ic, unknown = false) || !ic.getSelectedText(0).isNullOrEmpty()) return false
+        val at = cursor(ic) ?: return true
+        if (at == wordStart + word.length) return true
+        // Somewhere else, after the same letters. The underline tells whether that is this word, or its twin.
+        if (composingEnd >= 0 && composingEnd != told) return false
+        if (told != at) return true // An old place: the newest one is still to come.
+        expected.clear()
+        place(at)
+        if (composingStart < 0) underline(ic)
+        return true
+    }
+
+    /** Marks the word before the cursor as the one being typed again, or the next letter would type it twice. */
+    private fun underline(ic: InputConnection) {
+        if (!wordIsThere(ic, unknown = false)) return
+        val at = cursor(ic)
+        if (at != null && at >= word.length) {
+            place(at)
+            ic.setComposingRegion(wordStart, at)
+            return
+        }
+        // The app does not say where the cursor is, so no place is trusted: the word is taken out and put back.
+        ic.beginBatchEdit()
+        ic.finishComposingText()
+        ic.deleteSurroundingText(word.length, 0)
+        ic.setComposingText(underlined(word), 1)
+        ic.endBatchEdit()
+    }
+
+    private fun underlined(text: String) = SpannableString(text).apply {
+        setSpan(UnderlineSpan(), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or Spanned.SPAN_COMPOSING)
+    }
+
+    /** The word ends at [at]. */
+    private fun place(at: Int) {
+        start = at
+        end = at
+        wordStart = at - word.length
+    }
+
+    /** Where the cursor really is, or null when the app does not say or something is selected. */
+    private fun cursor(ic: InputConnection): Int? {
+        val t = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return null
+        return if (t.selectionStart == t.selectionEnd && t.selectionStart >= 0) t.startOffset + t.selectionStart else null
     }
 
     // ---- Doing it ---------------------------------------------------------------------------------------------------------
@@ -253,9 +316,7 @@ class Typing(
         }
         wordStart = if (known) at else -1
         if (step.preedit.isNotEmpty()) {
-            val shown = SpannableString(step.preedit)
-            shown.setSpan(UnderlineSpan(), 0, shown.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE or Spanned.SPAN_COMPOSING)
-            ic.setComposingText(shown, 1)
+            ic.setComposingText(underlined(step.preedit), 1)
             at += step.preedit.length
         } else if (had && step.commit.isEmpty()) {
             ic.setComposingText("", 1)
@@ -293,6 +354,11 @@ class Typing(
         // the word being typed, so that consonant is taken back into it.
         if (start != end || start < 1 || f.textFor(ch)?.singleOrNull() !in VOWEL_SIGNS || !before.isConsonant()) return
         val key = f.keyFor("$before") ?: return
+        cursor(ic)?.let {
+            start = it
+            end = it
+        }
+        if (start < 1) return
         val step = engine.key(key)
         if (step.preedit != "$before" || !ic.setComposingRegion(start - 1, start)) {
             engine.reset()
@@ -305,8 +371,8 @@ class Typing(
     /** True unless Space or Enter would correct the word and the word is no longer at the cursor. */
     private fun correctionFits(ic: InputConnection) = (rows.getOrNull(selected) ?: word) == word || wordIsThere(ic)
 
-    /** The word is still right before the cursor. An app that does not say counts as yes. */
-    private fun wordIsThere(ic: InputConnection) = ic.getTextBeforeCursor(word.length, 0)?.toString()?.let { it == word } ?: true
+    /** The word is still right before the cursor; [unknown] when the app does not say. */
+    private fun wordIsThere(ic: InputConnection, unknown: Boolean = true) = ic.getTextBeforeCursor(word.length, 0)?.toString()?.let { it == word } ?: unknown
 
     private companion object {
         const val CONTEXT = 64

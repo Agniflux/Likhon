@@ -150,6 +150,56 @@ class KeyboardTest {
         expect("আমি বাংলাদেশ ")
     }
 
+    /** Web pages and apps that restart the input tell the keyboard about the cursor in ways of their own. */
+    private fun open(extra: Intent.() -> Unit): String {
+        val mark = "${SystemClock.uptimeMillis()}"
+        app.startActivity(
+            Intent().setComponent(ComponentName(instrumentation.context.packageName, FieldsActivity::class.java.name))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("mark", mark).apply(extra),
+        )
+        return mark
+    }
+
+    private fun waitForField(mark: String) {
+        until("the keyboard on the screen") { main { LikhonService.current?.run { isInputViewShown && currentInputEditorInfo?.privateImeOptions == mark } == true } }
+        settle()
+    }
+
+    @Test fun typesInWebPages() {
+        for (kind in listOf("textarea", "rich")) {
+            val mark = open { putExtra("web", kind) }
+            val page = device.wait(Until.findObject(By.desc("page")), 20_000) ?: throw AssertionError("no web page")
+            SystemClock.sleep(2500)
+            tap(Point(page.visibleBounds.centerX(), page.visibleBounds.top + (60 * app.resources.displayMetrics.density).toInt()))
+            waitForField(mark)
+            fun page() = device.findObject(By.desc("web"))?.text.orEmpty()
+            type("ami ")
+            until("ami in a web page ($kind)", 10_000, ::page) { page() == "|আমি |" }
+            type("bangladesh amir")
+            press(Action.Backspace)
+            type(" ")
+            until("a sentence in a web page ($kind)", 10_000, ::page) { page() == "|আমি বাংলাদেশ আমি |" }
+        }
+    }
+
+    @Test fun typesWhereTheInputRestartsAfterEveryLetter() {
+        val mark = open { putExtra("restarts", true) }
+        waitForField(mark)
+        type("ami bangladesh ")
+        expect("আমি বাংলাদেশ ")
+    }
+
+    @Test fun typesInItsOwnTryItBox() {
+        app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val box = device.wait(Until.findObject(By.clazz("android.widget.EditText").pkg(app.packageName)), 20_000) ?: throw AssertionError("no box to try it in")
+        box.click()
+        until("the keyboard on the screen") { main { LikhonService.current?.run { isInputViewShown && currentInputEditorInfo?.packageName == app.packageName } == true } }
+        settle()
+        type("ami bangladesh ")
+        fun text() = device.findObject(By.clazz("android.widget.EditText").pkg(app.packageName))?.text.orEmpty()
+        until("the text", 10_000, ::text) { text() == "আমি বাংলাদেশ " }
+    }
+
     @Test fun tappingASuggestionTypesItOnce() {
         field()
         type("bangla")

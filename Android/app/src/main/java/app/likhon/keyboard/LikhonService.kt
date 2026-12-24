@@ -158,7 +158,11 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
         super.onStartInput(attribute, restarting)
         editor = attribute
         privateField = isPrivate(attribute)
-        typing.begin(attribute.initialSelStart, attribute.initialSelEnd, privateField)
+        if (restarting) {
+            typing.restart(attribute.initialSelStart, attribute.initialSelEnd, privateField)
+        } else {
+            typing.begin(attribute.initialSelStart, attribute.initialSelEnd, privateField)
+        }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -189,7 +193,7 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
 
     override fun onUpdateSelection(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int, composingStart: Int, composingEnd: Int) {
         super.onUpdateSelection(oldStart, oldEnd, newStart, newEnd, composingStart, composingEnd)
-        typing.selectionChanged(newStart, newEnd, composingStart)
+        typing.selectionChanged(newStart, newEnd, composingStart, composingEnd)
         capitals()
     }
 

@@ -8,16 +8,40 @@ import android.text.SpannableStringBuilder
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.ExtractedTextRequest
 import org.robolectric.RuntimeEnvironment
 import java.io.File
 
+/** Ways in which real apps tell the keyboard about their text, other than Android's own text box does. */
+enum class Habit {
+    PLAIN,
+
+    /** Tells the place from before the change first, then the new one. */
+    OLD_PLACE_FIRST,
+
+    /** Tells every step inside one change: the word taken out, then put back. */
+    EVERY_STEP,
+
+    /** Starts the input anew after every change. */
+    RESTARTS,
+
+    /** Counts places from somewhere else (rich text, a hidden prefix). */
+    OTHER_COUNT,
+
+    /** Says the old place again after the new one. */
+    ECHO,
+}
+
 /** A text box in another app: Android's own editing code, whose answers arrive when [answer] is called. */
-class Box(var dropsUnderline: Boolean = false) {
-    private class Answer(val start: Int, val end: Int, val composing: Int)
+class Box(var dropsUnderline: Boolean = false, val habit: Habit = Habit.PLAIN, val tellsText: Boolean = true) {
+    private class Answer(val start: Int, val end: Int, val composing: Int, val composingEnd: Int)
+
+    private data class Told(val start: Int, val end: Int, val composing: Int, val composingEnd: Int)
 
     val text: Editable = SpannableStringBuilder()
     private val answers = ArrayDeque<Answer>()
-    private var last = Triple(0, 0, -1)
+    private var last = Told(0, 0, -1, -1)
     private var depth = 0
     var keysSent = 0
 
@@ -31,6 +55,11 @@ class Box(var dropsUnderline: Boolean = false) {
         override fun finishComposingText() = super.finishComposingText().also { report() }
         override fun deleteSurroundingText(b: Int, a: Int) = super.deleteSurroundingText(b, a).also { report() }
         override fun setSelection(a: Int, b: Int) = super.setSelection(a, b).also { report() }
+        override fun getExtractedText(r: ExtractedTextRequest?, f: Int) = if (!tellsText) null else ExtractedText().also {
+            it.text = text
+            it.selectionStart = Selection.getSelectionStart(text)
+            it.selectionEnd = Selection.getSelectionEnd(text)
+        }
         override fun sendKeyEvent(e: KeyEvent) = true.also { keysSent++ }
     }
 
@@ -38,10 +67,19 @@ class Box(var dropsUnderline: Boolean = false) {
 
     private fun report() {
         if (depth > 0) return
-        val now = Triple(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), composing)
+        if (habit == Habit.RESTARTS && last.start == Selection.getSelectionStart(text) && last.end == Selection.getSelectionEnd(text)) return
+        val now = Told(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), composing, BaseInputConnection.getComposingSpanEnd(text))
         if (now == last) return
+        val old = last
         last = now
-        answers.addLast(Answer(now.first, now.second, now.third))
+        fun tell(t: Told) = answers.addLast(Answer(t.start, t.end, t.composing, t.composingEnd))
+        when (habit) {
+            Habit.OLD_PLACE_FIRST -> { tell(old); tell(now) }
+            Habit.EVERY_STEP -> { if (now.composing >= 0) tell(Told(now.composing, now.composing, -1, -1)); tell(now) }
+            Habit.OTHER_COUNT -> tell(if (now.composing < 0) Told(now.start + 7, now.end + 7, -1, -1) else Told(now.start + 7, now.end + 7, now.composing + 7, now.composingEnd + 7))
+            Habit.ECHO -> { tell(now); tell(old); tell(now) }
+            else -> tell(now)
+        }
     }
 
     init {
@@ -54,7 +92,13 @@ class Box(var dropsUnderline: Boolean = false) {
         while (left-- > 0 && answers.isNotEmpty()) {
             val a = answers.removeFirst()
             if (dropsUnderline) BaseInputConnection.removeComposingSpans(text)
-            typing.selectionChanged(a.start, a.end, if (dropsUnderline) -1 else a.composing)
+            if (habit == Habit.RESTARTS) {
+                // The app's own editing code forgets the underline when it starts anew.
+                BaseInputConnection.removeComposingSpans(text)
+                typing.restart(Selection.getSelectionStart(text), Selection.getSelectionEnd(text), false)
+            } else {
+                typing.selectionChanged(a.start, a.end, if (dropsUnderline) -1 else a.composing, if (dropsUnderline) -1 else a.composingEnd)
+            }
         }
     }
 
