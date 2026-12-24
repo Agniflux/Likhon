@@ -73,7 +73,8 @@ final class KeyboardViewController: UIInputViewController {
         typist.askAgain = { [weak self] in
             DispatchQueue.main.asyncAfter(deadline: .now() + Typist.echo + 0.05) { self?.typist.fieldChanged(); self?.refresh() }
         }
-        if #available(iOS 26, *) {  // iOS 26 rounds the top of the keyboard's own plate
+        if #available(iOS 26, *), traitCollection.userInterfaceIdiom == .phone {
+            // iOS 26 rounds the plate the keyboard stands on. An iPad has a bar of its own in between.
             view.layer.cornerRadius = 27
             view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         }
