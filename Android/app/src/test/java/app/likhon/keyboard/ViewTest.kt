@@ -97,6 +97,15 @@ class ViewTest {
         assertEquals(listOf(Action.Text("1")), log.keys.toList())
     }
 
+    @Test fun `a letter is not lost when the keys change under the finger`() {
+        val v = input(BoardState("phonetic"))
+        val k = v.keyboard
+        k.touch(MotionEvent.ACTION_DOWN, k.at("a"))
+        v.fit(Repo.boards.build(BoardState("phonetic", shift = true)))
+        k.touch(MotionEvent.ACTION_UP, k.placed[10].box.let { it.centerX() to it.centerY() })
+        assertEquals(listOf<Action>(Action.Type("a")), log.keys)
+    }
+
     @Test fun `sliding along a long press takes another choice`() {
         val k = input(BoardState("phonetic")).keyboard
         val (x, y) = k.at(",")

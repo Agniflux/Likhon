@@ -1,0 +1,32 @@
+# Temporary: does another emulator version keep Android 17 up? Deleted once that is known.
+name: Probe emulators
+on:
+  push:
+    branches: ["claude/android-keyboard"]
+    paths: [".github/workflows/probe-emulator.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        b: [17302827, 14214601, 13610412, 13278158]
+    steps:
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          M="$ANDROID_HOME/cmdline-tools/latest/bin"; A="$ANDROID_HOME/platform-tools/adb"
+          I="system-images;android-37.2;google_apis_ps16k;x86_64"
+          (yes || true) | $M/sdkmanager --licenses > /dev/null
+          $M/sdkmanager emulator platform-tools "$I" > /dev/null
+          rm -rf $ANDROID_HOME/emulator; curl -sfo e.zip https://dl.google.com/android/repository/emulator-linux_x64-${{ matrix.b }}.zip; unzip -q e.zip -d $ANDROID_HOME
+          $ANDROID_HOME/emulator/emulator -version | head -1
+          echo no | $M/avdmanager create avd --force --name p --package "$I" --device pixel_6 > /dev/null
+          $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -gpu swiftshader_indirect > e.txt 2>&1 &
+          $A wait-for-device logcat -b crash > c.txt 2>&1 &
+          for i in $(seq 40); do echo "$((i*6))s $($A shell pidof system_server surfaceflinger 2>&1 | tr -d '\r') boot=$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; sleep 6; [ $i -lt 25 ] || $A shell am start -a android.settings.SETTINGS > /dev/null 2>&1; [ $i -lt 25 ] || $A shell input keyevent HOME; done
+          grep -h "Abort message" c.txt | sed 's/.*Abort/Abort/' | sort | uniq -c

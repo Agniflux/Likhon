@@ -99,8 +99,8 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = place()
 
+    /** A finger that is down keeps the key it pressed: changing the keys under it must not lose a letter. */
     private fun place() {
-        cancelTouches()
         val out = mutableListOf<Placed>()
         val width = (width - paddingLeft - paddingRight).toFloat()
         board.rows.forEachIndexed { r, row ->
@@ -132,7 +132,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
 
     override fun onDraw(canvas: Canvas) {
         for (p in placed) {
-            val pressed = touches.values.any { it.key === p }
+            val pressed = touches.values.any { it.key === p || it.key.box == p.box }
             val lit = p.key.action == Action.Shift && shift != Shift.OFF
             val enter = p.key.action == Action.Enter
             fill.color = when {
@@ -309,7 +309,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         if (preview && !k.special && k.action != Action.Space) overlay.showPreview(t, k.label, t.key.box, left.toFloat(), top.toFloat()) else overlay.clear(t)
     }
 
-    /** Lets go of everything without typing it: the keys changed, or the keyboard is going away. */
+    /** Lets go of everything without typing it: the keyboard is going away. */
     fun cancelTouches() {
         for (t in touches.values) handler.removeCallbacks(t.hold)
         // The fingers may still be down: their keys are done.

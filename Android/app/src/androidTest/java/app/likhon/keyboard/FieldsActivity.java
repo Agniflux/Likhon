@@ -13,7 +13,7 @@ import android.widget.FrameLayout;
 
 /**
  * One text box in another process, as in any app. Java, because the test package carries no Kotlin library of its own.
- * Extras: inputType, imeOptions, text, cursor.
+ * Extras: inputType, imeOptions, text, cursor, and mark, by which a test knows this text box from the one before.
  */
 public class FieldsActivity extends Activity {
     @Override
@@ -35,6 +35,7 @@ public class FieldsActivity extends Activity {
         box.setContentDescription("box");
         box.setInputType(intent.getIntExtra("inputType", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE));
         box.setImeOptions(intent.getIntExtra("imeOptions", EditorInfo.IME_NULL));
+        box.setPrivateImeOptions(intent.getStringExtra("mark"));
         String text = intent.getStringExtra("text");
         if (text != null) box.setText(text);
         box.setSelection(Math.min(intent.getIntExtra("cursor", box.length()), box.length()));

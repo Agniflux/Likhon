@@ -79,12 +79,14 @@ class KeyboardTest {
         imeOptions: Int = 0,
         text: String = "",
     ) {
+        // The text box of the test before may still be there: this one is known by its mark.
+        val mark = "${SystemClock.uptimeMillis()}"
         val intent = Intent().setComponent(ComponentName(instrumentation.context.packageName, FieldsActivity::class.java.name))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            .putExtra("inputType", inputType).putExtra("imeOptions", imeOptions).putExtra("text", text)
+            .putExtra("inputType", inputType).putExtra("imeOptions", imeOptions).putExtra("text", text).putExtra("mark", mark)
         app.startActivity(intent)
         until("the keyboard on the screen") {
-            main { LikhonService.current?.run { isInputViewShown && currentInputEditorInfo?.packageName == instrumentation.context.packageName && currentInputEditorInfo?.inputType == inputType } == true }
+            main { LikhonService.current?.run { isInputViewShown && currentInputEditorInfo?.privateImeOptions == mark } == true }
         }
         settle()
     }
@@ -129,7 +131,10 @@ class KeyboardTest {
     private fun press(action: Action, hold: Long = 20) = tap(center { it.action == action }, hold)
 
     private fun type(keys: String) {
-        for (k in keys) press(if (k == ' ') Action.Space else Action.Type("$k"))
+        for (k in keys) {
+            if (k.isUpperCase()) press(Action.Shift)
+            press(if (k == ' ') Action.Space else Action.Type("$k"))
+        }
     }
 
     private fun boxText() = device.findObject(By.desc("box"))?.text.orEmpty()
