@@ -19,6 +19,14 @@ const box = {};
 vm.runInNewContext(fs.readFileSync(path.join(ref, 'design-v2/icons.js'), 'utf8'), box);
 
 const COLORS = ['bg', 'surface', 'surface2', 'ink', 'muted', 'line', 'accent', 'on', 'sel', 'red', 'green', 'greenSoft'];
+// The keyboard's own surfaces: the system keyboard's order of light and dark (ground, raised keys, darker function
+// keys), in Likhon's tokens. [use, light token, dark token]
+const KEYS = {
+  ground: ['Behind the keys', 'surface2', 'bg'],
+  key: ['Letters, digits and signs', 'surface', 'line'],
+  functionKey: ['Shift, backspace, 123 and the like', 'line', 'surface2'],
+  bubble: ['The pressed key, enlarged, and the long-press choices', 'surface', 'line'],
+};
 // name: tone. "key" icons are drawn in the text colour, the others in the accent pair.
 const ICONS = {
   'arrow-up': 'key', 'chevrons-up': 'key', 'corner-down-left': 'key', 'settings': 'key', 'chevron-down': 'key', 'x': 'key',
@@ -44,6 +52,9 @@ enum Design {
 
 ${COLORS.map((c) => `    /// ${tokens[c].use}
     static let ${c} = color(0x${tokens[c].light.slice(1)}, 0x${tokens[c].dark.slice(1)})`).join('\n')}
+
+${Object.entries(KEYS).map(([n, [use, l, d]]) => `    /// ${use}
+    static let ${n} = color(0x${tokens[l].light.slice(1)}, 0x${tokens[d].dark.slice(1)})`).join('\n')}
 }
 `);
 

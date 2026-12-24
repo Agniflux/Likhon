@@ -1,56 +1,286 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+// not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+// The keyboard extension: joins the keys (Views), the typing logic (Core) and the text field iOS gives it.
+// Nothing typed is logged, stored or sent. Only whole Bangla words are learned, in the extension's own storage, and
+// only when "Learn words" is on and the field is an ordinary one.
+
 import UIKit
 
-// PROBE: replaced by the real keyboard in the next step. Types only fixed words into Likhon's own test page.
-class KeyboardViewController: UIInputViewController {
-    let log = UILabel()
-    var lines: [String] = []
-    var session: OpaquePointer?
-    func note(_ s: String) { lines.append(s); log.text = lines.joined(separator: "\n"); log.accessibilityLabel = log.text }
-    func ctx() -> String { "b=[\(textDocumentProxy.documentContextBeforeInput ?? "nil")] a=[\(textDocumentProxy.documentContextAfterInput ?? "nil")]" }
-    static func footprint() -> Double {
-        var info = task_vm_info_data_t()
-        var n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
-        let r = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
-        return r == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+/// The engine is shared by every keyboard this process shows: iOS makes a new controller for each app and may keep
+/// the old ones, and a second dictionary would count against the extension's memory limit.
+private enum Shared {
+    static let store = UserDefaults.standard
+    static var settings = KeyboardSettings(from: store)
+    static let engine: Engine = {
+        let e = Engine()
+        e.apply(settings)
+        if let dictionary = Bundle.main.path(forResource: "words.full", ofType: "sqlite") { e.loadDictionary(dictionary) }
+        openWords(e)
+        return e
+    }()
+
+    private static var folder: URL? {
+        guard var f = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+            .appendingPathComponent("Words", isDirectory: true) else { return nil }
+        try? FileManager.default.createDirectory(at: f, withIntermediateDirectories: true)
+        // Learned words stay on this device: not in iCloud or computer backups.
+        var v = URLResourceValues()
+        v.isExcludedFromBackup = true
+        try? f.setResourceValues(v)
+        return f
     }
+
+    private static func openWords(_ e: Engine) {
+        if let f = folder { e.openUserData(f.appendingPathComponent("user.sqlite").path) }
+    }
+
+    /// Forget learned words: the file goes, and a new empty one takes its place.
+    static func forgetWords() {
+        engine.closeUserData()
+        if let f = folder { try? FileManager.default.removeItem(at: f) }
+        openWords(engine)
+    }
+
+    static let labels: [BanglaLayout: FixedLabels] = [BanglaLayout.probhat, .jatiya].reduce(into: [:]) { all, l in
+        if let u = Bundle.main.url(forResource: l.rawValue, withExtension: "json"), let d = try? Data(contentsOf: u) { all[l] = FixedLabels(json: d) }
+    }
+}
+
+final class KeyboardViewController: UIInputViewController {
+    private let typist = Typist(engine: Shared.engine)
+    private let keys = KeyboardView()
+    private let strip = StripView()
+    private var panel: SettingsPanel?
+    private var height: NSLayoutConstraint?
+    private let next = UIButton(type: .custom)
+
+    private var page = Page.letters
+    private var bangla = true
+    /// A field for numbers: it opens on the digits and stays there.
+    private var numbers = false
+    private var shift = Shift.off
+    private enum Shift { case off, once, locked }
+    /// What is on screen now, to rebuild the keys only when something about them changed.
+    private var shown: (LayoutRequest, KeyboardMetrics, Shift, UIReturnKeyType)?
+    /// The kind of field the page and language were last chosen for.
+    private var fieldKind: String?
+
+    // MARK: Life
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        log.numberOfLines = 0; log.font = .systemFont(ofSize: 7); log.accessibilityIdentifier = "probe-log"; log.isAccessibilityElement = true
-        let row = UIStackView(); row.distribution = .fillEqually
-        for (i, n) in ["mark", "insert", "unmark", "mem", "left", "clear", "next", "markempty"].enumerated() {
-            let b = UIButton(type: .system); b.setTitle(n, for: .normal); b.accessibilityIdentifier = "p-" + n; b.tag = i
-            if n == "next" { b.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents) } else { b.addTarget(self, action: #selector(tap(_:)), for: .touchUpInside) }
-            row.addArrangedSubview(b)
-        }
-        let s = UIStackView(arrangedSubviews: [row, log]); s.axis = .vertical; s.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(s)
-        let h = view.heightAnchor.constraint(equalToConstant: 260); h.priority = .init(999)
-        NSLayoutConstraint.activate([h, row.heightAnchor.constraint(equalToConstant: 60), s.topAnchor.constraint(equalTo: view.topAnchor), s.leadingAnchor.constraint(equalTo: view.leadingAnchor), s.trailingAnchor.constraint(equalTo: view.trailingAnchor), s.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
+        typist.target = self
+        view.backgroundColor = Design.ground
+        keys.delegate = self
+        keys.overlay = view
+        strip.onPick = { [weak self] in self?.typist.pick($0, $1); self?.refresh() }
+        strip.onSettings = { [weak self] in self?.openSettings() }
+        next.accessibilityIdentifier = "key-next"
+        next.accessibilityLabel = Text["key.next"]
+        // iOS follows these touches itself: a tap goes to the next keyboard, a hold lists them all.
+        next.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+        view.addSubview(keys)
+        view.addSubview(strip)
+        let h = view.heightAnchor.constraint(equalToConstant: 260)
+        h.priority = UILayoutPriority(999)
+        h.isActive = true
+        height = h
     }
-    @objc func tap(_ b: UIButton) {
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Another app's keyboard may have used the shared engine since.
+        typist.apply(Shared.settings)
+        fieldKind = nil
+        readField()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        keys.cancelTouches()
+        typist.finish()
+        closeSettings()
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        refresh()
+        // Clear of the gesture bar, the rounded corners and the notch.
+        let room = view.bounds.inset(by: view.safeAreaInsets)
+        guard let m = shown?.1 else { return }
+        strip.frame = CGRect(x: room.minX, y: room.minY, width: room.width, height: m.stripHeight)
+        keys.frame = CGRect(x: room.minX, y: strip.frame.maxY, width: room.width, height: max(room.height - m.stripHeight, 0))
+        panel?.frame = room
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        view.setNeedsLayout()
+    }
+
+    // MARK: The field
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        readField()
+        typist.fieldChanged()
+        refresh()
+    }
+
+    override func selectionDidChange(_ textInput: UITextInput?) {
+        super.selectionDidChange(textInput)
+        typist.fieldChanged()
+        refresh()
+    }
+
+    /// Which field this is: private ones get no suggestions and teach nothing, number fields open on the digits, and
+    /// addresses open in English.
+    private func readField() {
         let p = textDocumentProxy
-        switch b.accessibilityIdentifier {
-        case "p-mark": note("> mark"); p.setMarkedText("আমি", selectedRange: NSRange(location: 3, length: 0)); note("sync " + ctx())
-        case "p-insert": note("> insert"); p.insertText("আমি "); note("sync " + ctx())
-        case "p-unmark": note("> unmark"); p.unmarkText(); note("sync " + ctx())
-        case "p-markempty": note("> markempty"); p.setMarkedText("", selectedRange: NSRange(location: 0, length: 0)); note("sync " + ctx())
-        case "p-left": note("> left"); p.adjustTextPosition(byCharacterOffset: -1); note("sync " + ctx())
-        case "p-clear": lines = []; note("w=\(view.bounds.width) h=\(view.bounds.height) safe=\(view.safeAreaInsets) needs=\(needsInputModeSwitchKey) full=\(hasFullAccess) v=\(traitCollection.verticalSizeClass.rawValue)")
-        case "p-mem":
-            note("before \(Self.footprint())")
-            session = likhon_session_new()
-            let ok = likhon_session_load_dictionary(session, Bundle.main.path(forResource: "words.full", ofType: "sqlite")!)
-            var c: UnsafePointer<CChar>?; var q: UnsafePointer<CChar>?
-            for w in ["ami ", "bangladesh ", "k", "o", "r", "b"] { for u in w.unicodeScalars { _ = likhon_session_key(session, u.value, &c, &q) } }
-            note("after \(Self.footprint()) dict=\(ok) rows=\(likhon_session_row_count(session)) pre=\(String(cString: q!))")
-            let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            note("user=\(likhon_session_open_user_data(session, dir.appendingPathComponent("user.sqlite").path))")
-        default: break
+        let type = p.keyboardType ?? .default, content = p.textContentType ?? nil
+        // iOS has no "do not learn" sign for a field. Switched-off correction is the nearest: codes, names, addresses.
+        let secret: [UITextContentType] = [.password, .newPassword, .oneTimeCode, .creditCardNumber, .username]
+        let quiet = p.isSecureTextEntry == true || p.autocorrectionType == .no || content.map(secret.contains) == true
+        let kind = "\(type.rawValue) \(content?.rawValue ?? "") \(quiet) \(p.documentIdentifier)"
+        guard kind != fieldKind else { return }
+        fieldKind = kind
+        typist.setPrivate(quiet)
+        switch type {
+        case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation, .asciiCapableNumberPad: numbers = true
+        default: numbers = false
+        }
+        page = numbers ? .symbols : .letters
+        switch type {
+        case .emailAddress, .URL, .asciiCapable: bangla = false
+        default: bangla = Shared.settings.bangla
+        }
+        shift = .off
+        capitalize()
+    }
+
+    /// English starts a sentence with a capital letter when the field asks for it. Bangla has none.
+    private func capitalize() {
+        guard !bangla, page == .letters, shift != .locked else { return }
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let start: Bool
+        switch textDocumentProxy.autocapitalizationType ?? .sentences {
+        case .sentences:
+            let t = before.trimmingCharacters(in: .whitespaces)
+            start = t.isEmpty || t.hasSuffix("\n") || (before.last == " " && ".?!".contains(t.last!))
+        case .words: start = before.isEmpty || before.last!.isWhitespace
+        case .allCharacters: start = true
+        default: start = false
+        }
+        shift = start ? .once : .off
+    }
+
+    // MARK: Showing
+
+    private func refresh() {
+        let s = Shared.settings
+        let m = KeyboardMetrics.fitting(width: view.bounds.width, verticalCompact: traitCollection.verticalSizeClass == .compact)
+        let r = LayoutRequest(page: page, bangla: bangla, layout: s.layout, shift: shift != .off, wide: m.wide,
+                              banglaDigits: s.banglaDigits, dari: s.dari, needsNextKeyboard: needsInputModeSwitchKey)
+        let enter = textDocumentProxy.returnKeyType ?? .default
+        if view.bounds.width > 0, shown.map({ $0 == (r, m, shift, enter) }) != true {
+            shown = (r, m, shift, enter)
+            let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
+            keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? next : nil) { look($0, r) }
+            let h = m.height(rows: layout.rows.count) + view.safeAreaInsets.bottom
+            if height?.constant != h { height?.constant = h }
+            view.setNeedsLayout()
+        }
+        strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
+    }
+
+    private func look(_ key: Key, _ r: LayoutRequest) -> KeyView.Look {
+        switch key.action {
+        case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"], active: shift != .off)
+        case .backspace: return .init(special: true, symbol: "delete.left", spoken: Text["key.backspace"])
+        case .enter: return .init(special: true, icon: "corner-down-left", spoken: Text["key.enter"])
+        case .nextKeyboard: return .init(special: true, symbol: "globe", spoken: Text["key.next"])
+        case .hide: return .init(special: true, icon: "chevron-down", spoken: Text["key.hide"])
+        case .space: return .init(title: Text[bangla ? "bangla" : "english"], spoken: Text["key.space"], quiet: true)
+        case .language: return .init(special: true, spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"], active: true)
+        case .page(let p): return .init(special: true, spoken: Text[p == .letters ? "key.letters" : "key.symbols"])
+        case .engine, .text: return .init()
         }
     }
-    override func textWillChange(_ i: UITextInput?) { note("tWill " + ctx()) }
-    override func textDidChange(_ i: UITextInput?) { note("tDid " + ctx()) }
-    override func selectionWillChange(_ i: UITextInput?) { note("sWill " + ctx()) }
-    override func selectionDidChange(_ i: UITextInput?) { note("sDid " + ctx()) }
+
+    // MARK: Settings
+
+    private func openSettings() {
+        guard panel == nil else { return }
+        keys.cancelTouches()
+        typist.finish()
+        let p = SettingsPanel(Shared.settings)
+        p.onChange = { [weak self] s in
+            Shared.settings = s
+            s.save(to: Shared.store)
+            self?.typist.apply(s)
+        }
+        p.onForget = { Shared.forgetWords() }
+        p.onDone = { [weak self] in self?.closeSettings() }
+        view.addSubview(p)
+        panel = p
+        [keys, strip].forEach { $0.accessibilityElementsHidden = true }
+        view.setNeedsLayout()
+    }
+
+    private func closeSettings() {
+        panel?.removeFromSuperview()
+        panel = nil
+        [keys, strip].forEach { $0.accessibilityElementsHidden = false }
+        refresh()
+    }
+}
+
+extension KeyboardViewController: KeyboardViewDelegate {
+    func keyPressed(_ action: Key.Action) {
+        switch action {
+        case .engine(let c): typist.key(c); released()
+        case .text(let s): typist.text(s); released()
+        case .space:
+            if bangla { typist.key(" ") } else { typist.text(" ") }
+            if page != .letters && !numbers { page = .letters }  // as after a sign on the system keyboard
+            capitalize()
+        case .enter: typist.text("\n"); capitalize()
+        case .backspace: typist.backspace(); capitalize()
+        case .shift: shift = shift == .off ? .once : .off
+        case .page(let p): page = p; shift = .off; capitalize()
+        case .language:
+            typist.finish()
+            bangla.toggle()
+            Shared.settings.bangla = bangla
+            Shared.settings.save(to: Shared.store)
+            page = .letters
+            shift = .off
+            capitalize()
+        case .hide: typist.finish(); dismissKeyboard()
+        case .nextKeyboard: typist.finish(); advanceToNextInputMode()  // VoiceOver; touches go through `next`
+        }
+        refresh()
+    }
+
+    private func released() { if shift == .once { shift = .off }; capitalizeAll() }
+    private func capitalizeAll() { if !bangla, textDocumentProxy.autocapitalizationType == .allCharacters { capitalize() } }
+
+    func backspaceHeld(words: Bool) {
+        if words { typist.deleteWord() } else { typist.backspace() }
+        refresh()
+    }
+
+    func shiftDoubleTapped() { shift = .locked; refresh() }
+    func cursorSlideBegan() { typist.finish(); refresh() }
+    func cursorSlid(by characters: Int) { typist.moveCursor(by: characters) }
+}
+
+extension KeyboardViewController: TextTarget {
+    var before: String? { textDocumentProxy.documentContextBeforeInput }
+    var after: String? { textDocumentProxy.documentContextAfterInput }
+    func insert(_ text: String) { textDocumentProxy.insertText(text) }
+    func deleteBackward() { textDocumentProxy.deleteBackward() }
+    func setMarked(_ text: String) { textDocumentProxy.setMarkedText(text, selectedRange: NSRange(location: text.utf16.count, length: 0)) }
+    func unmark() { textDocumentProxy.unmarkText() }
+    func moveCursor(by characters: Int) { textDocumentProxy.adjustTextPosition(byCharacterOffset: characters) }
 }

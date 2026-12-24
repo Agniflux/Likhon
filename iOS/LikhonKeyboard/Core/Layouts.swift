@@ -77,15 +77,14 @@ enum Layouts {
 
     static let bangla: [Character: String] = Dictionary(uniqueKeysWithValues: zip("0123456789", "০১২৩৪৫৬৭৮৯".map(String.init)))
 
-    /// How a sign that needs a letter to sit on, or an invisible joiner, is drawn on a key.
-    static func display(_ s: String) -> String {
-        guard let u = s.unicodeScalars.first else { return s }
-        switch u.value {
-        case 0x200C: return "ZWNJ"
-        case 0x200D: return "ZWJ"
-        case 0x0981...0x0983, 0x09BC, 0x09BE...0x09CD, 0x09D7, 0x09E2, 0x09E3: return "\u{25CC}" + s
-        default: return s
-        }
+    /// The invisible joiners by name. Every other key shows what it types; a sign that sits on a letter stands
+    /// alone, without the dotted circle (owner, 2026-12-24): SignLabel draws it.
+    static func display(_ s: String) -> String { s == "\u{200C}" ? "ZWNJ" : s == "\u{200D}" ? "ZWJ" : s }
+
+    /// A sign that has no letter of its own to sit on.
+    static func isLoneSign(_ s: String) -> Bool {
+        guard s.unicodeScalars.count == 1, let u = s.unicodeScalars.first?.value else { return false }
+        return (0x0981...0x0983).contains(u) || u == 0x09BC || (0x09BE...0x09CD).contains(u) || u == 0x09D7 || u == 0x09E2 || u == 0x09E3
     }
 
     // MARK: Building
@@ -264,10 +263,12 @@ enum Layouts {
         // The wide letter pages and Probhat have these keys in their own rows.
         let ownStops = r.page != .letters || r.wide || (isFixed && r.layout == .probhat)
         if !ownStops {
-            left.append(sized(comma(r), 0.9 * s))
-            right.append(sized(stop(r), 0.9 * s))
+            var k = sized(stop(r), 1.0 * s)
+            k.alternates.insert(.init(label: ",", action: .text(",")), at: 0)
+            k.hint = ","
+            right.append(k)
         }
-        right.append(r.wide && r.page == .letters ? special("hide", .hide, 1.3 * s) : special("enter", .enter, 1.8 * s))
+        right.append(r.wide && r.page == .letters ? special("hide", .hide, 1.3 * s) : special("enter", .enter, 2.0 * s))
         let taken = (left + right).reduce(0) { $0 + $1.width + $1.gap }
         return left + [special("space", .space, units - taken)] + right
     }

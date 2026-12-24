@@ -25,6 +25,10 @@ func layoutTests(_ src: String) {
                 expect(total <= layout.units + 1e-6, true, "row of \(total) on \(layout.units): \(r)")
                 expect(row.allSatisfy { $0.width >= 0.75 }, true, "a key is too narrow: \(r) \(row.map { "\($0.id) \($0.width)" })")
             }
+            for k in layout.rows.joined() {
+                let shown = [k.label, k.hint] + k.alternates.map(\.label)
+                expect(shown.contains { $0.unicodeScalars.contains("\u{25CC}") }, false, "a dotted circle on \(k.id): \(r)")
+            }
             let ids = layout.rows.joined().map(\.id)
             expect(Set(ids).count, ids.count, "two keys share a name: \(r)")
         }

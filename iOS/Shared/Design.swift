@@ -36,4 +36,13 @@ enum Design {
     static let green = color(0x1F7A4D, 0x6FD39C)
     /// Green pill and notice ground
     static let greenSoft = color(0xDDF1E6, 0x163A27)
+
+    /// Behind the keys
+    static let ground = color(0xF4F1EA, 0x151922)
+    /// Letters, digits and signs
+    static let key = color(0xFFFFFF, 0x2E3544)
+    /// Shift, backspace, 123 and the like
+    static let functionKey = color(0xE3DED3, 0x232937)
+    /// The pressed key, enlarged, and the long-press choices
+    static let bubble = color(0xFFFFFF, 0x2E3544)
 }
