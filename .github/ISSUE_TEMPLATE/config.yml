@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Help with using Likhon
+    url: https://likhon.agniflux.com/support
+    about: Guides and answers for installing and typing.
+  - name: Security problem
+    url: https://github.com/Agniflux/Likhon/blob/main/.github/SECURITY.md
+    about: Please report it privately by email, not in an issue.
