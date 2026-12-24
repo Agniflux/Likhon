@@ -96,9 +96,11 @@ jobs:
       matrix:
         include:
           - { name: api26-phone, image: "system-images;android-26;google_apis;x86_64", device: pixel_2 }
+          # The gesture bar is tested here: the newest images only stay up with the navigation buttons (emulator-tests.sh).
+          - { name: api36-phone, image: "system-images;android-36;google_apis;x86_64", device: pixel_6 }
           # The newest Android, with 16 KB memory pages.
-          - { name: api37-phone, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_6 }
-          - { name: api37-tablet, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_tablet }
+          - { name: api37-phone, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_6, buttons: 1 }
+          - { name: api37-tablet, image: "system-images;android-37.2;google_apis_ps16k;x86_64", device: pixel_tablet, buttons: 1 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -110,6 +112,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Type on the real keyboard
+        env:
+          LIKHON_BUTTONS: ${{ matrix.buttons }}
         run: bash Android/scripts/emulator-tests.sh "${{ matrix.image }}" "${{ matrix.device }}" tests/app.apk tests/tests.apk out
       - uses: actions/upload-artifact@v4
         if: always()

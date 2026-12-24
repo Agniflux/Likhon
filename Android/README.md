@@ -82,7 +82,7 @@ session, and never put in git, chat or email. Whoever has it can publish as Likh
 | --- | --- |
 | `cargo test -p likhon-jni` | The Rust layer, with the shipped dictionary |
 | `app/src/test` (no phone needed) | The real engine typing into a text box that answers late; every key of every layout; touches; drawings of the keyboard in `app/build/keyboard-pictures` |
-| `app/src/androidTest` (emulators in GitHub Actions) | Injected touches on the real keyboard, typing into another app's text box: Android 8 (API 26), and Android 17 (API 37) with 16 KB pages on a phone and a tablet |
+| `app/src/androidTest` (emulators in GitHub Actions) | Injected touches on the real keyboard, typing into another app's text box: Android 8 (API 26), Android 16 (API 36) with the gesture bar, and Android 17 (API 37) with 16 KB pages and navigation buttons on a phone and a tablet |
 
 **Not tested, needs people:** any real phone or tablet; Samsung, Xiaomi and other makers' Android; Messenger, WhatsApp,
 Chrome and other real apps; TalkBack with a person using it; folding phones; the look of the keys to a Bangla typist.

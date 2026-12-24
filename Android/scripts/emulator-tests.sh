@@ -27,7 +27,10 @@ trap '"$adb" emu kill > /dev/null 2>&1 || true' EXIT
 
 # Started, unlocked (apps can only read their own files after that), and the same system for 30 seconds: new Android
 # images restart their system once soon after they say they have started.
+# LIKHON_BUTTONS=1 uses the three navigation buttons: on Android 17 images the emulator's graphics crash the system again
+# and again while the gesture bar looks at the colours under it (emulator 37.3.10, December 2026).
 state() {
+  if [ -n "${LIKHON_BUTTONS:-}" ]; then "$adb" shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton > /dev/null 2>&1 || true; fi
   [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] || return 0
   "$adb" shell dumpsys user 2> /dev/null | grep RUNNING_UNLOCKED > /dev/null || return 0
   "$adb" shell settings get global device_name > /dev/null 2>&1 || return 0
