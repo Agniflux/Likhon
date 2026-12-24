@@ -37,6 +37,8 @@ data class Key(
     val hint: String = "",
     val choices: List<Choice> = emptyList(),
     val icon: Int = 0,
+    /** The choice a long press starts on. */
+    val first: Int = 0,
     /** What a screen reader says, when the label alone does not tell. */
     val description: Int = 0,
 ) {
@@ -196,7 +198,7 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         listOf(
             Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols),
             comma(s),
-            language(),
+            language(s),
             space(s, 4f),
             fullStop(s),
             enter(s, 1.5f),
@@ -230,7 +232,7 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
                 Row(
                     listOf(
                         Key("?123", Action.Symbols, 1.75f, description = R.string.key_symbols),
-                        language().copy(width = 1.5f),
+                        language(s).copy(width = 1.5f),
                         space(s, 7.75f),
                         fullStop(s.copy(shift = false)).copy(width = 1.5f),
                         Key("?123", Action.Symbols, 2f, description = R.string.key_symbols),
@@ -261,7 +263,7 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
                     listOf(
                         Key(if (s.layout == ENGLISH) "ABC" else "কখগ", Action.Letters, 1.5f, description = R.string.key_letters),
                         Key(",", Action.Text(",")),
-                        language(),
+                        language(s),
                         space(s, 4f),
                         Key(".", Action.Text("."), choices = listOf(DARI, "॥", "…").map { Choice(it, Action.Text(it)) }),
                         enter(s, 1.5f),
@@ -291,9 +293,9 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     private fun enter(s: BoardState, width: Float) = Key("", Action.Enter, width, icon = s.enterIcon, description = s.enterDescription)
     private fun space(s: BoardState, width: Float) = Key(NAMES.getValue(s.layout), Action.Space, width, description = R.string.key_space)
 
-    /** Tap: Bangla or English. Long press: every layout, and the phone's other keyboards. */
-    private fun language() = Key(
-        "", Action.Language, icon = R.drawable.ic_languages, description = R.string.key_language,
+    /** Tap: Bangla or English. Long press: every layout, starting on the one in use, and the phone's other keyboards. */
+    private fun language(s: BoardState) = Key(
+        "", Action.Language, hint = "…", first = NAMES.keys.indexOf(s.layout), icon = R.drawable.ic_languages, description = R.string.key_language,
         choices = NAMES.map { (id, name) -> Choice(name, Action.Layout(id)) } + Choice("…", Action.OtherKeyboards),
     )
 

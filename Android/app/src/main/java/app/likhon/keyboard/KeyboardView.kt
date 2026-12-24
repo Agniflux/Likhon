@@ -160,6 +160,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         icon.setBounds(x - half, y - half, x + half, y + half)
         if (p.key.action == Action.Language) icon.setTintList(null) else icon.setTint(ink)
         icon.draw(canvas)
+        drawHint(canvas, p)
         // Shift lock: a line under the arrow.
         if (p.key.action == Action.Shift && shift == Shift.LOCKED) {
             fill.color = ink
@@ -180,6 +181,12 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         // Bangla letters hang from their headline: the font's own middle keeps them and Latin letters level.
         val drop = if (hint.isEmpty() || p.key.action == Action.Space) 0f else p.box.height() * 0.09f
         KeyText.draw(canvas, label, p.box.centerX(), middle(p.box.centerY() + drop), text)
+        drawHint(canvas, p)
+    }
+
+    /** The small sign in the corner: what a long press gives. */
+    private fun drawHint(canvas: Canvas, p: Placed) {
+        val hint = p.key.hint
         if (hint.isNotEmpty() && p.box.height() > 28 * density) {
             text.textSize = minOf(p.box.height() * 0.25f, 11 * density)
             text.color = cMuted
@@ -251,7 +258,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         }
         if (t.done || t.sliding) return
         if (vibrate) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        t.choices = overlay.showChoices(t.key.key.choices, t.key.box, left.toFloat(), top.toFloat())
+        t.choices = overlay.showChoices(t.key.key.choices, t.key.key.first, t.key.box, left.toFloat(), top.toFloat())
     }
 
     private fun moved(t: Touch, x: Float, y: Float) {

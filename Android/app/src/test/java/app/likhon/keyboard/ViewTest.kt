@@ -106,6 +106,18 @@ class ViewTest {
         assertEquals(listOf<Action>(Action.Type("a")), log.keys)
     }
 
+    @Test fun `holding the language key starts on the layout in use`() {
+        for (layout in Boards.NAMES.keys) for (page in listOf(Page.LETTERS, Page.SYMBOLS)) {
+            val k = input(BoardState(layout, page)).keyboard
+            val at = k.placed.first { it.key.action == Action.Language }.also { assertEquals("…", it.key.hint) }.box.let { it.centerX() to it.centerY() }
+            k.touch(MotionEvent.ACTION_DOWN, at)
+            pass(KeyboardView.HOLD + 20)
+            k.touch(MotionEvent.ACTION_UP, at)
+            assertEquals(listOf<Action>(Action.Layout(layout)), log.keys)
+            log.keys.clear()
+        }
+    }
+
     @Test fun `sliding along a long press takes another choice`() {
         val k = input(BoardState("phonetic")).keyboard
         val (x, y) = k.at(",")

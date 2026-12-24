@@ -10,10 +10,8 @@ import android.view.View
 
 /** Drawn over the keyboard: the letter above the finger, and the choices of a long press. Takes no touches. */
 class KeyOverlay(context: Context) : View(context) {
-    /** An open list of choices. [first] is the place of the first one: the list runs left when there is no room to the right. */
-    class Choices(val items: List<Choice>, val box: RectF, val itemWidth: Float, val leftward: Boolean) {
-        var selected = 0
-    }
+    /** An open list of choices. It runs left when there is no room to the right. */
+    class Choices(val items: List<Choice>, val box: RectF, val itemWidth: Float, val leftward: Boolean, var selected: Int)
 
     private class Preview(val label: String, val box: RectF)
 
@@ -49,7 +47,7 @@ class KeyOverlay(context: Context) : View(context) {
         invalidate()
     }
 
-    fun showChoices(items: List<Choice>, key: RectF, dx: Float, dy: Float): Choices {
+    fun showChoices(items: List<Choice>, first: Int, key: RectF, dx: Float, dy: Float): Choices {
         text.textSize = SIZE * density
         val widest = items.maxOf { KeyText.width(it.label, text) } + 18 * density
         // All of them fit in one row: a long list gets narrower items.
@@ -61,14 +59,14 @@ class KeyOverlay(context: Context) : View(context) {
         val start = if (leftward) center + w / 2 - total else center - w / 2
         val left = start.coerceIn(4 * density, maxOf(4 * density, width - total - 4 * density))
         val top = maxOf(0f, key.top + dy - h - 6 * density)
-        return Choices(items, RectF(left, top, left + total, top + h), w, leftward).also {
+        return Choices(items, RectF(left, top, left + total, top + h), w, leftward, first.coerceIn(0, items.lastIndex)).also {
             choices = it
             previews.clear()
             invalidate()
         }
     }
 
-    /** The finger is at [x]. The first choice stays until it has [moved]. */
+    /** The finger is at [x]. The choice it opened on stays until it has [moved]. */
     fun choose(c: Choices, x: Float, moved: Boolean) {
         if (!moved) return
         val place = ((x - c.box.left) / c.itemWidth).toInt().coerceIn(0, c.items.lastIndex)
