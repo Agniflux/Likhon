@@ -1,12 +1,13 @@
 # Builds Likhon for iPhone and iPad, tests it on both simulators and keeps the unsigned .ipa (iOS/README.md).
-# The Mac runner is an Intel one: GitHub does not offer this organization the Apple Silicon runner (build-unix.yml).
+# The cheap checks run on Linux first, so a Mac starts only when they pass. The Mac runner is an Intel one: GitHub
+# does not offer this organization the Apple Silicon runner (build-unix.yml).
 name: Build iPhone and iPad
 
 on:
   workflow_dispatch:
   push:
     branches: [claude/ios-keyboard]
-    paths: ["iOS/**", "Source/**", ".github/workflows/build-ios.yml"]
+    paths: ["iOS/**", "!iOS/README.md", "Source/**", ".github/workflows/build-ios.yml"]
 
 permissions:
   contents: read
@@ -16,33 +17,94 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The newest Xcode on the runner: the App Store takes only builds made with a recent iOS SDK.
+  # The newest Xcode on the runner: the App Store takes only builds made with the iOS 26 SDK or later.
   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
 
 jobs:
-  iphone:
+  core:
+    runs-on: ubuntu-24.04
+    container: swift:6.0-noble
+    steps:
+      - run: apt-get update && apt-get install -y curl git nodejs
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test -p likhon-engine -p likhon-store -p likhon-ffi
+        working-directory: Source
+      - name: Typing logic against the real engine
+        run: ./iOS/run-core-tests.sh
+      - name: Design files are up to date, UniJoy is not in the source
+        run: |
+          node iOS/Tools/make-design.mjs --check
+          node Source/scripts/check-unijoy-excluded.mjs
+          node Source/scripts/check-unijoy-excluded.mjs iOS
+
+  engine:
+    needs: core
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 20
+    outputs:
+      key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: xcodebuild -version && xcrun --sdk iphonesimulator --show-sdk-version
+      - id: key
+        run: echo "key=ios-engine-2-${{ hashFiles('Source/Cargo.lock', 'Source/Cargo.toml', 'Source/crates/**', 'Source/assets/layouts/avro/*.json') }}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: engine
         with:
           path: iOS/build/LikhonEngine.xcframework
-          key: ios-engine-1-${{ hashFiles('Source/Cargo.lock', 'Source/Cargo.toml', 'Source/crates/**', 'Source/assets/layouts/avro/*.json') }}
+          key: ${{ steps.key.outputs.key }}
       - uses: dtolnay/rust-toolchain@stable
         if: steps.engine.outputs.cache-hit != 'true'
-      - name: Build the engine
+      - run: ./iOS/build-ios.sh engine
         if: steps.engine.outputs.cache-hit != 'true'
-        run: ./iOS/build-ios.sh engine
-      - run: ./iOS/build-ios.sh test iphone
+
+  test:
+    needs: engine
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: iOS/build/LikhonEngine.xcframework
+          key: ${{ needs.engine.outputs.key }}
+          fail-on-cache-miss: true
+      - run: ./iOS/build-ios.sh test ${{ matrix.device }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: likhon-iphone-tests
+          name: likhon-${{ matrix.device }}-tests
           path: |
-            iOS/build/iphone/screenshots
-            iOS/build/iphone/test-output.txt
+            iOS/build/${{ matrix.device }}/screenshots
+            iOS/build/${{ matrix.device }}/test-output.txt
+
+  ipa:
+    needs: engine
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      LIKHON_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: iOS/build/LikhonEngine.xcframework
+          key: ${{ needs.engine.outputs.key }}
+          fail-on-cache-miss: true
+      - run: ./iOS/build-ios.sh ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: likhon-ios-unsigned-ipa
+          path: Product/iOS/

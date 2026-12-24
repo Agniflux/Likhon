@@ -1,0 +1,82 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+// not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Foundation
+
+func labels(_ src: String, _ l: BanglaLayout) -> FixedLabels? {
+    l == .phonetic ? nil : (try? Data(contentsOf: URL(fileURLWithPath: "\(src)/assets/layouts/avro/\(l.rawValue).json"))).flatMap(FixedLabels.init)
+}
+
+func layoutTests(_ src: String) {
+    /// Every combination the keyboard can show.
+    func all(_ body: (LayoutRequest, KeyboardLayout) -> Void) {
+        for page in [Page.letters, .symbols, .moreSymbols] { for bangla in [true, false] { for l in BanglaLayout.allCases {
+            for bits in 0..<32 {
+                let r = LayoutRequest(page: page, bangla: bangla, layout: l, shift: bits & 1 > 0, wide: bits & 2 > 0, banglaDigits: bits & 4 > 0, dari: bits & 8 > 0, needsNextKeyboard: bits & 16 > 0)
+                body(r, Layouts.make(r, fixed: labels(src, l)))
+            }
+        } } }
+    }
+
+    test("every row fits its grid, every key has room and its own name") {
+        all { r, layout in
+            for row in layout.rows {
+                let total = row.reduce(0) { $0 + $1.width + $1.gap }
+                expect(total <= layout.units + 1e-6, true, "row of \(total) on \(layout.units): \(r)")
+                expect(row.allSatisfy { $0.width >= 0.75 }, true, "a key is too narrow: \(r) \(row.map { "\($0.id) \($0.width)" })")
+            }
+            let ids = layout.rows.joined().map(\.id)
+            expect(Set(ids).count, ids.count, "two keys share a name: \(r)")
+        }
+    }
+
+    test("Shift, backspace, Return, Space, language and the next-keyboard key are where they must be") {
+        all { r, layout in
+            let actions = layout.rows.joined().map(\.action)
+            for a in [Key.Action.backspace, .enter, .space, .language] { expect(actions.contains(a), true, "\(a) missing: \(r)") }
+            expect(actions.contains(.nextKeyboard), r.needsNextKeyboard, "next keyboard: \(r)")
+            if r.page == .letters { expect(actions.contains(.shift), true, "shift missing: \(r)") }
+        }
+    }
+
+    test("Probhat and Jatiya keys show what the engine types") {
+        for l in [BanglaLayout.probhat, .jatiya] {
+            var s = KeyboardSettings()
+            s.layout = l
+            let e = Engine()
+            e.apply(s)
+            for shift in [false, true] { for wide in [false, true] {
+                let layout = Layouts.make(.init(layout: l, shift: shift, wide: wide), fixed: labels(src, l))
+                for key in layout.rows.joined() {
+                    guard case .engine(let c) = key.action else { continue }
+                    // After a consonant, where a vowel sign stays a sign.
+                    _ = e.key(l == .probhat ? "k" : "j")
+                    let step = e.key(c)
+                    _ = e.cancel()
+                    let typed = step.preedit.isEmpty ? step.commit : step.preedit
+                    expect(Layouts.display(String(typed.unicodeScalars.dropFirst().map(Character.init))), key.label, "\(l) \(key.id) shift \(shift)")
+                }
+            } }
+        }
+    }
+
+    test("a phone reaches every sign of Probhat and Jatiya") {
+        for l in [BanglaLayout.probhat, .jatiya] {
+            let f = labels(src, l)!
+            var reach = Set<String>()
+            for shift in [false, true] { for page in [Page.letters, .symbols, .moreSymbols] {
+                for k in Layouts.make(.init(page: page, layout: l, shift: shift), fixed: f).rows.joined() {
+                    reach.insert(k.label)
+                    k.alternates.forEach { reach.insert($0.label) }
+                }
+            } }
+            var missing: [String] = []
+            for lv in f.keys.values { for s in [lv.normal, lv.shift, lv.altgr, lv.shiftAltgr].compactMap({ $0 }) where !reach.contains(Layouts.display(s)) {
+                if s.unicodeScalars.contains(where: { (0x0980...0x09FF).contains($0.value) || $0.value > 0x2000 }) { missing.append(s) }
+            } }
+            print("        \(l): not on a phone (only on the wide layout): \(missing.sorted().joined(separator: " "))")
+            // The old currency numerators, ganda and isshar sit on AltGr + digits; everything words need must be here.
+            expect(missing.filter { !"৴৵৶৷৸৹৺৲".contains($0) }, [], "\(l)")
+        }
+    }
+}

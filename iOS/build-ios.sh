@@ -6,7 +6,7 @@
 #   ./build-ios.sh test iphone|ipad    UI tests on that simulator; screenshots go to iOS/build/<device>/screenshots
 #   ./build-ios.sh ipa                 the unsigned .ipa, checked
 #   ./build-ios.sh                     engine, then ipa
-# Needs: a Mac with Xcode 16 or later, and Rust (rustup). Nothing is signed: iOS/README.md has the signing steps.
+# Needs: a Mac with Xcode 26 or later, Rust (rustup) and Node (one check). Nothing is signed: iOS/README.md has the signing steps.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 src="$here/../Source"
@@ -88,8 +88,61 @@ run_tests() {
   return $status
 }
 
+ipa() {
+  prepare
+  [ -d "$build/LikhonEngine.xcframework" ] || engine
+  rm -rf "$build/release" "$build/ipa"
+  xcodebuild build -quiet -project "$here/Likhon.xcodeproj" -scheme Likhon -configuration Release -derivedDataPath "$build/release" \
+    -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO
+  mkdir -p "$build/ipa/Payload"
+  cp -R "$build/release/Build/Products/Release-iphoneos/Likhon.app" "$build/ipa/Payload/"
+  local ipa="$product/Likhon-$version-iOS-unsigned.ipa"
+  rm -f "$ipa"
+  ( cd "$build/ipa" && zip -qry -9 "$ipa" Payload )
+  check_ipa "$ipa"
+  ( cd "$product" && shasum -a 256 "$(basename "$ipa")" > SHA256SUMS.txt )
+  echo "built $ipa ($(stat -f %z "$ipa") bytes, build ${LIKHON_BUILD_NUMBER:-1})"
+}
+
+# Looks inside the finished .ipa, not at what the build meant to put there.
+check_ipa() {
+  local dir="$build/ipa/check" bad=0 f
+  rm -rf "$dir"; mkdir -p "$dir"; unzip -q "$1" -d "$dir"
+  local app="$dir/Payload/Likhon.app"
+  local ext="$app/PlugIns/LikhonKeyboard.appex"
+  fail() { echo "ipa: $1" >&2; bad=1; }
+  plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist" 2>/dev/null || true; }
+  for f in Likhon eula.en.txt eula.bn.txt NOTICE NOTICES.md SOURCE-OFFER.txt text.json Assets.car \
+           Licenses/MPL-2.0.txt Licenses/HindSiliguri-OFL.txt Licenses/rust-crates.txt Licenses/DICTIONARY-LICENSE.txt Licenses/DICTIONARY-SOURCE.md; do
+    [ -s "$app/$f" ] || fail "the app lacks $f"
+  done
+  for f in LikhonKeyboard words.full.sqlite probhat.json jatiya.json HindSiliguri-Regular.ttf HindSiliguri-SemiBold.ttf text.json; do
+    [ -s "$ext/$f" ] || fail "the keyboard lacks $f"
+  done
+  cmp -s "$ext/words.full.sqlite" "$src/assets/dict/mpl/words.full.sqlite" || fail "the dictionary is not the one in Source"
+  [ ! -e "$app/words.full.sqlite" ] || fail "the dictionary is in the app too"
+  for f in "$app" "$ext"; do
+    [ "$(plist "$f" CFBundleShortVersionString)" = "$version" ] || fail "wrong version in $f"
+    [ "$(plist "$f" MinimumOSVersion)" = "$min_ios" ] || fail "wrong minimum iOS in $f"
+    [ ! -e "$f/_CodeSignature" ] && [ ! -e "$f/embedded.mobileprovision" ] || fail "$f is signed"
+  done
+  [ "$(plist "$app" UIDeviceFamily | grep -cE '^ +[12]$')" = 2 ] || fail "not for both iPhone and iPad"
+  [ "$(plist "$ext" NSExtension:NSExtensionAttributes:RequestsOpenAccess)" = false ] || fail "the keyboard asks for full access"
+  if /usr/libexec/PlistBuddy -x -c Print "$app/Info.plist" | grep UsageDescription >/dev/null; then fail "the app asks for a permission"; fi
+  for f in "$app/Likhon" "$ext/LikhonKeyboard"; do
+    [ "$(lipo -archs "$f")" = arm64 ] || fail "$f is not arm64"
+    if strings - "$f" | grep likhonTestFields >/dev/null; then fail "$f holds the test page"; fi
+    # The keyboard must not even be able to reach a network.
+    if [ "$f" = "$ext/LikhonKeyboard" ] && nm -u "$f" | grep -E '_(OBJC_CLASS_\$_NSURLSession|socket|connect|getaddrinfo|nw_)'; then fail "the keyboard links network calls"; fi
+  done
+  node "$src/scripts/check-unijoy-excluded.mjs" "$dir" || fail "UniJoy"
+  [ $bad = 0 ] && echo "ipa: checked" || exit 1
+}
+
 case "${1:-all}" in
   engine) prepare; engine ;;
   test) run_tests "${2:-iphone}" ;;
-  *) echo "not built yet" >&2; exit 2 ;;
+  ipa) ipa ;;
+  all) prepare; engine; ipa ;;
+  *) sed -n '4,9p' "$0" | cut -c3-; exit 2 ;;
 esac

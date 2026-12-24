@@ -32,6 +32,13 @@ final class Engine {
         return hasUserData
     }
 
+    /// Lets go of the file, so that it can be deleted. The C interface has no call for this; opening another store
+    /// closes the first, and this one is never written to disk.
+    func closeUserData() {
+        openUserData(":memory:")
+        hasUserData = false
+    }
+
     /// Ends the word without a trace: commit it first when it should stay.
     func apply(_ settings: KeyboardSettings) { _ = likhon_session_apply_settings(session, settings.engineJSON) }
 
