@@ -54,14 +54,15 @@ final class KeyboardTests: XCTestCase {
         return timeout == 0 ? p.evaluate(with: nil) : XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: p, object: nil)], timeout: timeout) == .completed
     }
 
-    /// Goes to Likhon when another keyboard is up. The globe is tapped only while it says that Likhon is next: on a slow
-    /// simulator Likhon may be there already and only late in what the test can see.
+    /// Goes to Likhon when Apple's keyboard is up, which its own Q key tells. Never on the globe alone: on a slow
+    /// simulator Likhon may be there already and only late in what the test can see, and the globe would leave it.
     private func useLikhon() {
         let end = Date().addingTimeInterval(90)
         while Date() < end {
             if key("enter").waitForExistence(timeout: 5) { return }
-            let next = app.buttons.matching(NSPredicate(format: "label == 'Next keyboard' AND value == 'Likhon'")).firstMatch
-            if next.exists { next.tap() }
+            let apples = app.keyboards.keys.matching(NSPredicate(format: "label ==[c] 'q' AND NOT identifier BEGINSWITH 'key-'")).firstMatch
+            let next = app.buttons["Next keyboard"].firstMatch
+            if apples.exists && next.exists { next.tap() }
         }
         shot("no-likhon")
         print("PROBE \(app.debugDescription)")

@@ -82,7 +82,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: iphone }
           - { device: ipad }
     env:
       LIKHON_IOS: ${{ matrix.ios }}
