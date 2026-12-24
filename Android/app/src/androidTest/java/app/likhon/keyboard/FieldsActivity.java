@@ -31,7 +31,13 @@ public class FieldsActivity extends Activity {
     private void show(Intent intent) {
         FrameLayout frame = new FrameLayout(this);
         frame.setFitsSystemWindows(true);
-        EditText box = new EditText(this);
+        // Without Android's spell checker: a tap on a word it marks opens its own pop-up, which takes the next touch.
+        EditText box = new EditText(this) {
+            @Override
+            public boolean isSuggestionsEnabled() {
+                return false;
+            }
+        };
         box.setContentDescription("box");
         box.setInputType(intent.getIntExtra("inputType", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE));
         box.setImeOptions(intent.getIntExtra("imeOptions", EditorInfo.IME_NULL));
