@@ -1,0 +1,38 @@
+# Temporary: which Android 17 emulator setup stays up on GitHub's machines? Deleted once that is known.
+name: Probe emulators
+on:
+  push:
+    branches: ["claude/android-keyboard"]
+    paths: [".github/workflows/probe-emulator.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: no-directmem, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -GLDirectMem" }
+          - { n: no-dma, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature -GLDMA,-GLDMA2" }
+          - { n: swangle, i: "android-37.2;google_apis_ps16k", a: "-gpu swangle_indirect" }
+          - { n: vulkan, i: "android-37.2;google_apis_ps16k", a: "-gpu swiftshader_indirect -feature Vulkan,GuestAngle" }
+          - { n: auto, i: "android-37.2;google_apis_ps16k", a: "-gpu auto" }
+          - { n: 4k-pages, i: "android-37.2;google_apis", a: "-gpu swiftshader_indirect" }
+          - { n: a370, i: "android-37.0;google_apis_ps16k", a: "-gpu swiftshader_indirect" }
+          - { n: a36, i: "android-36;google_apis_ps16k", a: "-gpu swiftshader_indirect" }
+    steps:
+      - name: ${{ matrix.n }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          M="$ANDROID_HOME/cmdline-tools/latest/bin"; A="$ANDROID_HOME/platform-tools/adb"
+          (yes || true) | $M/sdkmanager --licenses > /dev/null
+          $M/sdkmanager emulator platform-tools "system-images;${{ matrix.i }};x86_64" > /dev/null
+          echo no | $M/avdmanager create avd --force --name p --package "system-images;${{ matrix.i }};x86_64" --device pixel_6 > /dev/null
+          $ANDROID_HOME/emulator/emulator -avd p -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 ${{ matrix.a }} > e.txt 2>&1 &
+          $A wait-for-device logcat -b crash > c.txt 2>&1 &
+          for i in $(seq 40); do echo "$((i*6))s $($A shell pidof system_server surfaceflinger 2>&1 | tr -d '\r') boot=$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"; sleep 6; done
+          grep -h "Abort message" c.txt | sed 's/.*Abort/Abort/' | sort | uniq -c; grep -iE "ERROR|feature" e.txt | head -5
