@@ -21,7 +21,6 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.inputmethod.InputMethodManager
-import android.widget.CheckedTextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -162,16 +161,16 @@ abstract class Screen : Activity() {
 
     /** One of several: [chosen] is ticked. */
     protected fun ViewGroup.choice(words: CharSequence, chosen: Boolean, click: () -> Unit) {
-        addView(CheckedTextView(context).apply {
-            text = words
-            textSize = 15f
-            typeface = if (chosen) semibold else regular
-            setTextColor(getColor(if (chosen) R.color.accent else R.color.ink))
+        addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(48)
-            isChecked = chosen
+            minimumHeight = dp(48)
             background = ripple(R.color.surface, 8)
-            if (chosen) checkMarkDrawable = getDrawable(R.drawable.ic_check)
+            isSelected = chosen
+            addView(text(15f, if (chosen) R.color.accent else R.color.ink, bold = chosen).apply { text = words }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            if (chosen) addView(ImageView(context).apply {
+                setImageResource(R.drawable.ic_check)
+                contentDescription = getString(R.string.in_use)
+            })
             setOnClickListener { click() }
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }

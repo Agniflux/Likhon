@@ -6,11 +6,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.text.InputType
 import android.view.View
+import android.view.WindowInsetsController
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import java.util.concurrent.Executors
@@ -95,6 +97,26 @@ class LikhonService : InputMethodService(), InputView.Actions, SharedPreferences
         return InputView(this, this).also {
             view = it
             refresh()
+        }
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        matchSystemBar()
+    }
+
+    /** The system's own buttons under the keys (hide, other keyboards) are dark on the light ground and light on the dark one. */
+    @Suppress("DEPRECATION")
+    private fun matchSystemBar() {
+        val w = window?.window ?: return
+        val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+        if (Build.VERSION.SDK_INT >= 27) w.navigationBarColor = getColor(R.color.keyboard)
+        if (Build.VERSION.SDK_INT >= 30) {
+            val flag = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            w.insetsController?.setSystemBarsAppearance(if (light) flag else 0, flag)
+        } else if (Build.VERSION.SDK_INT >= 27) {
+            val flag = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            w.decorView.systemUiVisibility = w.decorView.systemUiVisibility.let { if (light) it or flag else it and flag.inv() }
         }
     }
 

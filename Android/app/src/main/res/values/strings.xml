@@ -5,6 +5,7 @@
 <resources>
 
     <!-- The same words as the desktop app (Source/shared/text/phrases/app). -->
+    <string name="in_use">In use</string>
     <string name="app_name">Likhon</string>
     <string name="name_both">Likhon · লিখন</string>
     <string name="settings">Settings</string>

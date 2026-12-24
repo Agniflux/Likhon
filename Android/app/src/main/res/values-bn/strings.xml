@@ -5,6 +5,7 @@
 <resources>
 
     <!-- The same words as the desktop app (Source/shared/text/phrases/app), where they are also marked "needs review". -->
+    <string name="in_use">চালু আছে</string>
     <string name="app_name">লিখন</string>
     <string name="name_both">লিখন · Likhon</string>
     <string name="settings">সেটিংস</string>
