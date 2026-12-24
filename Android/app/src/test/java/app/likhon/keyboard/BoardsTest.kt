@@ -41,10 +41,10 @@ class BoardsTest {
         val fixedDigits = "১ ২ ৩ ৪ ৫ ৬ ৭ ৮ ৯ ০"
         val latin = listOf("q w e r t y u i o p", "a s d f g h j k l", "Shift z x c v b n m Backspace")
         val want = mapOf(
-            "phonetic" to latin + "gear ?123 , অ/A space । Return",
-            "english" to latin + "gear ?123 , অ/A space . Return",
-            "probhat" to listOf(fixedDigits, "দ ূ ী র ট এ ু ি ও প", "া স ড ত গ হ জ ক ল ে ো", "Shift য় শ চ আ ব ন ম ্ Backspace", "gear ?123 , অ/A space । Return"),
-            "jatiya" to listOf(fixedDigits, "ঙ য ড প ট চ জ হ গ ড়", "ৃ ু ি ব ্ া ক ত দ", "Shift ঁ ো ে র ন স ম Backspace", "gear ?123 , অ/A space . Return"),
+            "phonetic" to latin + "?123 , অ/A space gear । Return",
+            "english" to latin + "?123 , অ/A space gear . Return",
+            "probhat" to listOf(fixedDigits, "দ ূ ী র ট এ ু ি ও প", "া স ড ত গ হ জ ক ল ে ো", "Shift য় শ চ আ ব ন ম ্ Backspace", "?123 , অ/A space gear । Return"),
+            "jatiya" to listOf(fixedDigits, "ঙ য ড প ট চ জ হ গ ড়", "ৃ ু ি ব ্ া ক ত দ", "Shift ঁ ো ে র ন স ম Backspace", "?123 , অ/A space gear . Return"),
         )
         for ((layout, rows) in want) {
             // One letter can be written as one character or as two: compared by what it is, not by how it is stored.
@@ -52,11 +52,11 @@ class BoardsTest {
             assertEquals(layout, rows.map(::same), board(layout, false).rows.map { r -> same(r.keys.joinToString(" ") { it.shown() }) })
             val back = if (layout == "english") "ABC" else "কখগ"
             assertEquals(
-                listOf("1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? Backspace", "gear $back , অ/A space . Return"),
+                listOf("1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? Backspace", "$back , অ/A space gear . Return"),
                 board(layout, false, page = Page.SYMBOLS).rows.map { r -> r.keys.joinToString(" ") { it.shown() } },
             )
             assertEquals(
-                listOf("1 2 3 4 5 6 7 8 9 0", "~ ` | • √ π ÷ × ° =", "?123 । ॥ { } [ ] \\ Backspace", "gear $back , অ/A space . Return"),
+                listOf("1 2 3 4 5 6 7 8 9 0", "~ ` | • √ π ÷ × ° =", "?123 । ॥ { } [ ] \\ Backspace", "$back , অ/A space gear . Return"),
                 board(layout, false, page = Page.MORE_SYMBOLS).rows.map { r -> r.keys.joinToString(" ") { it.shown() } },
             )
         }
@@ -66,7 +66,7 @@ class BoardsTest {
         for (layout in Boards.NAMES.keys) for (page in listOf(Page.LETTERS, Page.SYMBOLS, Page.MORE_SYMBOLS)) {
             val b = board(layout, false, page = page)
             val got = b.rows.last().keys.map { it.width * 10 / b.units }
-            listOf(1f, 1.25f, 1f, 1f, 3.25f, 1f, 1.5f).zip(got).forEach { (w, g) -> assertEquals("$layout $page $got", w, g, 0.01f) }
+            listOf(1.25f, 1f, 1f, 3.25f, 1f, 1f, 1.5f).zip(got).forEach { (w, g) -> assertEquals("$layout $page $got", w, g, 0.01f) }
         }
     }
 
@@ -75,7 +75,7 @@ class BoardsTest {
             val b = board(layout, true)
             assertEquals(if (layout == "probhat" || layout == "jatiya") 14.5f else 11.5f, b.units, 0.01f)
             for (row in b.rows) assertEquals("$layout ${row.keys.map { it.label }}", b.units, row.units, 0.01f)
-            assertEquals("gear ?123 অ/A space hide", b.rows.last().keys.joinToString(" ") { it.shown() })
+            assertEquals("?123 অ/A space gear hide", b.rows.last().keys.joinToString(" ") { it.shown() })
         }
         assertEquals("Shift z x c v b n m , । ? Shift", board("phonetic", true).rows[3].keys.joinToString(" ") { it.shown() })
     }
@@ -132,7 +132,8 @@ class BoardsTest {
             val b = board(layout, tablet, page = page)
             val actions = b.rows.flatMap { it.keys }.map { it.action }
             for (a in listOf(Action.Backspace, Action.Enter, Action.Space, Action.Language, Action.Settings)) assertTrue("$layout $page $a", a in actions)
-            assertEquals("the gear is first in the bottom row", Action.Settings, b.rows.last().keys[0].action)
+            val last = b.rows.last().keys.map { it.action }
+            assertEquals("the gear is just right of the space bar", last.indexOf(Action.Space) + 1, last.indexOf(Action.Settings))
             assertTrue(b.rows.all { r -> r.keys.isNotEmpty() && r.units <= b.units + 0.01f })
             assertEquals("the bottom row is full", b.units, b.rows.last().units, 0.01f)
             assertTrue(b.rows.flatMap { it.keys }.all { it.label.isNotEmpty() || it.icon != 0 })

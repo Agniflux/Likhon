@@ -207,16 +207,16 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
         val wide = s.tablet && letters
         val page = if (letters) Key("?123", Action.Symbols, (if (wide) 1.3f else 1.25f) * u, description = R.string.key_symbols)
         else Key(if (s.layout == ENGLISH) "ABC" else "কখগ", Action.Letters, 1.25f * u, description = R.string.key_letters)
-        val left = mutableListOf(settings(u), page)
+        val left = mutableListOf(page)
         val right: List<Key>
         if (wide) {
             // The wide letter pages have the comma, the stop and Enter in their own rows.
             left += language(s, 1.2f * u)
-            right = listOf(Key("", Action.Hide, 1.3f * u, icon = R.drawable.ic_chevron_down, description = R.string.key_hide))
+            right = listOf(settings(u), Key("", Action.Hide, 1.3f * u, icon = R.drawable.ic_chevron_down, description = R.string.key_hide))
         } else {
             left += (if (letters) comma(s) else plain(",")).copy(width = u)
             left += language(s, u)
-            right = listOf((if (letters) fullStop(s) else plain(".", "।॥…")).copy(width = u), enter(s, 1.5f * u))
+            right = listOf(settings(u), (if (letters) fullStop(s) else plain(".", "।॥…")).copy(width = u), enter(s, 1.5f * u))
         }
         val taken = (left + right).sumOf { it.width.toDouble() }.toFloat()
         return Row(left + Key(NAMES.getValue(s.layout), Action.Space, units - taken, description = R.string.key_space) + right)
@@ -303,7 +303,7 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     /** Always the same sign; a screen reader says what it does in this field. */
     private fun enter(s: BoardState, width: Float) = Key("", Action.Enter, width, icon = R.drawable.ic_corner_down_left, description = s.enterDescription)
 
-    /** The gear. There is no globe key: Android shows its own under the keyboard. */
+    /** The gear, right of the space bar. There is no globe key: Android shows its own under the keyboard. */
     private fun settings(width: Float) = Key("", Action.Settings, width, icon = R.drawable.ic_settings, description = R.string.settings)
 
     /** Tap: Bangla or English. Long press: every layout, starting on the one in use, and the phone's other keyboards. */

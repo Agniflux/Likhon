@@ -10,7 +10,9 @@ Neither build changes the look on its own. If something here cannot be done, sto
 ## Owner's decisions
 
 - All keys are the same flat rounded rectangle. No pill shapes.
-- **Gear:** first key at the left of the bottom row, on every page except the number pad. Never in the top bar.
+- **Gear:** in the bottom row, just right of the space bar and left of the dari or full stop key (left of the hide key on
+  tablets), on every page except the number pad. Never in the top bar. (Owner, 2026-12-24, later the same day: this
+  replaces "first key at the left".)
 - **No globe key.** The systems have their own.
 - **Likhon's own অ/A icon** (`languages` in `Reference/design-v2/icons.js`, in its two colours) stands for both switching
   language and choosing a layout: on the language key, and **new** beside the layout choice in Settings and in the setup
@@ -27,7 +29,7 @@ Neither build changes the look on its own. If something here cannot be done, sto
 | 2 | a s d f g h j k l | া স ড ত গ হ জ ক ল ে ো | ৃ ু ি ব ্ া ক ত দ |
 | 3 | Shift z x c v b n m Backspace | Shift য় শ চ আ ব ন ম ্ Backspace | Shift ঁ ো ে র ন স ম Backspace |
 
-**Bottom row, every page:** gear 1, `?123` 1.25, comma 1, অ/A 1, space (the rest), full stop or dari 1, Return 1.5, where a
+**Bottom row, every page:** `?123` 1.25, comma 1, অ/A 1, space (the rest), gear 1, full stop or dari 1, Return 1.5, where a
 letter is 1 and the row is 10. On the symbol pages `?123` reads `কখগ`, or `ABC` in English.
 
 **Symbols, first page:** `1 2 3 4 5 6 7 8 9 0` / `@ # ৳ % & - + ( ) /` / `=\<` `* " ' : ; ! ?` Backspace

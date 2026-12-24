@@ -13,7 +13,7 @@ release, no store page and no download on the website.
 - A suggestion strip, autocorrect and learned words, from the same dictionary and engine as the other systems.
 - The same look as Likhon on iPhone and iPad: rows, sizes and colours are in `.github/plans/phones-look.md`, and
   `BoardsTest.kt` checks them. A digit or sign in the corner of every letter (hold the key for it), the gear for Settings
-  first in the bottom row, five rows for Probhat and Jatiya on phones. No globe key: Android shows its own.
+  right of the space bar, five rows for Probhat and Jatiya on phones. No globe key: Android shows its own.
 - Bangla or English digits, two symbol pages, Shift and Shift lock, repeating Backspace, more letters on a long press, and
   sliding on the space bar to move the cursor. Light and dark. Phones and tablets, upright and sideways.
 - Password fields, private browsing and fields that ask for no suggestions: nothing is suggested and nothing learned.
