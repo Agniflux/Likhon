@@ -117,7 +117,8 @@ run_tests() {
   done
   [ -n "$id" ] || return 1
   if [ -n "${LIKHON_ONLY:-}" ]; then
-    round only "$id" "$t/$LIKHON_ONLY" || status=1
+    local only=() one; for one in $LIKHON_ONLY; do only+=("$t/$one"); done
+    round only "$id" "${only[@]}" || status=1
   else
     # A new simulator is so slow at first that Apple's test tool gives up on it. This pass only warms it up; its result
     # does not count, and the same test runs again below.

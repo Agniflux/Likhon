@@ -266,8 +266,9 @@ final class KeyboardView: UIView {
             switch p.mode {
             case .done: break
             case .choices:
-                // A finger is never quite still: only a real move chooses something else.
-                if abs(at.x - p.start.x) > 12 { p.moved = true }
+                // A finger is never quite still: only a real move chooses something else, to the side or up off the key
+                // onto the choice above it.
+                if abs(at.x - p.start.x) > 12 || at.y < p.view.frame.minY { p.moved = true }
                 if p.moved { p.choices?.select(x: t.location(in: overlay).x) }
             case .slide: slide(p, to: at.x)
             case .key:

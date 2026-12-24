@@ -287,4 +287,24 @@ final class KeyboardTests: XCTestCase {
             }
         }
     }
+
+    /// PROBE, not to be kept.
+    func testProbeTap() {
+        continueAfterFailure = true
+        let gear = app.buttons["strip-settings"].firstMatch
+        for name in ["view", "field", "web"] {
+            let v = open(name)
+            type("ami tumi")
+            sleep(2)
+            print("PROBE \(name) typed: \(gear.value ?? "")")
+            for (where_, dx) in [("start", 0.01), ("far right", 0.9), ("start", 0.01)] {
+                v.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.25)).tap()
+                sleep(2)
+                print("PROBE \(name) tap \(where_): \(gear.value ?? "")")
+            }
+            type("a")
+            sleep(1)
+            print("PROBE \(name) a: [\(v.value ?? "")] \(gear.value ?? "")")
+        }
+    }
 }

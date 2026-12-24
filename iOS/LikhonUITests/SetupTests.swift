@@ -53,8 +53,9 @@ final class SetupTests: XCTestCase {
         XCTAssert(app.buttons["agreement-accept"].waitForExistence(timeout: 30))
         shot("app-agreement-\(look)")
         app.terminate()
-        app.launchArguments = ["-agreementAccepted", "yes"]
+        app.launchArguments = []
         app.launch()
+        if app.buttons["agreement-accept"].waitForExistence(timeout: 10) { app.buttons["agreement-accept"].tap() }
         XCTAssert(app.buttons["open-settings"].waitForExistence(timeout: 30))
         shot("app-home-\(look)")
     }
