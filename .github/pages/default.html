@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+{% seo %}
+<link rel="icon" href="{{ '/Source/assets/icons/likhon.ico' | relative_url }}">
+<style>
+/* Colours: Reference/design-tokens.json. */
+:root { --bg:#FBF9F4; --surface:#FFFFFF; --surface2:#F4F1EA; --ink:#1B2230; --muted:#5B6474; --line:#E3DED3; --accent:#2747C4; --on:#FFFFFF; --sel:#E6EBFB; --amber:#8A5200; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#151922; --surface:#1C212C; --surface2:#232937; --ink:#E8EBF2; --muted:#A3ABBA; --line:#2E3544; --accent:#8FA6FF; --on:#0E1430; --sel:#263063; --amber:#F2B24A; }
+}
+{% assign fonts = '/Source/assets/fonts/hind-siliguri-' | relative_url %}
+{% for weight in (4..6) %}
+@font-face { font-family:"Hind Siliguri"; font-weight:{{ weight }}00; font-display:swap; src:url("{{ fonts }}latin-{{ weight }}00-normal.woff2") format("woff2"); }
+@font-face { font-family:"Hind Siliguri"; font-weight:{{ weight }}00; font-display:swap; src:url("{{ fonts }}bengali-{{ weight }}00-normal.woff2") format("woff2"); unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+20B9,U+25CC; }
+{% endfor %}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.65 "Hind Siliguri","Nirmala UI",sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:24px 20px 48px; overflow-wrap:break-word; }
+a { color:var(--accent); text-underline-offset:3px; }
+a:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+img { max-width:100%; height:auto; vertical-align:middle; }
+h2 { font-size:28px; line-height:1.35; font-weight:600; margin:56px 0 12px; }
+h3 { font-size:20px; line-height:1.4; font-weight:600; margin:32px 0 8px; }
+h2 img { margin-right:4px; }
+img[width="262"] { margin:4px 0; }
+p, ul, ol, table, pre, blockquote, details { margin:0 0 18px; }
+li { margin:4px 0; }
+b, strong { font-weight:600; }
+code, pre { font-family:ui-monospace,Consolas,monospace; font-size:.88em; }
+code { background:var(--surface2); border-radius:6px; padding:2px 6px; }
+pre { background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:14px 16px; overflow-x:auto; line-height:1.55; }
+pre code { background:none; padding:0; }
+table { display:block; width:max-content; max-width:100%; overflow-x:auto; border-collapse:collapse; font-size:16px; line-height:1.55; }
+th, td { border-bottom:1px solid var(--line); padding:10px 14px; text-align:left; vertical-align:top; min-width:120px; }
+th { color:var(--muted); font-weight:600; }
+details { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:0 18px; }
+summary { cursor:pointer; padding:12px 0; }
+blockquote { border-left:4px solid var(--amber); background:var(--surface); border-radius:0 12px 12px 0; padding:14px 18px; }
+blockquote p { margin:0; }
+blockquote .alert { color:var(--amber); font-weight:600; }
+sub { font-size:14px; line-height:1.5; vertical-align:baseline; color:var(--muted); }
+@media (max-width: 600px) { body { font-size:16px; } main { padding:12px 14px 32px; } h2 { font-size:23px; margin-top:40px; }
+  /* The wide pictures hold text: keep it readable and let them slide sideways. */
+  p:has(> picture > img[width="1200"]:not([src$="home.svg"])) { overflow-x:auto; text-align:left; }
+  p > picture > img[width="1200"]:not([src$="home.svg"]) { max-width:none; width:760px; } }
+</style>
+</head>
+<body>
+<main>
+{% assign repo = 'href="https://github.com/Agniflux/Likhon/blob/main/' %}
+{% capture license %}{{ repo }}LICENSE"{% endcapture %}
+{% capture later %}{{ repo }}ENHANCEMENTS.md"{% endcapture %}
+{{ content | replace: 'href="LICENSE"', license | replace: 'href="ENHANCEMENTS.md"', later | replace: '[!IMPORTANT]', '<span class="alert">Important</span><br>' }}
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# https://agniflux.github.io/Likhon/ : GitHub Pages builds it from README.md on every push to main. The page's look is
+# .github/pages/default.html. To change the text, change README.md.
+title: Likhon
+tagline: Free Bangla keyboard
+description: >-
+  Free, open-source Bangla keyboard for Windows, Mac and Linux. Type amar, get আমার. Nothing you type leaves your
+  computer.
+lang: en
+url: https://agniflux.github.io
+baseurl: /Likhon
+repository: Agniflux/Likhon
+
+# The same Markdown rules as github.com, so that text inside HTML blocks (badges, menus, the Install steps) works.
+markdown: CommonMarkGhPages
+commonmark:
+  options: ["UNSAFE", "FOOTNOTES"]
+  extensions: ["table", "strikethrough", "autolink", "tagfilter"]
+
+layouts_dir: .github/pages
+
+# Pages skips folders whose names start with a dot. The README's pictures are in one.
+include: [".github"]
+
+# Only the page, its pictures and its fonts are published here. Everything else is on GitHub.
+exclude:
+  - .github/ISSUE_TEMPLATE
+  - .github/plans
+  - .github/workflows
+  - .github/pages
+  - .github/readme/make-art.py
+  - .github/*.md
+  - Android
+  - iOS
+  - Linux
+  - Mac
+  - Windows
+  - Reference
+  - Source/app
+  - Source/crates
+  - Source/scripts
+  - Source/settings-ui
+  - Source/shared
+  - Source/studio
+  - Source/target
+  - Source/tests
+  - Source/tsf
+  - Source/Cargo.lock
+  - Source/Cargo.toml
+  - Source/PROPOSALS.md
+  - Source/README.md
+  - Source/SIZE.md
+  - Source/SPIKES.md
+  - Source/assets/dict
+  - Source/assets/layouts
+  - Source/assets/legal
+  - Source/assets/licenses
+  - Source/assets/themes
+  - Source/assets/fonts/*.ttf
+  - Source/assets/icons/tray-*
+  - Source/assets/splash
+  - ENHANCEMENTS.md
+  - LICENSE
+  - NOTICE
+  - NOTICES.md
+  - SOURCE-OFFER.txt
+  - "*.ps1"
