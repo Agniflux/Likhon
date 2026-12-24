@@ -307,17 +307,18 @@ enum Layouts {
 
     private static func bottom(_ r: LayoutRequest, units: Double, fixed: FixedLabels?) -> [Key] {
         let s = units / 10, letters = r.page == .letters, wide = r.wide && letters
+        // Just right of the space bar (owner, 2026-12-24).
         let gear = special("settings", .settings, s)
         let page = special("page", .page(letters ? .symbols : .letters), (wide ? 1.3 : 1.25) * s, label: letters ? "?123" : (r.bangla ? "কখগ" : "ABC"))
         let language = language(r, (wide ? 1.2 : 1) * s)
-        var left = [gear, page], right: [Key]
+        var left = [page], right = [gear]
         if wide {
             // The wide letter pages have the comma, the stop and Return in their own rows.
             left.append(language)
-            right = [special("hide", .hide, 1.3 * s)]
+            right += [special("hide", .hide, 1.3 * s)]
         } else {
             left += [sized(letters ? comma(r, fixed) : plain(",", id: "comma"), s), language]
-            right = [sized(letters ? stop(r, fixed) : plain(".", ["।", "॥", "…"], id: "stop"), s), special("enter", .enter, 1.5 * s)]
+            right += [sized(letters ? stop(r, fixed) : plain(".", ["।", "॥", "…"], id: "stop"), s), special("enter", .enter, 1.5 * s)]
         }
         let taken = (left + right).reduce(0) { $0 + $1.width + $1.gap }
         return left + [special("space", .space, units - taken)] + right

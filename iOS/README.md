@@ -34,7 +34,7 @@ screenshots are on the run's page under Artifacts.
 ## How it works, and what iOS does not allow
 
 - **No "Allow Full Access", no network, no permissions.** The setup app and the keyboard therefore cannot share data:
-  the typing settings and learned words live in the keyboard, and its settings open from the gear at the left of the bottom row.
+  the typing settings and learned words live in the keyboard, and its settings open from the gear beside the space bar.
   For the same reason the keyboard cannot tell whether the agreement was accepted in the app.
 - **Password fields** always show Apple's keyboard. Likhon also treats one-time codes, card numbers, user names and any
   field with correction switched off as private: no suggestions, nothing learned.
