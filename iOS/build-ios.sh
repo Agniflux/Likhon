@@ -80,7 +80,7 @@ run_tests() {
   xcodebuild build-for-testing -quiet -project "$here/Likhon.xcodeproj" -scheme Likhon -derivedDataPath "$build/dd" \
     -destination "generic/platform=iOS Simulator" ARCHS="$(uname -m)" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
   local id; id="$(simulator "$kind" "$type")"
-  rm -rf "$build/$kind/result.xcresult" "$build/$kind/screenshots"
+  rm -rf "$build/$kind/screenshots" "$build/$kind/raw"
   local status=0 try
   # Again only when Apple's test runner could not attach to the simulator; a test that fails is never run twice.
   for try in 1 2 3; do
@@ -93,7 +93,18 @@ run_tests() {
   echo "the test runner could not attach (try $try)"
   done
   grep -q "TEST EXECUTE SUCCEEDED" "$build/$kind/test-output.txt" && status=0 || status=1
-  xcrun xcresulttool export attachments --path "$build/$kind/result.xcresult" --output-path "$build/$kind/screenshots" || true
+  xcrun xcresulttool export attachments --path "$build/$kind/result.xcresult" --output-path "$build/$kind/raw" || true
+  # Only the tests' own pictures, under their own names (not Xcode's videos and event files).
+  mkdir -p "$build/$kind/screenshots"
+  python3 - "$build/$kind" <<'PY'
+import json, os, shutil, sys
+d = sys.argv[1]
+for test in json.load(open(d + "/raw/manifest.json")) if os.path.exists(d + "/raw/manifest.json") else []:
+    for a in test["attachments"]:
+        name = a["suggestedHumanReadableName"].split("_")[0]
+        if a["exportedFileName"].endswith(".png") and " " not in name:
+            shutil.copy(d + "/raw/" + a["exportedFileName"], f"{d}/screenshots/{name}.png")
+PY
   xcrun simctl shutdown "$id" || true
   return $status
 }

@@ -43,9 +43,11 @@ final class SetupTests: XCTestCase {
         let credits = app.buttons["open-credits"]
         for _ in 0..<5 where !credits.isHittable { app.swipeUp() }
         credits.tap()
-        for name in ["NOTICE", "NOTICES.md", "HindSiliguri-OFL.txt", "rust-crates.txt", "DICTIONARY-LICENSE.txt"] {
-            XCTAssert(app.buttons[name].waitForExistence(timeout: 5) || app.staticTexts[name].exists, "no \(name)")
-        }
+        XCTAssert(app.staticTexts["NOTICE"].waitForExistence(timeout: 10) || app.buttons["NOTICE"].exists, "no credits page")
         shot("app-credits-light")
+        for name in ["NOTICE", "NOTICES.md", "DICTIONARY-LICENSE.txt", "HindSiliguri-OFL.txt", "rust-crates.txt"] {
+            for _ in 0..<3 where !(app.buttons[name].exists || app.staticTexts[name].exists) { app.swipeUp() }
+            XCTAssert(app.buttons[name].exists || app.staticTexts[name].exists, "no \(name)")
+        }
     }
 }

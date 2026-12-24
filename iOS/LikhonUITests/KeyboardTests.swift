@@ -31,7 +31,14 @@ final class KeyboardTests: XCTestCase {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         app.launchArguments = ["-likhonTestFields"]
         app.launch()
-        return focus(field)
+        let e = focus(field)
+        // An earlier test may have stopped in another layout or in English.
+        if !app.staticTexts["Phonetic"].exists {
+            if app.staticTexts["English"].exists { key("language").tap() }
+            setting("layout", 0)
+            setting("digits", 0)
+        }
+        return e
     }
 
     @discardableResult private func focus(_ field: String) -> XCUIElement {
@@ -203,6 +210,23 @@ final class KeyboardTests: XCTestCase {
         XCUIDevice.shared.appearance = .light
     }
 
+    /// The small floating keyboard of an iPad: the phone layout, although the device is an iPad.
+    func testFloatingKeyboard() throws {
+        try XCTSkipUnless(isPad, "iPad only")
+        let v = open("view")
+        let wide = app.otherElements["keys"].firstMatch.frame.width
+        app.otherElements["keys"].firstMatch.pinch(withScale: 0.3, velocity: -2)
+        sleep(3)
+        shot("floating")
+        let width = app.otherElements["keys"].firstMatch.frame.width
+        print("PROBE floating: \(wide) -> \(width)")
+        try XCTSkipUnless(width < 500, "the simulator did not float the keyboard (width \(width)); not tested")
+        XCTAssertFalse(key("hide").exists, "the wide layout on a narrow keyboard")
+        type("ami bangladesh "); expect(v, "আমি বাংলাদেশ ", "typing on the floating keyboard")
+        shot("floating-typed")
+        app.otherElements["keys"].firstMatch.pinch(withScale: 3, velocity: 2)
+    }
+
     /// Every key on screen is inside the screen and big enough to hit.
     func test9KeysFit() {
         open("view")
@@ -210,6 +234,9 @@ final class KeyboardTests: XCTestCase {
             XCUIDevice.shared.orientation = o
             sleep(2)
             let screen = app.frame
+            let bottom = screen.maxY - key("space").frame.maxY
+            print("PROBE \(o.rawValue) room below the keys: \(bottom)")
+            XCTAssert(bottom >= 20 && bottom < 120, "\(bottom) points below the keys: in the gesture bar, or too tall")
             for id in ["q", "p", "shift", "backspace", "space", "page"] + (isPad ? ["hide"] : ["enter"]) {
                 let f = key(id).frame
                 print("PROBE \(o.rawValue) \(id) \(f)")

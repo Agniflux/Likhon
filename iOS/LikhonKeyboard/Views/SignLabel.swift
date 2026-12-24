@@ -15,8 +15,8 @@ final class SignLabel: UILabel {
         guard let text = text, Layouts.isLoneSign(text), let path = Self.shape(text, font) else { return super.drawText(in: rect) }
         guard let context = UIGraphicsGetCurrentContext() else { return }
         let box = path.boundingBoxOfPath, size = font.pointSize
-        // At least 0.42 of the type size in its larger direction, at most what the label has room for.
-        var scale = max(1, size * 0.42 / max(box.width, box.height))
+        // At least half of the type size in its larger direction, at most what the label has room for.
+        var scale = max(1, size * 0.5 / max(box.width, box.height))
         scale = min(scale, (rect.width - 2) / box.width, (rect.height - 2) / box.height)
         context.saveGState()
         context.translateBy(x: textAlignment == .right ? rect.maxX - box.width * scale / 2 : rect.midX, y: rect.midY)

@@ -11,6 +11,7 @@ protocol TextTarget: AnyObject {
     /// Text around the cursor; nil when the app does not say.
     var before: String? { get }
     var after: String? { get }
+    var hasText: Bool { get }
     func insert(_ text: String)
     func deleteBackward()
     /// Shows `text` underlined at the cursor, in place of what was underlined before.
@@ -29,6 +30,15 @@ final class Typist {
     /// knows only a part of it: nothing is suggested, corrected or learned.
     private var fragment = false
     private var underline = true
+    /// The text around the cursor when the word began. iOS leaves underlined text out of what it reports before the
+    /// cursor, though an app may include it: while either is there, the word is still ours.
+    private var around = (before: "", after: "")
+    private var sawText = false
+    /// When we last changed the field. What it reports right after may still be from before that change.
+    var lastEdit = Date.distantPast
+    static let echo = 0.25
+    /// Asks to be called again (`fieldChanged`) once the echo is over: the field looked wrong, but too early to tell.
+    var askAgain: (() -> Void)?
     /// Our own change is going on: what the field reports meanwhile is not news.
     private var busy = false
 
@@ -110,10 +120,29 @@ final class Typist {
     /// When the field does not hold the word at the cursor any more, the word is over: what is in the field stays
     /// exactly as it is, and the engine forgets it.
     private func settle() {
-        guard !word.isEmpty, let before = target?.before, !before.hasSuffix(word) else { return }
+        guard !word.isEmpty, !holdsWord() else { return }
+        if Date().timeIntervalSince(lastEdit) < Self.echo { askAgain?(); return }
         word = ""
         _ = engine.cancel()
         if underline { edit { $0.unmark() } }
+    }
+
+    private func holdsWord() -> Bool {
+        guard let t = target else { return true }
+        let before = t.before, after = t.after
+        if before == nil && after == nil {
+            // An empty field, underlined text only, or an app that does not say. Only the first has lost the word:
+            // a message that was sent, a search box that was cleared.
+            if t.hasText { sawText = true } else if sawText { return false }
+            return around.before.isEmpty && around.after.isEmpty || !t.hasText
+        }
+        sawText = true
+        /// The same place in a text, although iOS may hand out more or less of a long one each time.
+        func same(_ a: String, _ b: String, _ end: (String) -> Substring) -> Bool {
+            a == b || (min(a.count, b.count) >= 20 && end(a) == end(b))
+        }
+        let b = before ?? "", last: (String) -> Substring = { $0.suffix(20) }, first: (String) -> Substring = { $0.prefix(20) }
+        return same(after ?? "", around.after, first) && (same(b, around.before + word, last) || (underline && same(b, around.before, last)))
     }
 
     private func touchesLetters() -> Bool {
@@ -130,11 +159,17 @@ final class Typist {
         busy = true
         change(t)
         busy = outer
+        lastEdit = Date()
     }
 
     private func show(_ step: Step) {
         let old = word
         word = step.preedit
+        if old.isEmpty {
+            around = (target?.before ?? "", target?.after ?? "")
+            sawText = false
+        }
+        around.before += step.commit
         edit { t in
             if underline {
                 if !step.commit.isEmpty {

@@ -10,11 +10,14 @@ final class FakeField: TextTarget {
     var marked = ""
     var deletes = Delete.letter
     var silent = false
+    /// iOS 18 and 26 leave marked text out of the text they report before the cursor (seen in the simulators).
+    var hidesMarked = true
     init(_ left: String = "", _ right: String = "") { self.left = left; self.right = right }
 
     var all: String { left + marked + "|" + right }
-    var before: String? { silent ? nil : left + marked }
-    var after: String? { silent ? nil : right }
+    var before: String? { let s = left + (hidesMarked ? "" : marked); return silent || s.isEmpty ? nil : s }
+    var after: String? { silent || right.isEmpty ? nil : right }
+    var hasText: Bool { !(left + marked + right).isEmpty }
     func insert(_ text: String) { left += text; marked = "" }
     func deleteBackward() {
         if !marked.isEmpty { left += marked; marked = "" }
@@ -41,16 +44,19 @@ func typistTests(_ src: String) {
 
     /// Runs once with the word underlined and twice as plain text, on fields that delete by letter and by sign.
     func everyWay(_ name: String, _ body: (Typist, FakeField, (String) -> Void) -> Void, left: String = "", right: String = "", _ settings: KeyboardSettings = .init()) {
-        for (way, underline, d) in [("underlined", true, FakeField.Delete.letter), ("plain, by letter", false, .letter), ("plain, by sign", false, .scalar)] {
+        for (way, underline, d, hides) in [("underlined", true, FakeField.Delete.letter, true), ("underlined, reported", true, .letter, false),
+                                          ("plain, by letter", false, .letter, true), ("plain, by sign", false, .scalar, true)] {
             test("\(name) (\(way))") {
                 let f = FakeField(left, right), t = Typist(engine: engine)
                 f.deletes = d
+                f.hidesMarked = hides
                 t.target = f
                 var s = settings
                 s.underline = underline
                 t.apply(s)
                 t.setPrivate(false)
-                body(t, f) { for u in $0.unicodeScalars { t.key(u) } }
+                // Every key is followed by the field's own report of it, as in iOS; later keys come after the echo.
+                body(t, f) { for u in $0.unicodeScalars { t.key(u); t.fieldChanged(); t.lastEdit = .distantPast; t.fieldChanged() } }
             }
         }
     }
@@ -72,7 +78,7 @@ func typistTests(_ src: String) {
     everyWay("a suggestion is refused when the text is no longer there", { t, f, type in
         type("bangla")
         let w = t.rows[0]
-        f.unmark(); f.left = "x"
+        f.unmark(); f.left = "x"; t.lastEdit = .distantPast
         t.pick(0, w); expect(f.all, "x|", "text replaced by the app")
     })
     everyWay("backspace inside the word being typed", { t, f, type in
@@ -91,6 +97,16 @@ func typistTests(_ src: String) {
         type("ami tumi"); f.tap(at: 0); type("ar ")
         expect(f.all.replacingOccurrences(of: "|", with: "").hasSuffix("আমি তুমি"), true, f.all)
     })
+    everyWay("a tap right before the word being typed", { t, f, type in
+        type("ami tumi"); f.tap(at: 4); t.fieldChanged(); expect(t.word, "", "still holding the word")
+    })
+    everyWay("a message sent before the word ended", { t, f, type in
+        type("ami"); f.unmark(); f.left = ""; t.fieldChanged(); type("tumi "); expect(f.all, "তুমি |", "the sent word came back")
+    })
+    everyWay("a late report of the last key is not a moved cursor", { t, f, _ in
+        for u in "tumi".unicodeScalars { t.key(u); let l = f.left; f.left = l + "?"; t.fieldChanged(); f.left = l }
+        expect(f.all, "আমি তুমি|", "text"); expect(t.word, "তুমি", "word")
+    }, left: "আমি ")
     everyWay("the space bar slide ends the word first", { t, f, type in
         type("ami"); t.finish(); t.moveCursor(by: -1); expect(f.all.replacingOccurrences(of: "|", with: ""), "আমি", "text")
     })

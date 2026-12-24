@@ -70,9 +70,17 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         typist.target = self
+        typist.askAgain = { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + Typist.echo + 0.05) { self?.typist.fieldChanged(); self?.refresh() }
+        }
+        if #available(iOS 26, *) {  // iOS 26 rounds the top of the keyboard's own plate
+            view.layer.cornerRadius = 27
+            view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        }
         view.backgroundColor = Design.ground
         keys.delegate = self
         keys.overlay = view
+        keys.accessibilityIdentifier = "keys"
         strip.onPick = { [weak self] in self?.typist.pick($0, $1); self?.refresh() }
         strip.onSettings = { [weak self] in self?.openSettings() }
         nextKey.accessibilityIdentifier = "key-next"
@@ -105,8 +113,10 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         refresh()
-        // Clear of the gesture bar, the rounded corners and the notch.
-        let room = view.bounds.inset(by: view.safeAreaInsets)
+        // Clear of the notch and the rounded corners. Below, iOS keeps the gesture bar clear itself, outside this view;
+        // its bottom inset must not count here, because it grows with the height asked for.
+        let sides = view.safeAreaInsets
+        let room = view.bounds.inset(by: UIEdgeInsets(top: 0, left: sides.left, bottom: 0, right: sides.right))
         guard let m = shown?.1 else { return }
         strip.frame = CGRect(x: room.minX, y: room.minY, width: room.width, height: m.stripHeight)
         keys.frame = CGRect(x: room.minX, y: strip.frame.maxY, width: room.width, height: max(room.height - m.stripHeight, 0))
@@ -186,7 +196,7 @@ final class KeyboardViewController: UIInputViewController {
             shown = (r, m, shift, enter)
             let layout = Layouts.make(r, fixed: Shared.labels[s.layout])
             keys.show(layout, metrics: m, nextKeyboard: r.needsNextKeyboard ? nextKey : nil) { look($0, r) }
-            let h = m.height(rows: layout.rows.count) + view.safeAreaInsets.bottom
+            let h = m.height(rows: layout.rows.count)
             if height?.constant != h { height?.constant = h }
             view.setNeedsLayout()
         }
@@ -292,6 +302,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
 extension KeyboardViewController: TextTarget {
     var before: String? { textDocumentProxy.documentContextBeforeInput }
     var after: String? { textDocumentProxy.documentContextAfterInput }
+    var hasText: Bool { textDocumentProxy.hasText }
     func insert(_ text: String) { textDocumentProxy.insertText(text) }
     func deleteBackward() { textDocumentProxy.deleteBackward() }
     func setMarked(_ text: String) { textDocumentProxy.setMarkedText(text, selectedRange: NSRange(location: text.utf16.count, length: 0)) }
