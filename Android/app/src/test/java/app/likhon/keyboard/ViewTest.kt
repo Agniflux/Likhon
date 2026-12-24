@@ -118,6 +118,36 @@ class ViewTest {
         }
     }
 
+    @Test fun `a shaky finger does not choose, a moving one does`() {
+        val k = input(BoardState("jatiya")).keyboard
+        val (x, y) = k.placed.first { it.key.action == Action.Language }.box.let { it.centerX() to it.centerY() }
+        val dp = k.resources.displayMetrics.density
+        for ((moved, same) in listOf(11f to true, -11f to true, 13f to false)) {
+            k.touch(MotionEvent.ACTION_DOWN, x to y)
+            pass(KeyboardView.HOLD + 20)
+            k.touch(MotionEvent.ACTION_MOVE, x + moved * dp to y)
+            k.touch(MotionEvent.ACTION_UP, x + moved * dp to y)
+            assertEquals("$moved", same, log.keys.single() == Action.Layout("jatiya"))
+            log.keys.clear()
+        }
+    }
+
+    @Test fun `screen readers get every choice of a held key as an action`() {
+        for (layout in Boards.NAMES.keys) for (tablet in listOf(false, true)) {
+            val k = input(BoardState(layout)).keyboard
+            k.board = Repo.boards.build(BoardState(layout, tablet = tablet))
+            k.placed.forEachIndexed { i, p ->
+                val own = k.accessibilityNodeProvider.createAccessibilityNodeInfo(i)!!.actionList.filter { it.label != null }
+                assertEquals("$layout ${p.key.label}", p.key.choices.size, own.size)
+                own.forEachIndexed { n, action ->
+                    log.keys.clear()
+                    assertTrue(k.accessibilityNodeProvider.performAction(i, action.id, null))
+                    assertEquals(p.key.choices[n].action, log.keys.single())
+                }
+            }
+        }
+    }
+
     @Test fun `sliding along a long press takes another choice`() {
         val k = input(BoardState("phonetic")).keyboard
         val (x, y) = k.at(",")

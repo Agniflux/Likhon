@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+     not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<resources>
+    <!-- The choices of a held key, as actions for screen readers. -->
+    <item name="choice_1" type="id" />
+    <item name="choice_2" type="id" />
+    <item name="choice_3" type="id" />
+    <item name="choice_4" type="id" />
+    <item name="choice_5" type="id" />
+    <item name="choice_6" type="id" />
+    <item name="choice_7" type="id" />
+    <item name="choice_8" type="id" />
+    <item name="choice_9" type="id" />
+    <item name="choice_10" type="id" />
+    <item name="choice_11" type="id" />
+    <item name="choice_12" type="id" />
+</resources>

@@ -262,7 +262,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
     }
 
     private fun moved(t: Touch, x: Float, y: Float) {
-        t.choices?.let { return overlay.choose(it, x + left, abs(x - t.downX) > 8 * density) }
+        t.choices?.let { return overlay.choose(it, x + left, abs(x - t.downX) > WOBBLE * density) }
         if (t.key.key.action == Action.Space) {
             val step = SLIDE * density
             if (!t.sliding && abs(x - t.downX) > step * 1.5f) {
@@ -335,6 +335,8 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
 
     fun describe(k: Key): CharSequence = if (k.description != 0) resources.getString(k.description) else k.label
 
+    private fun spoken(c: Choice): CharSequence = if (c.action == Action.OtherKeyboards) resources.getString(R.string.gate_other) else c.label
+
     private var hovered = -1
 
     override fun dispatchHoverEvent(e: MotionEvent): Boolean {
@@ -388,6 +390,8 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
             node.isFocusable = true
             node.isAccessibilityFocused = focused == id
             node.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
+            // Holding and sliding is hard with a screen reader: each choice is an action of its own.
+            p.key.choices.zip(CHOICE_IDS).forEach { (choice, action) -> node.addAction(AccessibilityNodeInfo.AccessibilityAction(action, spoken(choice))) }
             node.addAction(if (focused == id) AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS else AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS)
             return node
         }
@@ -408,6 +412,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
                     focused = -1
                     announce(id, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
                 }
+                in CHOICE_IDS -> listener.onKey((p.key.choices.getOrNull(CHOICE_IDS.indexOf(action)) ?: return false).action)
                 else -> return false
             }
             return true
@@ -421,6 +426,11 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         const val HOLD = 350L
         const val REPEAT_AFTER = 400L
         const val REPEAT = 50L
+
+        /** How far the finger may move (dp) before a held key's list takes it as choosing: a finger is never quite still. */
+        const val WOBBLE = 12f
+
+        private val CHOICE_IDS = listOf(R.id.choice_1, R.id.choice_2, R.id.choice_3, R.id.choice_4, R.id.choice_5, R.id.choice_6, R.id.choice_7, R.id.choice_8, R.id.choice_9, R.id.choice_10, R.id.choice_11, R.id.choice_12)
 
         /** How far the finger slides on the space bar for one letter (dp). */
         const val SLIDE = 12f

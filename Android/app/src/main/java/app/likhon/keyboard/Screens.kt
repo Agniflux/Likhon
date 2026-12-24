@@ -220,6 +220,7 @@ class MainActivity : Screen() {
         if (accepted && on && chosen) card {
             heading(R.string.try_it)
             body(getString(R.string.try_it_note))
+            body(getString(R.string.layout_note))
             addView(EditText(context).apply {
                 setHint(R.string.try_it_hint)
                 textSize = 17f
