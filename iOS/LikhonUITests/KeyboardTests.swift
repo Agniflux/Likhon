@@ -263,5 +263,15 @@ final class KeyboardTests: XCTestCase {
             gear.press(forDuration: 2)
             if app.buttons["settings-done"].exists { app.buttons["settings-done"].tap() }
         }
+        guard isPad else { return }
+        let v = open("view")
+        for (i, scale) in [0.6, 0.3].enumerated() {
+            app.otherElements["keys"].firstMatch.pinch(withScale: scale, velocity: -1)
+            for t in 0..<3 { sleep(2); shot("float\(i)-\(t)") }
+            print("PROBE float \(scale) \(app.otherElements["keys"].firstMatch.exists ? "\(app.otherElements["keys"].firstMatch.frame)" : "gone")")
+            v.tap(); sleep(3); shot("float\(i)-tapped")
+            print("PROBE float after tap \(app.otherElements["keys"].firstMatch.exists ? "\(app.otherElements["keys"].firstMatch.frame)" : "gone")")
+            if !app.otherElements["keys"].firstMatch.exists { break }
+        }
     }
 }
