@@ -37,3 +37,10 @@ honest. Nothing here is promised for a date.
 - A package for ARM64 and signed apt and dnf (Copr) repositories, so `apt install` and `dnf install` work.
 - **Planned from the next version on:** a Fcitx5 package for Debian, Ubuntu and Kubuntu, built and tested with every
   release like the others (the Fedora addon is done; 0.2.2 ships without the `.deb`).
+
+## Phones and tablets
+
+- **Likhon for Android, iPhone and iPad.** Planned, not built yet. Test builds come first. The plan is in
+  [.github/plans/phones.md](.github/plans/phones.md).
+- **Better suggestions, on every system.** The dictionary does not record how common a word is, so shorter words are
+  offered first. Common words should come first.

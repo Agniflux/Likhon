@@ -14,6 +14,18 @@ Product/Linux/*
 Product/Mac/*
 !Product/Portable/.gitkeep
 !Product/Setup/.gitkeep
+Product/Android/*
+Product/iOS/*
+.gradle/
+Android/build/
+Android/app/build/
+Android/app/src/main/jniLibs/
+iOS/build/
+local.properties
+*.apk
+*.aab
+*.ipa
+xcuserdata/
 Linux/out/
 Linux/out-fcitx5/
 Mac/build/
@@ -26,6 +38,11 @@ Source/shared/icons/svg/
 *.pfx
 *.key
 *.pem
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
 signing/
 
 # ---- local ----
