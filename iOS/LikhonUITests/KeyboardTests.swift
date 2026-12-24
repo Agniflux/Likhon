@@ -100,7 +100,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
+        let memory = Double((app.buttons["strip-settings"].firstMatch.value as? String ?? "").components(separatedBy: "|")[0]) ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")
@@ -120,6 +120,7 @@ final class KeyboardTests: XCTestCase {
             type("ami tumi")
             v.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.25)).tap()
             sleep(1)
+            shot("after-tap-\(name)")
             expect(v, "আমি তুমি", "\(name): a tap elsewhere neither loses nor doubles the word")
             type("ar ")
             let after = v.value as? String ?? ""
@@ -243,6 +244,24 @@ final class KeyboardTests: XCTestCase {
                 XCTAssert(screen.contains(f), "\(id) \(f) is outside \(screen)")
                 XCTAssert(f.width >= 24 && f.height >= 30, "\(id) is too small: \(f)")
             }
+        }
+    }
+
+    /// EXPERIMENT, not to be kept.
+    func testHeightVariants() {
+        for v in 0..<5 {
+            open("view")
+            let gear = app.buttons["strip-settings"].firstMatch
+            print("PROBE upright \(key("q").frame) \(gear.value ?? "")")
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(4)
+            print("PROBE sideways \(key("q").frame) \(gear.value ?? "")")
+            shot("variant\(v)-sideways")
+            XCUIDevice.shared.orientation = .portrait
+            sleep(3)
+            print("PROBE upright again \(key("q").frame)")
+            gear.press(forDuration: 2)
+            if app.buttons["settings-done"].exists { app.buttons["settings-done"].tap() }
         }
     }
 }

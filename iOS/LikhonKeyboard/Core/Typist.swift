@@ -172,9 +172,9 @@ final class Typist {
         around.before += step.commit
         edit { t in
             if underline {
-                if !step.commit.isEmpty {
-                    if old.isEmpty { t.insert(step.commit) } else { t.setMarked(step.commit); t.unmark() }
-                }
+                // Inserting takes the place of the underlined word and is final at once. `unmark` is not: iOS ends the
+                // underlining late, and a word begun in the same step would overwrite the finished one.
+                if !step.commit.isEmpty { t.insert(step.commit) }
                 if !step.preedit.isEmpty { t.setMarked(step.preedit) } else if step.commit.isEmpty && !old.isEmpty { t.setMarked(""); t.unmark() }
             } else {
                 replace(old, with: step.commit + step.preedit, t)

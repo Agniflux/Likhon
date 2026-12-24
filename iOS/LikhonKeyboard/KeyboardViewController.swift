@@ -92,9 +92,39 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(strip)
         let h = view.heightAnchor.constraint(equalToConstant: 260)
         h.priority = UILayoutPriority(999)
+        #if DEBUG  // EXPERIMENT: which way of asking for a height survives a rotation
+        variant = Shared.store.integer(forKey: "heightVariant") % 5
+        if variant == 1 || variant == 2 { (view as? UIInputView)?.allowsSelfSizing = true }
+        if variant == 2 { view.translatesAutoresizingMaskIntoConstraints = false }
+        if variant == 3 { h.priority = .required }
+        let press = UILongPressGestureRecognizer(target: self, action: #selector(nextVariant(_:)))
+        press.minimumPressDuration = 1.2
+        strip.gear.addGestureRecognizer(press)
+        #endif
         h.isActive = true
         height = h
     }
+
+    #if DEBUG
+    private var variant = 0
+    @objc private func nextVariant(_ g: UILongPressGestureRecognizer) {
+        if g.state == .began { Shared.store.set((variant + 1) % 5, forKey: "heightVariant") }
+    }
+    override func viewWillTransition(to size: CGSize, with c: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: c)
+        print("transition", size)
+        if variant == 4 {
+            height?.isActive = false
+            c.animate(alongsideTransition: nil) { [weak self] _ in self?.height?.isActive = true; self?.view.setNeedsLayout() }
+        }
+    }
+    private func diagnosis() -> String {
+        var s = "v\(variant) want \(height?.constant ?? -1) \(type(of: view!)) tamic \(view.translatesAutoresizingMaskIntoConstraints)"
+        var v: UIView? = view
+        while let x = v { s += " | \(type(of: x)) \(x.frame) \(x.autoresizingMask.rawValue)"; v = x.superview }
+        return s + " || " + view.constraintsAffectingLayout(for: .vertical).map(\.description).joined(separator: " ; ")
+    }
+    #endif
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -202,7 +232,7 @@ final class KeyboardViewController: UIInputViewController {
             view.setNeedsLayout()
         }
         #if DEBUG
-        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes())
+        strip.gear.accessibilityValue = String(format: "%.1f", Self.megabytes()) + "|" + diagnosis()
         #endif
         strip.show(bangla ? typist.rows : [], selected: typist.selected, title: bangla ? Text["layout." + s.layout.rawValue] : Text["english"])
     }

@@ -18,21 +18,29 @@ final class FakeField: TextTarget {
     var before: String? { let s = left + (hidesMarked ? "" : marked); return silent || s.isEmpty ? nil : s }
     var after: String? { silent || right.isEmpty ? nil : right }
     var hasText: Bool { !(left + marked + right).isEmpty }
-    func insert(_ text: String) { left += text; marked = "" }
+    func insert(_ text: String) { left += text; marked = ""; unmarking = "" }
     func deleteBackward() {
         if !marked.isEmpty { left += marked; marked = "" }
         if left.isEmpty { return }
         if deletes == .letter { left.removeLast() } else { left.unicodeScalars.removeLast() }
     }
-    func setMarked(_ text: String) { marked = text }
-    func unmark() { left += marked; marked = "" }
+    /// iOS ends the underlining only after the call returns to it: text marked in the same step takes the place of the
+    /// text just unmarked (seen in the simulator). `settled` is that return.
+    private var unmarking = ""
+    func setMarked(_ text: String) {
+        if left.hasSuffix(unmarking) { left = String(left.unicodeScalars.dropLast(unmarking.unicodeScalars.count)) }
+        unmarking = ""
+        marked = text
+    }
+    func unmark() { left += marked; unmarking = marked; marked = "" }
+    func settled() { unmarking = "" }
     func moveCursor(by n: Int) {
         unmark()
         if n < 0 { let k = min(-n, left.count); right = String(left.suffix(k)) + right; left = String(left.dropLast(k)) } else {
             let k = min(n, right.count); left += right.prefix(k); right = String(right.dropFirst(k)) }
     }
     /// The person taps elsewhere: UIKit keeps the marked text as ordinary text.
-    func tap(at n: Int) { unmark(); let all = left + right; left = String(all.prefix(n)); right = String(all.dropFirst(n)) }
+    func tap(at n: Int) { unmark(); settled(); let all = left + right; left = String(all.prefix(n)); right = String(all.dropFirst(n)) }
 }
 
 func typistTests(_ src: String) {
@@ -56,7 +64,7 @@ func typistTests(_ src: String) {
                 t.apply(s)
                 t.setPrivate(false)
                 // Every key is followed by the field's own report of it, as in iOS; later keys come after the echo.
-                body(t, f) { for u in $0.unicodeScalars { t.key(u); t.fieldChanged(); t.lastEdit = .distantPast; t.fieldChanged() } }
+                body(t, f) { for u in $0.unicodeScalars { t.key(u); f.settled(); t.fieldChanged(); t.lastEdit = .distantPast; t.fieldChanged() } }
             }
         }
     }
@@ -101,7 +109,7 @@ func typistTests(_ src: String) {
         type("ami tumi"); f.tap(at: 4); t.fieldChanged(); expect(t.word, "", "still holding the word")
     })
     everyWay("a message sent before the word ended", { t, f, type in
-        type("ami"); f.unmark(); f.left = ""; t.fieldChanged(); type("tumi "); expect(f.all, "তুমি |", "the sent word came back")
+        type("ami"); f.unmark(); f.settled(); f.left = ""; t.fieldChanged(); type("tumi "); expect(f.all, "তুমি |", "the sent word came back")
     })
     everyWay("a late report of the last key is not a moved cursor", { t, f, _ in
         for u in "tumi".unicodeScalars { t.key(u); let l = f.left; f.left = l + "?"; t.fieldChanged(); f.left = l }
