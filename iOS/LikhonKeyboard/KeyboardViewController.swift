@@ -148,7 +148,7 @@ final class KeyboardViewController: UIInputViewController {
         #if DEBUG
         let p = textDocumentProxy
         notes.append("\(what)@\(Int(min(Date().timeIntervalSince(typist.lastEdit), 99) * 1000))[\(p.documentContextBeforeInput ?? "nil")|\(p.selectedText ?? "")|\(p.documentContextAfterInput ?? "nil")]")
-        strip.gear.accessibilityValue = notes.suffix(30).joined(separator: " ")
+        strip.gear.accessibilityValue = String(format: "%.1f|", Self.megabytes()) + notes.suffix(30).joined(separator: " ")
         #endif
     }
 

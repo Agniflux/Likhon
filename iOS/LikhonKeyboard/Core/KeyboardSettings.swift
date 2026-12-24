@@ -16,9 +16,10 @@ struct KeyboardSettings: Equatable {
     var suggestions = true
     var autocorrect = true
     var learn = true
-    /// Show the word being typed underlined (marked text). Off: type it plainly and replace it, for apps that
-    /// handle marked text badly.
-    var underline = true
+    /// Show the word being typed underlined (marked text). Off: type it plainly and replace it. Off by default, because
+    /// while text is marked iOS does not tell a keyboard that the person tapped elsewhere: it sends nothing and goes on
+    /// reporting the old place (seen in the simulators, 18.6 and 26.2), so typing would go on in the old word.
+    var underline = false
 
     // The same names as Windows' settings.json, which the engine reads.
     private static let flags: [(String, WritableKeyPath<KeyboardSettings, Bool>)] = [

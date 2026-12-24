@@ -69,6 +69,7 @@ jobs:
       matrix:
         include:
           - { device: iphone }
+          - { device: ipad }
           - { device: iphone, ios: "18.6" }
     env:
       LIKHON_IOS: ${{ matrix.ios }}
@@ -84,7 +85,6 @@ jobs:
           key: ${{ needs.engine.outputs.key }}
           fail-on-cache-miss: true
       - run: ./iOS/build-ios.sh test ${{ matrix.device }}
-        env: { LIKHON_ONLY: "KeyboardTests/testHoldLanguageKeyForLayouts KeyboardTests/testProbeTap SetupTests/testLooks" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

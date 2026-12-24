@@ -99,7 +99,7 @@ final class KeyboardTests: XCTestCase {
         shot("suggestions")
         let word = suggestion(1).label
         suggestion(1).tap(); expect(v, "আমি বাংলাদেশ \(word) ", "a suggestion, once")
-        let memory = Double(app.buttons["strip-settings"].firstMatch.value as? String ?? "") ?? -1
+        let memory = Double((app.buttons["strip-settings"].firstMatch.value as? String ?? "").components(separatedBy: "|")[0]) ?? -1
         print("MEMORY \(memory) MB with the dictionary open and suggestions shown")
         XCTAssert(memory > 0 && memory < 40, "the keyboard uses \(memory) MB")
         key("enter").tap(); type("ami."); expect(v, "আমি বাংলাদেশ \(word) \nআমি।", "Return and dari")
@@ -123,8 +123,9 @@ final class KeyboardTests: XCTestCase {
             expect(v, "আমি তুমি", "\(name): a tap elsewhere neither loses nor doubles the word")
             type("ar ")
             let after = v.value as? String ?? ""
-            print("PROBE \(name) after tap and typing: [\(after)]")
-            XCTAssertEqual(after.components(separatedBy: "তুমি").count, 2, "\(name): \(after)")
+            print("PROBE \(name) after tap and typing: [\(after)] \(app.buttons["strip-settings"].firstMatch.value ?? "")")
+            // iOS chooses the edge of a word near the tap. Wherever that is, the old word stays whole and at the end.
+            XCTAssert(after.hasSuffix("তুমি") && after.count > "আমি তুমি".count, "\(name): typed in the wrong place: \(after)")
         }
     }
 
@@ -285,26 +286,6 @@ final class KeyboardTests: XCTestCase {
                 XCTAssert(screen.contains(f), "\(id) \(f) is outside \(screen)")
                 XCTAssert(f.width >= 24 && f.height >= 30, "\(id) is too small: \(f)")
             }
-        }
-    }
-
-    /// PROBE, not to be kept.
-    func testProbeTap() {
-        continueAfterFailure = true
-        let gear = app.buttons["strip-settings"].firstMatch
-        for name in ["view", "field", "web"] {
-            let v = open(name)
-            type("ami tumi")
-            sleep(2)
-            print("PROBE \(name) typed: \(gear.value ?? "")")
-            for (where_, dx) in [("start", 0.01), ("far right", 0.9), ("start", 0.01)] {
-                v.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.25)).tap()
-                sleep(2)
-                print("PROBE \(name) tap \(where_): \(gear.value ?? "")")
-            }
-            type("a")
-            sleep(1)
-            print("PROBE \(name) a: [\(v.value ?? "")] \(gear.value ?? "")")
         }
     }
 }
