@@ -1,0 +1,503 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4C494B000000000000000001 /* words.full.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000002 /* words.full.sqlite */; };
+		4C494B000000000000000003 /* probhat.json in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000004 /* probhat.json */; };
+		4C494B000000000000000005 /* jatiya.json in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000006 /* jatiya.json */; };
+		4C494B000000000000000007 /* HindSiliguri-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000008 /* HindSiliguri-Regular.ttf */; };
+		4C494B000000000000000009 /* HindSiliguri-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000008 /* HindSiliguri-Regular.ttf */; };
+		4C494B00000000000000000A /* HindSiliguri-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B00000000000000000B /* HindSiliguri-SemiBold.ttf */; };
+		4C494B00000000000000000C /* HindSiliguri-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B00000000000000000B /* HindSiliguri-SemiBold.ttf */; };
+		4C494B00000000000000000D /* eula.en.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B00000000000000000E /* eula.en.txt */; };
+		4C494B00000000000000000F /* eula.bn.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000010 /* eula.bn.txt */; };
+		4C494B000000000000000011 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000012 /* NOTICE */; };
+		4C494B000000000000000013 /* NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000014 /* NOTICES.md */; };
+		4C494B000000000000000015 /* SOURCE-OFFER.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000016 /* SOURCE-OFFER.txt */; };
+		4C494B000000000000000017 /* Licenses in Resources */ = {isa = PBXBuildFile; fileRef = 4C494B000000000000000018 /* Licenses */; };
+		4C494B000000000000000019 /* LikhonEngine.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4C494B00000000000000001A /* LikhonEngine.xcframework */; };
+		4C494B00000000000000001B /* LikhonKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C494B00000000000000001C /* LikhonKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4C494B00000000000000001D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4C494B00000000000000001E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4C494B00000000000000001F;
+			remoteInfo = LikhonKeyboard;
+		};
+		4C494B000000000000000020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4C494B00000000000000001E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4C494B000000000000000021;
+			remoteInfo = Likhon;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4C494B000000000000000022 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4C494B00000000000000001B /* LikhonKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4C494B000000000000000002 /* words.full.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = "words.full.sqlite"; path = "../Source/assets/dict/mpl/words.full.sqlite"; sourceTree = "<group>"; };
+		4C494B000000000000000004 /* probhat.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "probhat.json"; path = "../Source/assets/layouts/avro/probhat.json"; sourceTree = "<group>"; };
+		4C494B000000000000000006 /* jatiya.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "jatiya.json"; path = "../Source/assets/layouts/avro/jatiya.json"; sourceTree = "<group>"; };
+		4C494B000000000000000008 /* HindSiliguri-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "HindSiliguri-Regular.ttf"; path = "../Source/assets/fonts/HindSiliguri-Regular.ttf"; sourceTree = "<group>"; };
+		4C494B00000000000000000B /* HindSiliguri-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "HindSiliguri-SemiBold.ttf"; path = "../Source/assets/fonts/HindSiliguri-SemiBold.ttf"; sourceTree = "<group>"; };
+		4C494B00000000000000000E /* eula.en.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "eula.en.txt"; path = "../Source/assets/legal/eula.en.txt"; sourceTree = "<group>"; };
+		4C494B000000000000000010 /* eula.bn.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "eula.bn.txt"; path = "../Source/assets/legal/eula.bn.txt"; sourceTree = "<group>"; };
+		4C494B000000000000000012 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; name = "NOTICE"; path = "../NOTICE"; sourceTree = "<group>"; };
+		4C494B000000000000000014 /* NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = "NOTICES.md"; path = "../NOTICES.md"; sourceTree = "<group>"; };
+		4C494B000000000000000016 /* SOURCE-OFFER.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "SOURCE-OFFER.txt"; path = "../SOURCE-OFFER.txt"; sourceTree = "<group>"; };
+		4C494B000000000000000018 /* Licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "Licenses"; path = "build/Licenses"; sourceTree = "<group>"; };
+		4C494B00000000000000001A /* LikhonEngine.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = LikhonEngine.xcframework; path = build/LikhonEngine.xcframework; sourceTree = "<group>"; };
+		4C494B000000000000000023 /* Likhon.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Likhon.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C494B00000000000000001C /* LikhonKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LikhonKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C494B000000000000000024 /* LikhonUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LikhonUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C494B000000000000000025 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Base.xcconfig"; sourceTree = "<group>"; };
+		4C494B000000000000000026 /* Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bridging-Header.h"; sourceTree = "<group>"; };
+		4C494B000000000000000027 /* Likhon-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Likhon-Info.plist"; sourceTree = "<group>"; };
+		4C494B000000000000000028 /* Keyboard-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Keyboard-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4C494B000000000000000029 /* Likhon */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Likhon;
+			sourceTree = "<group>";
+		};
+		4C494B00000000000000002A /* LikhonKeyboard */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LikhonKeyboard;
+			sourceTree = "<group>";
+		};
+		4C494B00000000000000002B /* LikhonUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LikhonUITests;
+			sourceTree = "<group>";
+		};
+		4C494B00000000000000002C /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4C494B00000000000000002D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B00000000000000002E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C494B000000000000000019 /* LikhonEngine.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B00000000000000002F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4C494B000000000000000033 = {
+			isa = PBXGroup;
+			children = (
+				4C494B000000000000000029 /* Likhon */,
+				4C494B00000000000000002A /* LikhonKeyboard */,
+				4C494B00000000000000002B /* LikhonUITests */,
+				4C494B00000000000000002C /* Shared */,
+				4C494B000000000000000030 /* Config */,
+				4C494B000000000000000031 /* From Source */,
+				4C494B000000000000000032 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4C494B000000000000000030 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				4C494B000000000000000025 /* Base.xcconfig */,
+				4C494B000000000000000026 /* Bridging-Header.h */,
+				4C494B000000000000000027 /* Likhon-Info.plist */,
+				4C494B000000000000000028 /* Keyboard-Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		4C494B000000000000000031 /* From Source */ = {
+			isa = PBXGroup;
+			children = (
+				4C494B000000000000000002 /* words.full.sqlite */,
+				4C494B000000000000000004 /* probhat.json */,
+				4C494B000000000000000006 /* jatiya.json */,
+				4C494B000000000000000008 /* HindSiliguri-Regular.ttf */,
+				4C494B00000000000000000B /* HindSiliguri-SemiBold.ttf */,
+				4C494B00000000000000000E /* eula.en.txt */,
+				4C494B000000000000000010 /* eula.bn.txt */,
+				4C494B000000000000000012 /* NOTICE */,
+				4C494B000000000000000014 /* NOTICES.md */,
+				4C494B000000000000000016 /* SOURCE-OFFER.txt */,
+				4C494B000000000000000018 /* Licenses */,
+				4C494B00000000000000001A /* LikhonEngine.xcframework */,
+			);
+			name = "From Source";
+			sourceTree = "<group>";
+		};
+		4C494B000000000000000032 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4C494B000000000000000023 /* Likhon.app */,
+				4C494B00000000000000001C /* LikhonKeyboard.appex */,
+				4C494B000000000000000024 /* LikhonUITests.xctest */,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4C494B000000000000000021 /* Likhon */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C494B000000000000000036 /* Build configuration list for PBXNativeTarget "Likhon" */;
+			buildPhases = (
+				4C494B000000000000000034 /* Sources */,
+				4C494B00000000000000002D /* Frameworks */,
+				4C494B000000000000000035 /* Resources */,
+				4C494B000000000000000022 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4C494B000000000000000037 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4C494B000000000000000029 /* Likhon */,
+				4C494B00000000000000002C /* Shared */,
+			);
+			name = Likhon;
+			packageProductDependencies = (
+			);
+			productName = Likhon;
+			productReference = 4C494B000000000000000023 /* Likhon.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4C494B00000000000000001F /* LikhonKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C494B00000000000000003A /* Build configuration list for PBXNativeTarget "LikhonKeyboard" */;
+			buildPhases = (
+				4C494B000000000000000038 /* Sources */,
+				4C494B00000000000000002E /* Frameworks */,
+				4C494B000000000000000039 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4C494B00000000000000002A /* LikhonKeyboard */,
+				4C494B00000000000000002C /* Shared */,
+			);
+			name = LikhonKeyboard;
+			packageProductDependencies = (
+			);
+			productName = LikhonKeyboard;
+			productReference = 4C494B00000000000000001C /* LikhonKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4C494B00000000000000003D /* LikhonUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4C494B00000000000000003E /* Build configuration list for PBXNativeTarget "LikhonUITests" */;
+			buildPhases = (
+				4C494B00000000000000003B /* Sources */,
+				4C494B00000000000000002F /* Frameworks */,
+				4C494B00000000000000003C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4C494B00000000000000003F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4C494B00000000000000002B /* LikhonUITests */,
+			);
+			name = LikhonUITests;
+			packageProductDependencies = (
+			);
+			productName = LikhonUITests;
+			productReference = 4C494B000000000000000024 /* LikhonUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4C494B00000000000000001E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					4C494B00000000000000003D = {
+						TestTargetID = 4C494B000000000000000021;
+					};
+				};
+			};
+			buildConfigurationList = 4C494B000000000000000040 /* Build configuration list for PBXProject "Likhon" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				bn,
+				Base,
+			);
+			mainGroup = 4C494B000000000000000033;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4C494B000000000000000032 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4C494B000000000000000021 /* Likhon */,
+				4C494B00000000000000001F /* LikhonKeyboard */,
+				4C494B00000000000000003D /* LikhonUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4C494B000000000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C494B000000000000000007 /* HindSiliguri-Regular.ttf in Resources */,
+				4C494B00000000000000000A /* HindSiliguri-SemiBold.ttf in Resources */,
+				4C494B00000000000000000D /* eula.en.txt in Resources */,
+				4C494B00000000000000000F /* eula.bn.txt in Resources */,
+				4C494B000000000000000011 /* NOTICE in Resources */,
+				4C494B000000000000000013 /* NOTICES.md in Resources */,
+				4C494B000000000000000015 /* SOURCE-OFFER.txt in Resources */,
+				4C494B000000000000000017 /* Licenses in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B000000000000000039 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C494B000000000000000001 /* words.full.sqlite in Resources */,
+				4C494B000000000000000003 /* probhat.json in Resources */,
+				4C494B000000000000000005 /* jatiya.json in Resources */,
+				4C494B000000000000000009 /* HindSiliguri-Regular.ttf in Resources */,
+				4C494B00000000000000000C /* HindSiliguri-SemiBold.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B00000000000000003C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4C494B000000000000000034 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B000000000000000038 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4C494B00000000000000003B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4C494B000000000000000037 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4C494B00000000000000001F /* LikhonKeyboard */;
+			targetProxy = 4C494B00000000000000001D /* PBXContainerItemProxy */;
+		};
+		4C494B00000000000000003F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4C494B000000000000000021 /* Likhon */;
+			targetProxy = 4C494B000000000000000020 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4C494B000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4C494B000000000000000025 /* Base.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4C494B000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4C494B000000000000000025 /* Base.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4C494B000000000000000043 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = "Config/Likhon-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID)";
+				PRODUCT_NAME = Likhon;
+			};
+			name = Debug;
+		};
+		4C494B000000000000000044 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = "Config/Likhon-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID)";
+				PRODUCT_NAME = Likhon;
+			};
+			name = Release;
+		};
+		4C494B000000000000000045 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/../Source/crates/likhon-ffi/include";
+				INFOPLIST_FILE = "Config/Keyboard-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID).extension";
+				PRODUCT_NAME = LikhonKeyboard;
+				SKIP_INSTALL = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Config/Bridging-Header.h";
+			};
+			name = Debug;
+		};
+		4C494B000000000000000046 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/../Source/crates/likhon-ffi/include";
+				INFOPLIST_FILE = "Config/Keyboard-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID).extension";
+				PRODUCT_NAME = LikhonKeyboard;
+				SKIP_INSTALL = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Config/Bridging-Header.h";
+			};
+			name = Release;
+		};
+		4C494B000000000000000047 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID).uitests";
+				PRODUCT_NAME = LikhonUITests;
+				TEST_TARGET_NAME = Likhon;
+			};
+			name = Debug;
+		};
+		4C494B000000000000000048 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LIKHON_APP_ID).uitests";
+				PRODUCT_NAME = LikhonUITests;
+				TEST_TARGET_NAME = Likhon;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4C494B000000000000000040 /* Build configuration list for PBXProject "Likhon" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C494B000000000000000041 /* Debug */,
+				4C494B000000000000000042 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C494B000000000000000036 /* Build configuration list for PBXNativeTarget "Likhon" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C494B000000000000000043 /* Debug */,
+				4C494B000000000000000044 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C494B00000000000000003A /* Build configuration list for PBXNativeTarget "LikhonKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C494B000000000000000045 /* Debug */,
+				4C494B000000000000000046 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4C494B00000000000000003E /* Build configuration list for PBXNativeTarget "LikhonUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C494B000000000000000047 /* Debug */,
+				4C494B000000000000000048 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4C494B00000000000000001E /* Project object */;
+}

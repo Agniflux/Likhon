@@ -1,0 +1,44 @@
+# Builds Likhon for iPhone and iPad, tests it on both simulators and keeps the unsigned .ipa (iOS/README.md).
+# The Mac runner is an Intel one: GitHub does not offer this organization the Apple Silicon runner (build-unix.yml).
+name: Build iPhone and iPad
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/ios-keyboard]
+    paths: ["iOS/**", "Source/**", ".github/workflows/build-ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version && xcrun simctl list runtimes devicetypes | grep -E "iOS|iPhone 1[67]|iPad"
+      - uses: actions/cache@v4
+        id: engine
+        with:
+          path: iOS/build/LikhonEngine.xcframework
+          key: ios-engine-1-${{ hashFiles('Source/Cargo.lock', 'Source/Cargo.toml', 'Source/crates/**', 'Source/assets/layouts/avro/*.json') }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.engine.outputs.cache-hit != 'true'
+      - name: Build the engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: ./iOS/build-ios.sh engine
+      - run: ./iOS/build-ios.sh test iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: likhon-iphone-tests
+          path: |
+            iOS/build/iphone/screenshots
+            iOS/build/iphone/test-output.txt
