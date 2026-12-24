@@ -77,6 +77,10 @@ func layoutTests(_ src: String) {
         }
         for (l, bangla) in [(BanglaLayout.phonetic, true), (.probhat, true), (.jatiya, true), (.phonetic, false)] {
             expect(rows(l, .numbers, bangla: bangla), ["1 2 3 -", "4 5 6 /", "7 8 9 backspace", ". 0 , enter"], "number pad")
+            let pad = Layouts.make(.init(page: .numbers, bangla: bangla, layout: l, needsNextKeyboard: true), fixed: nil).rows
+            expect(pad.last!.map(\.id), ["settings", "language", "0", ".", "comma", "enter"], "number pad where iOS has no globe")
+            expect(pad.map { $0.reduce(0) { $0 + $1.width } }, [4, 4, 4, 4], "number pad widths")
+            expect(pad.last![1].alternates.last?.action == .nextKeyboard, true, "the way to the next keyboard on the number pad")
             expect(Array(rows(l, .symbols, bangla: bangla)[0...2]), ["1 2 3 4 5 6 7 8 9 0", "@ # ৳ % & - + ( ) /", "=\\< * \" ' : ; ! ? backspace"], "symbols")
             expect(Array(rows(l, .moreSymbols, bangla: bangla)[0...2]), ["1 2 3 4 5 6 7 8 9 0", "~ ` | • √ π ÷ × ° =", "?123 । ॥ { } [ ] \\ backspace"], "more symbols")
         }

@@ -251,6 +251,13 @@ final class KeyboardTests: XCTestCase {
         XCTAssertFalse(key("space").exists, "the letters' last row on the number pad")
         expect(v, "10.5", "digits")
         key("backspace").tap(); expect(v, "10.", "backspace")
+        // Only where iOS has no globe of its own (this iPad; not an iPhone without a home button).
+        XCTAssertEqual(key("language").exists, isPad)
+        XCTAssertEqual(key("settings").exists, isPad)
+        if isPad {
+            key("language").tap(); XCTAssert(key("space").waitForExistence(timeout: 5), "the letters")
+            key("page").tap(); XCTAssert(key("space").waitForNonExistence(timeout: 5), "back to the number pad")
+        }
     }
 
     func test7BackspaceHeld() {

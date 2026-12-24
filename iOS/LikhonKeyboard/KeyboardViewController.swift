@@ -57,6 +57,8 @@ final class KeyboardViewController: UIInputViewController {
     private var bangla = true
     /// A field for numbers: it opens on the number pad, or on the symbols, and stays there.
     private var numbers = false
+    /// Its home is the number pad: `?123` leads back there from the letters.
+    private var pad = false
     /// The key this field needs most, in place of the comma in English.
     private var fieldKey = ""
     private var shift = Shift.off
@@ -167,10 +169,10 @@ final class KeyboardViewController: UIInputViewController {
         fieldKind = kind
         typist.setPrivate(quiet)
         switch type {
-        case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad: (numbers, page) = (true, .numbers)
+        case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad: (numbers, pad, page) = (true, true, .numbers)
         // Signs belong to these fields too, and only the symbol pages have them.
-        case .numbersAndPunctuation: (numbers, page) = (true, .symbols)
-        default: (numbers, page) = (false, .letters)
+        case .numbersAndPunctuation: (numbers, pad, page) = (true, false, .symbols)
+        default: (numbers, pad, page) = (false, false, .letters)
         }
         fieldKey = type == .emailAddress ? "@" : type == .URL ? "/" : ""
         switch type {
@@ -294,7 +296,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .enter: typist.text("\n"); capitalize()
         case .backspace: typist.backspace(); capitalize()
         case .shift: shift = shift == .off ? .once : .off
-        case .page(let p): page = p; shift = .off; capitalize()
+        case .page(let p): page = p == .symbols && pad && page == .letters ? .numbers : p; shift = .off; capitalize()
+        case .language where page == .numbers: page = .letters; capitalize()  // the letters of the language in use
         case .language:
             typist.finish()
             bangla.toggle()

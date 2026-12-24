@@ -46,7 +46,8 @@ screenshots are on the run's page under Artifacts.
   next keyboard ("…") on devices where iOS shows no globe of its own: an iPad, an iPhone with a home button. The gear
   has the Bangla layouts too.
 - **The look** is the same as on Android: rows, sizes and colours are in `.github/plans/phones-look.md`, and
-  `CoreTests/LayoutTests.swift` checks the rows. Number, phone and date fields get a number pad.
+  `CoreTests/LayoutTests.swift` checks the rows. Number, phone and date fields get a number pad, with the gear
+  and the অ/A key only where iOS shows no globe of its own.
 - **The layout follows the width it is given**, not the device: an iPad gets a number row, its small floating keyboard gets
   the phone layout.
 - Suggestions and autocorrect work in Phonetic, as in the engine on every system. Probhat, Jatiya and English have none.

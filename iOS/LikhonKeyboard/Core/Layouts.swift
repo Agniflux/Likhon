@@ -96,7 +96,7 @@ enum Layouts {
     // MARK: Building
 
     static func make(_ r: LayoutRequest, fixed: FixedLabels?) -> KeyboardLayout {
-        if r.page == .numbers { return numberPad() }
+        if r.page == .numbers { return numberPad(r) }
         let isFixed = r.bangla && r.layout != .phonetic && fixed != nil
         var rows: [[Key]]
         var units: Double
@@ -281,27 +281,35 @@ enum Layouts {
         ]
     }
 
-    /// Number, phone and date fields: Latin digits only, whatever the settings say.
-    private static func numberPad() -> KeyboardLayout {
+    /// Number, phone and date fields: Latin digits only, whatever the settings say. Where iOS shows no globe of its own
+    /// the pad has the gear and the language key too, for the way to the next keyboard (owner, 2026-12-24).
+    private static func numberPad(_ r: LayoutRequest) -> KeyboardLayout {
         func row(_ s: String) -> [Key] { s.map { plain(String($0)) } }
         var comma = plain(",", ["+", "*", "#", ":", "(", ")"], id: "comma")
         comma.hint = "+"
+        let last = r.needsNextKeyboard
+            ? [special("settings", .settings, 0.5), language(r, 0.5), plain("0"), sized(plain("."), 0.5), sized(comma, 0.5)] : row(".0") + [comma]
         return KeyboardLayout(rows: [row("123-"), row("456/"), row("789") + [special("backspace", .backspace, 1)],
-                                     row(".0") + [comma, special("enter", .enter, 1)]], units: 4)
+                                     last + [special("enter", .enter, 1)]], units: 4)
     }
 
     // MARK: Bottom row
+
+    /// A tap switches Bangla and English; a hold offers every layout. The key shows an icon.
+    private static func language(_ r: LayoutRequest, _ width: Double) -> Key {
+        var k = special("language", .language, width, label: "অ/A")
+        k.hint = "…"
+        k.alternates = BanglaLayout.allCases.map { .init(label: $0.ownName, action: .layout($0)) } + [.init(label: "English", action: .layout(nil))]
+        // No globe key (owner, 2026-12-24): iOS has its own on most iPhones. Where it has none, the hold leads on.
+        if r.needsNextKeyboard { k.alternates.append(.init(label: "…", action: .nextKeyboard)) }
+        return k
+    }
 
     private static func bottom(_ r: LayoutRequest, units: Double, fixed: FixedLabels?) -> [Key] {
         let s = units / 10, letters = r.page == .letters, wide = r.wide && letters
         let gear = special("settings", .settings, s)
         let page = special("page", .page(letters ? .symbols : .letters), (wide ? 1.3 : 1.25) * s, label: letters ? "?123" : (r.bangla ? "কখগ" : "ABC"))
-        // A tap switches Bangla and English; a hold offers every layout. The key shows an icon.
-        var language = special("language", .language, (wide ? 1.2 : 1) * s, label: "অ/A")
-        language.hint = "…"
-        language.alternates = BanglaLayout.allCases.map { .init(label: $0.ownName, action: .layout($0)) } + [.init(label: "English", action: .layout(nil))]
-        // No globe key (owner, 2026-12-24): iOS has its own on most iPhones. Where it has none, the hold leads on.
-        if r.needsNextKeyboard { language.alternates.append(.init(label: "…", action: .nextKeyboard)) }
+        let language = language(r, (wide ? 1.2 : 1) * s)
         var left = [gear, page], right: [Key]
         if wide {
             // The wide letter pages have the comma, the stop and Return in their own rows.
