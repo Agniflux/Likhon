@@ -42,7 +42,7 @@ screenshots are on the run's page under Artifacts.
 - **The word being typed** is ordinary text, and is replaced as it changes. "Underline the word being typed" in the
   keyboard's settings marks it instead. It is off by default: while text is marked, iOS does not tell a keyboard that the
   person tapped elsewhere, so the next letters would still go into the old word.
-- **Switching.** A tap on EN or বাং changes the language. Holding it offers Phonetic, Probhat, Jatiya and English; the gear
+- **Switching.** A tap on the অ/A key changes between Bangla and English. Holding it offers Phonetic, Probhat, Jatiya and English; the gear
   has the Bangla layouts too.
 - **The layout follows the width it is given**, not the device: an iPad gets a number row, its small floating keyboard gets
   the phone layout.
@@ -104,7 +104,7 @@ Tested by `LikhonUITests` in simulators of iPhone 16 (iOS 26.2 and 18.6) and iPa
 - typing, backspace, suggestions, Return and dari in a text view, a text field and a web page;
 - tapping elsewhere in the middle of a word, and moving the cursor by sliding on the space bar;
 - no suggestions and no learning in one-time-code fields and in fields without correction; learning in ordinary ones;
-- the three Bangla layouts, English, both kinds of digits, long presses, and the menu on a held EN;
+- the three Bangla layouts, English, both kinds of digits, long presses, and the menu on a held অ/A key;
 - every key inside the screen, upright, sideways and upright again; pictures in light and dark;
 - the agreement, the home page and the credits of the setup app;
 - memory: about 33 MB with the dictionary open. The test's limit is 40 MB. Apple does not publish its own.

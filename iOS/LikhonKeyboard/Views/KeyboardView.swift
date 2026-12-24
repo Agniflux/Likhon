@@ -70,7 +70,7 @@ final class KeyView: UIView {
 
         label.text = look.icon == nil && look.symbol == nil ? (look.title ?? key.label) : nil
         label.font = .likhon(look.special ? metrics.font * 0.72 : (key.label.count > 2 ? 13 : metrics.font))
-        label.textColor = look.active ? Design.accent : (look.quiet ? Design.muted : Design.ink)
+        label.textColor = look.quiet ? Design.muted : Design.ink
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.5
@@ -99,7 +99,6 @@ final class KeyView: UIView {
         /// Apple's own symbol, where the icon set has none (the globe and the backspace).
         var symbol: String?
         var spoken: String?
-        var active = false
         var quiet = false
     }
 

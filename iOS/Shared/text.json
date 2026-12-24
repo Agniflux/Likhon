@@ -83,8 +83,8 @@
     "status": "needs review"
   },
   "know.english": {
-    "en": "For English, tap EN on the keyboard: a standard QWERTY layout. Tap বাং to come back to Bangla.",
-    "bn": "ইংরেজি লিখতে কীবোর্ডে EN চাপুন: সাধারণ QWERTY লেআউট আসবে। বাংলায় ফিরতে বাং চাপুন।",
+    "en": "For English, tap the অ/A key on the keyboard: a standard QWERTY layout. Tap it again to come back to Bangla.",
+    "bn": "ইংরেজি লিখতে কীবোর্ডের অ/A কী চাপুন: সাধারণ QWERTY লেআউট আসবে। বাংলায় ফিরতে আবার চাপুন।",
     "status": "needs review"
   },
   "know.layouts": {

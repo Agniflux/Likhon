@@ -266,8 +266,8 @@ enum Layouts {
         let s = units / 10
         var left = [special("page", .page(r.page == .letters ? .symbols : .letters), 1.3 * s, label: r.page == .letters ? "123" : (r.bangla ? "কখগ" : "ABC"))]
         if r.needsNextKeyboard { left.append(special("next", .nextKeyboard, 1.0 * s)) }
-        // A tap switches Bangla and English; a hold offers every layout. The labels are ids in text.json.
-        var language = special("language", .language, 1.2 * s, label: r.bangla ? "EN" : "বাং")
+        // A tap switches Bangla and English; a hold offers every layout. The key shows an icon; the choices' labels are ids in text.json.
+        var language = special("language", .language, 1.2 * s, label: "অ/A")
         language.hint = "…"
         language.alternates = BanglaLayout.allCases.map { .init(label: "layout.\($0.rawValue)", action: .layout($0)) }
             + [.init(label: "english", action: .layout(nil))]

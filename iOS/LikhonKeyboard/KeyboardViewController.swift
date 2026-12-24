@@ -234,13 +234,13 @@ final class KeyboardViewController: UIInputViewController {
 
     private func look(_ key: Key, _ r: LayoutRequest) -> KeyView.Look {
         switch key.action {
-        case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"], active: shift != .off)
+        case .shift: return .init(special: true, icon: shift == .locked ? "chevrons-up" : "arrow-up", spoken: Text["key.shift"])
         case .backspace: return .init(special: true, symbol: "delete.left", spoken: Text["key.backspace"])
         case .enter: return .init(special: true, icon: "corner-down-left", spoken: Text["key.enter"])
         case .nextKeyboard: return .init(special: true, symbol: "globe", spoken: Text["key.next"])
         case .hide: return .init(special: true, icon: "chevron-down", spoken: Text["key.hide"])
         case .space: return .init(title: Text[bangla ? "bangla" : "english"], spoken: Text["key.space"], quiet: true)
-        case .language: return .init(special: true, spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"], active: true)
+        case .language: return .init(special: true, icon: "languages", spoken: Text[bangla ? "key.toEnglish" : "key.toBangla"])
         case .page(let p): return .init(special: true, spoken: Text[p == .letters ? "key.letters" : "key.symbols"])
         case .engine, .text, .layout: return .init()
         }

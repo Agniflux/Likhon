@@ -67,7 +67,9 @@ for (const [name, tone] of Object.entries(ICONS)) {
   const images = [];
   for (const mode of ['light', 'dark']) {
     const file = `${name}-${mode}.svg`;
-    out.set(`Icons.xcassets/${name}.imageset/${file}`, box.IconSet.toSVG(name, { size: 24, primary: tokens[pair[0]][mode], secondary: tokens[pair[1]][mode] }));
+    // Letters knocked out of a filled shape are white in the set; in dark that shape is light, so they take the surface.
+    const svg = box.IconSet.toSVG(name, { size: 24, primary: tokens[pair[0]][mode], secondary: tokens[pair[1]][mode] });
+    out.set(`Icons.xcassets/${name}.imageset/${file}`, svg.replaceAll('fill="#FFFFFF"', `fill="${tokens.surface[mode]}"`));
     images.push({ ...(mode === 'dark' ? { appearances: [{ appearance: 'luminosity', value: 'dark' }] } : {}), filename: file, idiom: 'universal' });
   }
   out.set(`Icons.xcassets/${name}.imageset/Contents.json`, json({ images, ...info, properties: { 'preserves-vector-representation': true } }));
