@@ -23,6 +23,7 @@ design tokens, icons and way of working, with the Likhon engine always doing the
   sliding on the space bar to move the cursor; light and dark; phone and tablet sizes, upright and sideways.
 - **Not in version 1:** AI grammar, voice, swipe typing, clipboard history, one-handed mode, Bijoy or UniJoy layouts,
   themes, sync, and Likhon's online library (it needs network access, which version 1 does not ask for).
+- **One look on Android, iPhone and iPad:** [phones-look.md](phones-look.md) decides every key, size and colour.
 - **Design:** colours from `Reference/design-tokens.json`, icons from `Reference/design-v2/icons.js`, Hind Siliguri
   from `Source/assets/fonts`. Key labels come from `Source/assets/layouts/avro/{probhat,jatiya}.json`.
 - **Dictionary:** `Source/assets/dict/mpl/words.full.sqlite` (26 MB, about 6 MB compressed).
