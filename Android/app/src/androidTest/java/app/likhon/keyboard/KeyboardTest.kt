@@ -295,6 +295,8 @@ class KeyboardTest {
             assertTrue("$bottom + $bar > $height", bottom + bar <= height + 1)
         }
         assertTrue(bottom <= device.displayHeight + 200)
+        // And the app stays in view above it.
+        assertTrue("${main { view().height }} of ${device.displayHeight}", main { view().height } < device.displayHeight * 0.65)
     }
 
     // ---- Pictures for the owner ----------------------------------------------------------------------------------------------

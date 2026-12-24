@@ -29,6 +29,11 @@ for _ in $(seq 300); do
   sleep 2
 done
 [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] || { echo "the emulator did not start" >&2; tail -50 "$out/emulator.txt"; exit 1; }
+# The phone has started, but apps can only read their own files once it is unlocked.
+for _ in $(seq 60); do
+  if "$adb" shell dumpsys user 2> /dev/null | grep RUNNING_UNLOCKED > /dev/null; then break; fi
+  sleep 2
+done
 sleep 10
 echo "Android $("$adb" shell getprop ro.build.version.release | tr -d '\r'), API $("$adb" shell getprop ro.build.version.sdk | tr -d '\r'), memory pages of $("$adb" shell getconf PAGE_SIZE | tr -d '\r') bytes"
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do "$adb" shell settings put global "$s" 0; done

@@ -78,8 +78,9 @@ write(res, 'drawable/ic_quill.xml', vector(48, 1200, quill('@color/accent', 1)))
 // ---- Font --------------------------------------------------------------------------------------------------------
 copy('Source/assets/fonts/HindSiliguri-Regular.ttf', res, 'font/hind_siliguri.ttf');
 copy('Source/assets/fonts/HindSiliguri-SemiBold.ttf', res, 'font/hind_siliguri_semibold.ttf');
-// Keys show a sign such as ে by itself. Text drawing puts a dotted circle (U+25CC) under a lone sign, but only when the
-// font has one: the keys get a copy of the font in which that character is not mapped. Nothing else in it changes.
+// Keys show a sign such as ে by itself. Text drawing puts a dotted circle (U+25CC) under a lone sign: the keys get a copy of
+// the font in which that character is as empty as a space. (Leaving it out is not enough: Android 8 then draws the box
+// for a missing letter.) Nothing else in the font changes.
 function withoutDottedCircle(font) {
   const CIRCLE = 0x25cc;
   const tables = font.readUInt16BE(4);
@@ -95,12 +96,18 @@ function withoutDottedCircle(font) {
       if (format === 0 || format === 6) continue; // one-byte tables: no such character
       if (format !== 4) throw new Error(`font: character table format ${format} is not handled`);
       const segments = font.readUInt16BE(at + 6); // twice the number
+      const segment = (char, k) => char >= font.readUInt16BE(at + 16 + segments + k) && char <= font.readUInt16BE(at + 14 + k);
+      let space = 0;
       for (let k = 0; k < segments; k += 2) {
+        if (segment(0x20, k) && font.readUInt16BE(at + 16 + 3 * segments + k) === 0) space = (0x20 + font.readUInt16BE(at + 16 + 2 * segments + k)) & 0xffff;
+      }
+      if (!space) throw new Error('font: no space found');
+      for (let k = 0; k < segments; k += 2) {
+        if (!segment(CIRCLE, k)) continue;
         const end = font.readUInt16BE(at + 14 + k);
         const start = font.readUInt16BE(at + 16 + segments + k);
-        if (CIRCLE < start || CIRCLE > end) continue;
         if (start !== end || font.readUInt16BE(at + 16 + 3 * segments + k) !== 0) throw new Error('font: the dotted circle shares its segment');
-        font.writeUInt16BE((0x10000 - CIRCLE) & 0xffff, at + 16 + 2 * segments + k); // it now means "no such glyph"
+        font.writeUInt16BE((0x10000 + space - CIRCLE) & 0xffff, at + 16 + 2 * segments + k);
         done++;
       }
     }

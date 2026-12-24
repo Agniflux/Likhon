@@ -83,6 +83,12 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         }
     }
 
+    /** As high as the strip and the keys, and no higher: what lies over them must not make the keyboard fill the screen. */
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        column.measure(widthSpec, heightSpec)
+        super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(column.measuredHeight, MeasureSpec.EXACTLY))
+    }
+
     @Suppress("DEPRECATION")
     private fun edges(insets: WindowInsets): Triple<Int, Int, Int> =
         if (Build.VERSION.SDK_INT >= 30) {

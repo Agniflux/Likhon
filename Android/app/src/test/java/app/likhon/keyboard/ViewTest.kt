@@ -60,7 +60,7 @@ class ViewTest {
 
     /** As the system lays the keyboard out: the whole width, and as high as it wants to be. */
     private fun fit(v: InputView, width: Int) {
-        v.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        v.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(v.resources.displayMetrics.heightPixels, View.MeasureSpec.AT_MOST))
         v.layout(0, 0, v.measuredWidth, v.measuredHeight)
     }
 
@@ -208,6 +208,7 @@ class ViewTest {
                 for (t in listOf(k.label, k.hint) + k.choices.map { it.label }) {
                     if (t.isEmpty()) continue
                     assertTrue("$layout \"$t\"", circle !in glyphs(t))
+                    assertTrue("$layout \"$t\" has a missing letter", 0 !in glyphs(t))
                     assertTrue("$layout \"$t\" is empty", KeyText.width(t, Paint(paint).apply { textSize = 60f }) > 0)
                 }
             }

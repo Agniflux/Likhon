@@ -8,7 +8,7 @@ import android.graphics.Rect
 
 /**
  * Letters on keys. A sign that needs a consonant (ে, ো, ্, ঁ) is shown by itself: Likhon's layouts never show a dotted
- * circle under it (the owner's decision, 2026-12-24). The font for the keys has no such circle (make-resources.mjs), so
+ * circle under it (the owner's decision, 2026-12-24). The font for the keys has an empty one (make-resources.mjs), so
  * none is drawn. Here the sign is put in the middle of its key, and the smallest ones (্, ৃ, ু) are drawn larger: they
  * would be hard to read alone.
  */
