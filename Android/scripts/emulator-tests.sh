@@ -11,22 +11,24 @@ sdk="${ANDROID_HOME:?}"
 manager="$(dirname "$(ls -d "$sdk"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)")"
 adb="$sdk/platform-tools/adb"
 mkdir -p "$out"
+# The tool that makes the virtual phone and the emulator that runs it do not agree on a folder by themselves.
+export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+mkdir -p "$ANDROID_AVD_HOME"
 
 (yes || true) | "$manager/sdkmanager" --licenses > /dev/null
 "$manager/sdkmanager" emulator platform-tools "$image" > /dev/null
 echo no | "$manager/avdmanager" create avd --force --name likhon --package "$image" --device "$device"
-config="${ANDROID_AVD_HOME:-$HOME/.android/avd}/likhon.avd/config.ini"
-[ -f "$config" ] || config="$HOME/.config/.android/avd/likhon.avd/config.ini"
-printf 'hw.keyboard=no\nhw.ramSize=4096\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\ndisk.dataPartition.size=6G\n' >> "$config"
+printf 'hw.keyboard=no\nhw.ramSize=4096\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/likhon.avd/config.ini"
 
 "$sdk/emulator/emulator" -avd likhon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > "$out/emulator.txt" 2>&1 &
+emulator=$!
 trap '"$adb" emu kill > /dev/null 2>&1 || true' EXIT
-timeout 600 "$adb" wait-for-device
 for _ in $(seq 300); do
+  kill -0 "$emulator" 2> /dev/null || { echo "the emulator stopped" >&2; tail -20 "$out/emulator.txt"; exit 1; }
   [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
   sleep 2
 done
-[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "the emulator did not start" >&2; tail -50 "$out/emulator.txt"; exit 1; }
+[ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] || { echo "the emulator did not start" >&2; tail -50 "$out/emulator.txt"; exit 1; }
 sleep 10
 echo "Android $("$adb" shell getprop ro.build.version.release | tr -d '\r'), API $("$adb" shell getprop ro.build.version.sdk | tr -d '\r'), memory pages of $("$adb" shell getconf PAGE_SIZE | tr -d '\r') bytes"
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do "$adb" shell settings put global "$s" 0; done
