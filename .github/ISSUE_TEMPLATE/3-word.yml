@@ -56,6 +56,9 @@ body:
         - Linux, IBus (.deb)
         - Linux, IBus (.rpm)
         - Linux, Fcitx5 (.rpm)
+        - Android phone or tablet (test build)
+        - iPhone, iOS (test build)
+        - iPad, iPadOS (test build)
         - Other
     validations:
       required: true

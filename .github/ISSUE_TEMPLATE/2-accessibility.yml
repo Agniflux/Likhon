@@ -1,0 +1,67 @@
+name: Accessibility problem
+description: Something in Likhon is hard or impossible to use, for example with a screen reader or only a keyboard.
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can read this. Please do not include private text, passwords or personal details. You can write in English or Bangla.
+        You do not have to say anything about your health or disability. If this form is a barrier, email info@agniflux.com.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What are you trying to do, and what stops you?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      multiple: true
+      options:
+        - Screen reader
+        - Using only the keyboard
+        - Using only the mouse or touch
+        - Text size or zoom
+        - Colours or contrast
+        - Voice or switch control
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Likhon version
+      placeholder: 0.2.2
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Where do you use it?
+      options:
+        - Windows, installed
+        - Windows, Portable
+        - Mac
+        - Linux, IBus (.deb)
+        - Linux, IBus (.rpm)
+        - Linux, Fcitx5 (.rpm)
+        - Android phone or tablet (test build)
+        - iPhone, iOS (test build)
+        - iPad, iPadOS (test build)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Assistive tool and its version, if you use one
+      placeholder: "NVDA 2026.1, Narrator, VoiceOver, TalkBack, Orca ..."
+    validations:
+      required: false
+  - type: textarea
+    id: more
+    attributes:
+      label: What would work better, or anything else
+    validations:
+      required: false

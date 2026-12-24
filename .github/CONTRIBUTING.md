@@ -8,6 +8,8 @@ follows the [code of conduct](CODE_OF_CONDUCT.md).
 [Open an issue](https://github.com/Agniflux/Likhon/issues/new/choose) and pick the form that fits. Search the open issues
 first. Never put private text, passwords or personal details in an issue: everyone can read it.
 
+Something hard to use with a screen reader, the keyboard alone or large text? See the [accessibility page](ACCESSIBILITY.md).
+
 A security problem does not go in an issue. See the [security policy](SECURITY.md).
 
 ## Send a change
@@ -15,6 +17,7 @@ A security problem does not go in an issue. See the [security policy](SECURITY.m
 1. For anything bigger than a small fix, open an issue first, so that we can agree on it before you spend time.
 2. Fork the repository and make a branch from `main`.
 3. Build it. The steps for Windows, Linux and Mac are in the [README](../README.md).
+   Android, iOS and iPadOS are in development; the [plan](plans/phones.md) says how they are built.
 4. Run the tests:
 
    ```sh
