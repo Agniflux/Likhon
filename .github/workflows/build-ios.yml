@@ -40,30 +40,44 @@ jobs:
           node Source/scripts/check-unijoy-excluded.mjs
           node Source/scripts/check-unijoy-excluded.mjs iOS
 
-  engine:
-    needs: core
-    runs-on: macos-15-intel
-    timeout-minutes: 20
+  # Is the engine for this source built already? Asked on Linux: Macs are often all taken.
+  stored:
+    runs-on: ubuntu-24.04
     outputs:
       key: ${{ steps.key.outputs.key }}
+      hit: ${{ steps.engine.outputs.cache-hit }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - id: key
         run: echo "key=ios-engine-2-${{ hashFiles('Source/Cargo.lock', 'Source/Cargo.toml', 'Source/crates/**', 'Source/assets/layouts/avro/*.json') }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: engine
         with:
           path: iOS/build/LikhonEngine.xcframework
           key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
+  engine:
+    needs: [core, stored]
+    if: needs.stored.outputs.hit != 'true'
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
-        if: steps.engine.outputs.cache-hit != 'true'
       - run: ./iOS/build-ios.sh engine
-        if: steps.engine.outputs.cache-hit != 'true'
+      - uses: actions/cache/save@v4
+        with:
+          path: iOS/build/LikhonEngine.xcframework
+          key: ${{ needs.stored.outputs.key }}
 
   test:
-    needs: engine
+    needs: [core, stored, engine]
+    if: ${{ !cancelled() && needs.core.result == 'success' && needs.stored.result == 'success' && (needs.engine.result == 'success' || needs.engine.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +96,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: iOS/build/LikhonEngine.xcframework
-          key: ${{ needs.engine.outputs.key }}
+          key: ${{ needs.stored.outputs.key }}
           fail-on-cache-miss: true
       - run: ./iOS/build-ios.sh test ${{ matrix.device }}
         env: { LIKHON_ONLY: KeyboardTests/test5PrivateFields, LIKHON_REPEAT: 6 }
@@ -97,7 +111,8 @@ jobs:
             iOS/build/${{ matrix.device }}/*/crashes
 
   ipa:
-    needs: engine
+    needs: [core, stored, engine]
+    if: ${{ !cancelled() && needs.core.result == 'success' && needs.stored.result == 'success' && (needs.engine.result == 'success' || needs.engine.result == 'skipped') }}
     runs-on: macos-15-intel
     timeout-minutes: 20
     env:
@@ -109,7 +124,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: iOS/build/LikhonEngine.xcframework
-          key: ${{ needs.engine.outputs.key }}
+          key: ${{ needs.stored.outputs.key }}
           fail-on-cache-miss: true
       - run: ./iOS/build-ios.sh ipa
       - uses: actions/upload-artifact@v4
