@@ -73,9 +73,9 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         private set
 
     private val density = resources.displayMetrics.density
-    private val gapX = 3f * density
-    private val gapY get() = minOf(4f * density, rowHeight * 0.075f)
-    private val corner = 7f * density
+    private val gapX = 2.5f * density
+    private val gapY get() = minOf(5f * density, rowHeight * 0.085f)
+    private val corner = 8f * density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -141,7 +141,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
                 p.key.special -> cSpecial
                 else -> cKey
             }
-            canvas.drawRoundRect(p.box, corner, corner, fill)
+            (if (p.key.pill) p.box.height() / 2 else corner).let { canvas.drawRoundRect(p.box, it, it, fill) }
             val ink = when {
                 pressed -> cInk
                 lit || enter -> cOn

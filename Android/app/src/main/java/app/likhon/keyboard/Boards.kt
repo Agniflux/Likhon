@@ -40,6 +40,9 @@ data class Key(
     /** What a screen reader says, when the label alone does not tell. */
     val description: Int = 0,
 ) {
+    /** The keys at the ends of the bottom row are pills, as on the keyboards phones come with. */
+    val pill get() = action == Action.Symbols || action == Action.Letters || action == Action.Enter
+
     /** Shift, Backspace, Enter and the like: a different ground from the letters. */
     val special get() = action !is Action.Type && action !is Action.Text && action != Action.Space
 }
@@ -192,8 +195,8 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
     private fun bottom(s: BoardState) = Row(
         listOf(
             Key("?123", Action.Symbols, 1.5f, description = R.string.key_symbols),
-            language(),
             comma(s),
+            language(),
             space(s, 4f),
             fullStop(s),
             enter(s, 1.5f),
@@ -257,8 +260,8 @@ class Boards(private val fixed: Map<String, FixedLayout>) {
                 Row(
                     listOf(
                         Key(if (s.layout == ENGLISH) "ABC" else "কখগ", Action.Letters, 1.5f, description = R.string.key_letters),
-                        language(),
                         Key(",", Action.Text(",")),
+                        language(),
                         space(s, 4f),
                         Key(".", Action.Text("."), choices = listOf(DARI, "॥", "…").map { Choice(it, Action.Text(it)) }),
                         enter(s, 1.5f),

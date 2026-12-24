@@ -63,7 +63,7 @@ class BoardsTest {
     }
 
     @Test fun `phonetic marks go into the word`() {
-        val comma = board("phonetic", false).rows.last().keys[2]
+        val comma = board("phonetic", false).rows.last().keys[1]
         val got = comma.choices.map { c -> Bench(dictionary = false).type("k").also { it.typing.type((c.action as Action.Type).keys) }.text }
         assertEquals(listOf("কঁ", "কঃ", "ক্" + Boards.ZWNJ), got)
     }

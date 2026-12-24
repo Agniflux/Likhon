@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,12 +30,16 @@ import java.time.Duration
 class ViewTest {
     private class Log : InputView.Actions {
         val keys = mutableListOf<Action>()
+        val picked = mutableListOf<String>()
         var slid = 0
         var shiftReleased = 0
         override fun onKey(action: Action) { keys += action }
         override fun onSlide(steps: Int) { slid += steps }
         override fun onShiftReleased() { shiftReleased++ }
-        override fun onPick(row: Int, word: String) = Unit
+        override fun onPick(row: Int, word: String) {
+            assertEquals(listOf("ক", "খ", "গ", "ঘ")[row], word)
+            picked += word
+        }
         override fun onOpenApp() = Unit
         override fun onSettings() = Unit
         override fun onHide() = Unit
@@ -172,6 +177,22 @@ class ViewTest {
         val font = Paint().apply { typeface = RuntimeEnvironment.getApplication().resources.getFont(R.font.likhon_keys) }
         for (layout in listOf("probhat", "jatiya")) for (shift in listOf(false, true)) for (k in Repo.boards.build(BoardState(layout, shift = shift)).rows.flatMap { it.keys })
             for (label in listOf(k.label) + k.choices.map { it.label }) for (c in label) if (Boards.isBangla(c)) assertTrue("$layout $label", font.hasGlyph("$c"))
+    }
+
+    @Test fun `the strip has the chosen word in the middle and picks the right row`() {
+        val v = input(BoardState("phonetic"))
+        for ((selected, order) in listOf(0 to listOf("খ", "ক", "গ", "ঘ"), 2 to listOf("ক", "গ", "খ", "ঘ"))) {
+            v.showRows(listOf("ক", "খ", "গ", "ঘ"), selected)
+            fit(v, v.width)
+            val found = ArrayList<View>()
+            for (w in listOf("ক", "খ", "গ", "ঘ")) v.findViewsWithText(found, w, View.FIND_VIEWS_WITH_TEXT)
+            val shown = found.sortedBy { it.left }
+            assertEquals(order, shown.map { (it as TextView).text.toString() })
+            assertTrue(shown[2].right <= v.width && shown[1].isSelected)
+            shown.forEach { it.performClick() }
+            assertEquals(order, log.picked)
+            log.picked.clear()
+        }
     }
 
     @Test fun `no key shows a dotted circle`() {

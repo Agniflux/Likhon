@@ -39,7 +39,15 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         isHorizontalScrollBarEnabled = false
         isFillViewport = true
     }
-    private val words = LinearLayout(context)
+    private val words = LinearLayout(context).apply {
+        // A thin line between two words.
+        dividerDrawable = GradientDrawable().apply {
+            setColor(context.getColor(R.color.line))
+            setSize((density + 0.5f).toInt(), 0)
+        }
+        showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+        dividerPadding = dp(12)
+    }
     private val idle = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
     private val note = label(13f, R.color.muted).apply { gravity = Gravity.CENTER }
     private var gate: View? = null
@@ -94,7 +102,7 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
     fun fit(board: Board) {
         val screen = resources.configuration.screenHeightDp
         val strip = if (landscapePhone()) 36f else 44f
-        val wanted = if (tablet) 60f else if (board.rows.size > 4) 48f else 54f
+        val wanted = if (tablet) 60f else if (board.rows.size > 4) 49f else 57f
         keyboard.rowHeight = (minOf(wanted, (screen * 0.5f - strip) / board.rows.size).coerceAtLeast(30f)) * density
         keyboard.board = board
     }
@@ -113,24 +121,29 @@ class InputView(context: Context, private val actions: Actions) : FrameLayout(co
         scroll.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
         idle.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
         while (words.childCount < rows.size) words.addView(wordView(), LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, 1f))
+        // Three words at a time, the one Space types in the middle; the rest by sliding the strip.
+        val others = rows.indices.filter { it != selected }
+        val order = if (selected in rows.indices && others.isNotEmpty()) listOf(others[0], selected) + others.drop(1) else rows.indices.toList()
+        val share = (width - column.paddingLeft - column.paddingRight) / minOf(3, maxOf(1, rows.size))
         for (i in 0 until words.childCount) {
             val view = words.getChildAt(i) as TextView
             view.visibility = if (i < rows.size) View.VISIBLE else View.GONE
             if (i >= rows.size) continue
-            view.text = rows[i]
-            view.isSelected = i == selected
-            view.setTextColor(context.getColor(if (i == selected) R.color.accent else R.color.ink))
-            view.typeface = resources.getFont(if (i == selected) R.font.hind_siliguri_semibold else R.font.hind_siliguri)
-            view.background = ripple(if (i == selected) R.color.sel else R.color.keyboard)
-            view.setOnClickListener { actions.onPick(i, rows[i]) }
+            val row = order[i]
+            view.minWidth = share
+            view.text = rows[row]
+            view.isSelected = row == selected
+            view.setTextColor(context.getColor(if (row == selected) R.color.accent else R.color.ink))
+            view.typeface = resources.getFont(if (row == selected) R.font.hind_siliguri_semibold else R.font.hind_siliguri)
+            view.setOnClickListener { actions.onPick(row, rows[row]) }
         }
         scroll.scrollTo(0, 0)
     }
 
     private fun wordView() = label(17f, R.color.ink).apply {
         gravity = Gravity.CENTER
-        minWidth = dp(56)
-        setPadding(dp(14), 0, dp(14), 0)
+        setPadding(dp(10), 0, dp(10), 0)
+        background = ripple(R.color.keyboard)
     }
 
     // ---- Before the agreement ----------------------------------------------------------------------------------------------
