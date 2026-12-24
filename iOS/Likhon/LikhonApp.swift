@@ -138,6 +138,7 @@ struct Home: View {
                             .accessibilityIdentifier("try-field")
                     }
                     Card(title: Text["know.title"], icon: "info") {
+                        fact("languages", "know.english")
                         fact("list-checks", "know.settings")
                         fact("shield-check", "know.private")
                         fact("circle-check", "know.password")

@@ -185,6 +185,20 @@ final class KeyboardTests: XCTestCase {
         app.buttons["strip-settings"].tap(); shot("settings"); app.buttons["settings-done"].tap()
     }
 
+    /// The standard English layout: what is typed is what appears, with a capital letter at the start of a sentence.
+    func testEnglishQwerty() {
+        let v = open("view")
+        key("language").tap()
+        XCTAssert(app.staticTexts["English"].waitForExistence(timeout: 5))
+        for row in ["qwertyuiop", "asdfghjkl", "zxcvbnm"] { for c in row { XCTAssert(key(String(c)).exists, "no \(c)") } }
+        shot("english")
+        type("hello world"); expect(v, "Hello world", "letters as typed, nothing underlined or converted")
+        XCTAssertFalse(suggestion(0).exists, "Bangla suggestions in English")
+        type(". ok "); expect(v, "Hello world. Ok ", "a capital after a full stop")
+        key("language").tap()
+        type("ami "); expect(v, "Hello world. Ok আমি ", "and back to Bangla")
+    }
+
     func test7BackspaceHeld() {
         let v = open("view")
         type("ami tumi ")

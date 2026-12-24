@@ -82,6 +82,11 @@
     "bn": "জেনে রাখুন",
     "status": "needs review"
   },
+  "know.english": {
+    "en": "For English, tap EN on the keyboard: a standard QWERTY layout. Tap বাং to come back to Bangla.",
+    "bn": "ইংরেজি লিখতে কীবোর্ডে EN চাপুন: সাধারণ QWERTY লেআউট আসবে। বাংলায় ফিরতে বাং চাপুন।",
+    "status": "needs review"
+  },
   "know.settings": {
     "en": "Settings for typing are on the keyboard: tap the gear at the top left.",
     "bn": "লেখার সেটিংস কীবোর্ডেই আছে: ওপরে বাঁয়ে গিয়ারে চাপুন।",

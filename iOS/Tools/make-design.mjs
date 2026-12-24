@@ -31,7 +31,7 @@ const KEYS = {
 const ICONS = {
   'arrow-up': 'key', 'chevrons-up': 'key', 'corner-down-left': 'key', 'settings': 'key', 'chevron-down': 'key', 'x': 'key',
   'keyboard': 'accent', 'shield-check': 'accent', 'list-checks': 'accent', 'text-cursor-input': 'accent', 'scroll-text': 'accent',
-  'scale': 'accent', 'info': 'accent', 'circle-check': 'accent',
+  'scale': 'accent', 'info': 'accent', 'circle-check': 'accent', 'languages': 'accent',
 };
 
 const out = new Map();
