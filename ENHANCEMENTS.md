@@ -9,6 +9,9 @@ honest. Nothing here is promised for a date.
 - Typing: a typed English word as one of the suggestion rows (for mixed Bangla and English), `Alt` + `Backspace` to
   delete a whole word, and next-word suggestions on Mac and Linux (Windows has them).
 - A choice of how the suggestion list is laid out (above or below the word, a column or a row).
+- **No dotted circle on layout keys.** Signs such as ে and ো are shown by themselves, without the dotted circle (◌), in every
+  picture of a layout: the on-screen keyboard and layout charts on Windows, and anything like them on Mac and Linux. The
+  phone and tablet keyboards are built that way from the start.
 - A Bangla test corpus for the engine, so the typing rules are checked against real sentences.
 
 ## Windows

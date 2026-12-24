@@ -6,6 +6,7 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.text.TextRunShaper
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -168,8 +169,27 @@ class ViewTest {
     }
 
     @Test fun `the font has every Bangla letter shown`() {
-        val font = Paint().apply { typeface = RuntimeEnvironment.getApplication().resources.getFont(R.font.hind_siliguri) }
+        val font = Paint().apply { typeface = RuntimeEnvironment.getApplication().resources.getFont(R.font.likhon_keys) }
         for (layout in listOf("probhat", "jatiya")) for (shift in listOf(false, true)) for (k in Repo.boards.build(BoardState(layout, shift = shift)).rows.flatMap { it.keys })
             for (label in listOf(k.label) + k.choices.map { it.label }) for (c in label) if (Boards.isBangla(c)) assertTrue("$layout $label", font.hasGlyph("$c"))
+    }
+
+    @Test fun `no key shows a dotted circle`() {
+        val fonts = RuntimeEnvironment.getApplication().resources
+        val paint = Paint().apply { typeface = fonts.getFont(R.font.hind_siliguri) }
+        fun glyphs(t: String) = TextRunShaper.shapeTextRun(t, 0, t.length, 0, t.length, 0f, 0f, false, paint).let { g -> (0 until g.glyphCount()).map(g::getGlyphId) }
+        val circle = glyphs("\u25CC").single()
+        // The ordinary font shows the circle, so this test can see one.
+        assertTrue(circle in glyphs("ে"))
+        paint.typeface = fonts.getFont(R.font.likhon_keys)
+        for (layout in Boards.NAMES.keys) for (tablet in listOf(false, true)) for (shift in listOf(false, true)) {
+            for (k in Repo.boards.build(BoardState(layout, shift = shift, tablet = tablet)).rows.flatMap { it.keys }) {
+                for (t in listOf(k.label, k.hint) + k.choices.map { it.label }) {
+                    if (t.isEmpty()) continue
+                    assertTrue("$layout \"$t\"", circle !in glyphs(t))
+                    assertTrue("$layout \"$t\" is empty", KeyText.width(t, Paint(paint).apply { textSize = 60f }) > 0)
+                }
+            }
+        }
     }
 }

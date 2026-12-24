@@ -28,7 +28,7 @@ class KeyOverlay(context: Context) : View(context) {
     }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        typeface = resources.getFont(R.font.hind_siliguri)
+        typeface = resources.getFont(R.font.likhon_keys)
     }
     private val cGround = context.getColor(R.color.surface)
     private val cInk = context.getColor(R.color.ink)
@@ -51,7 +51,7 @@ class KeyOverlay(context: Context) : View(context) {
 
     fun showChoices(items: List<Choice>, key: RectF, dx: Float, dy: Float): Choices {
         text.textSize = SIZE * density
-        val widest = items.maxOf { text.measureText(it.label) } + 18 * density
+        val widest = items.maxOf { KeyText.width(it.label, text) } + 18 * density
         // All of them fit in one row: a long list gets narrower items.
         val w = maxOf(widest, key.width(), 40 * density).coerceAtMost((width - 8 * density) / items.size)
         val h = 50 * density
@@ -119,10 +119,10 @@ class KeyOverlay(context: Context) : View(context) {
     private fun write(canvas: Canvas, label: String, box: RectF, size: Float, color: Int) {
         text.textSize = size * density
         text.color = color
-        val wide = text.measureText(label)
+        val wide = KeyText.width(label, text)
         if (wide > box.width() - 6 * density) text.textSize *= (box.width() - 6 * density) / wide
         val m = text.fontMetrics
-        canvas.drawText(label, box.centerX(), box.centerY() - (m.ascent + m.descent) / 2, text)
+        KeyText.draw(canvas, label, box.centerX(), box.centerY() - (m.ascent + m.descent) / 2, text)
     }
 
     private companion object {

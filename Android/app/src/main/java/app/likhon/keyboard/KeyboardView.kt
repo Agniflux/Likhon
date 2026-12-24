@@ -79,7 +79,7 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        typeface = resources.getFont(R.font.hind_siliguri)
+        typeface = resources.getFont(R.font.likhon_keys)
     }
     private val cKey = context.getColor(R.color.key)
     private val cSpecial = context.getColor(R.color.line)
@@ -174,16 +174,16 @@ class KeyboardView(context: Context, private val overlay: KeyOverlay, private va
         text.textSize = if (small && label != "⌫") minOf(big * 0.68f, 15 * density) else big
         text.color = ink
         val room = p.box.width() - 2 * density
-        val wide = text.measureText(label)
+        val wide = KeyText.width(label, text)
         if (wide > room) text.textSize *= room / wide
         val hint = p.key.hint
         // Bangla letters hang from their headline: the font's own middle keeps them and Latin letters level.
         val drop = if (hint.isEmpty() || p.key.action == Action.Space) 0f else p.box.height() * 0.09f
-        canvas.drawText(label, p.box.centerX(), middle(p.box.centerY() + drop), text)
+        KeyText.draw(canvas, label, p.box.centerX(), middle(p.box.centerY() + drop), text)
         if (hint.isNotEmpty() && p.box.height() > 28 * density) {
             text.textSize = minOf(p.box.height() * 0.25f, 11 * density)
             text.color = cMuted
-            canvas.drawText(hint, p.box.right - maxOf(text.measureText(hint) / 2 + 2 * density, 6 * density), p.box.top + text.textSize * 1.15f, text)
+            KeyText.draw(canvas, hint, p.box.right - maxOf(KeyText.width(hint, text) / 2 + 2 * density, 6 * density), p.box.top + text.textSize * 1.15f, text)
         }
     }
 

@@ -78,6 +78,40 @@ write(res, 'drawable/ic_quill.xml', vector(48, 1200, quill('@color/accent', 1)))
 // ---- Font --------------------------------------------------------------------------------------------------------
 copy('Source/assets/fonts/HindSiliguri-Regular.ttf', res, 'font/hind_siliguri.ttf');
 copy('Source/assets/fonts/HindSiliguri-SemiBold.ttf', res, 'font/hind_siliguri_semibold.ttf');
+// Keys show a sign such as ে by itself. Text drawing puts a dotted circle (U+25CC) under a lone sign, but only when the
+// font has one: the keys get a copy of the font in which that character is not mapped. Nothing else in it changes.
+function withoutDottedCircle(font) {
+  const CIRCLE = 0x25cc;
+  const tables = font.readUInt16BE(4);
+  let done = 0;
+  for (let i = 0; i < tables; i++) {
+    const entry = 12 + i * 16;
+    if (font.toString('latin1', entry, entry + 4) !== 'cmap') continue;
+    const cmap = font.readUInt32BE(entry + 8);
+    const length = font.readUInt32BE(entry + 12);
+    const offsets = new Set(Array.from({ length: font.readUInt16BE(cmap + 2) }, (_, k) => cmap + font.readUInt32BE(cmap + 4 + k * 8 + 4)));
+    for (const at of offsets) {
+      const format = font.readUInt16BE(at);
+      if (format === 0 || format === 6) continue; // one-byte tables: no such character
+      if (format !== 4) throw new Error(`font: character table format ${format} is not handled`);
+      const segments = font.readUInt16BE(at + 6); // twice the number
+      for (let k = 0; k < segments; k += 2) {
+        const end = font.readUInt16BE(at + 14 + k);
+        const start = font.readUInt16BE(at + 16 + segments + k);
+        if (CIRCLE < start || CIRCLE > end) continue;
+        if (start !== end || font.readUInt16BE(at + 16 + 3 * segments + k) !== 0) throw new Error('font: the dotted circle shares its segment');
+        font.writeUInt16BE((0x10000 - CIRCLE) & 0xffff, at + 16 + 2 * segments + k); // it now means "no such glyph"
+        done++;
+      }
+    }
+    let sum = 0;
+    for (let o = cmap; o < cmap + length; o += 4) sum = (sum + (Buffer.concat([font.subarray(o, Math.min(o + 4, cmap + length)), Buffer.alloc(4)]).readUInt32BE(0))) >>> 0;
+    font.writeUInt32BE(sum, entry + 4);
+  }
+  if (!done) throw new Error('font: no dotted circle found');
+  return font;
+}
+fs.writeFileSync(path.join(res, 'font/likhon_keys.ttf'), withoutDottedCircle(fs.readFileSync(path.join(repo, 'Source/assets/fonts/HindSiliguri-Regular.ttf'))));
 
 // ---- Layouts and the dictionary ----------------------------------------------------------------------------------
 for (const l of ['probhat', 'jatiya']) copy(`Source/assets/layouts/avro/${l}.json`, assets, `layouts/${l}.json`);
