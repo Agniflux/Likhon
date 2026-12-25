@@ -101,8 +101,8 @@ This is a list to check, not legal advice.
 ## Tested and not tested
 
 **One real device so far:** on 2026-12-24 the owner installed it on an iPhone 15 Pro (iOS 27.4 beta) with Sideloadly and
-reported that it works. Which apps and functions were tried is not recorded yet. Everything else below ran in Apple's
-simulators or on Linux.
+reported that it works and that typing works in other apps (which ones is not recorded). Everything else below ran in
+Apple's simulators or on Linux.
 
 Tested by `run-core-tests.sh` (Linux): every key of every layout, and the typing rules against the real engine and
 dictionary, on a stand-in for a text field.
@@ -123,11 +123,11 @@ no permissions, no network calls in the keyboard, no UniJoy.
 
 Not tested:
 
-- on real devices: any iPad, any other iPhone, and in detail: speed, heat, memory limits, other apps;
+- on real devices: any iPad, any other iPhone, and in detail: speed, heat, memory limits, long use;
 - iOS 16, 17 and versions other than those above; iPhones with a home button, small and very large screens;
 - a device with a home button: its number pad is the one tested on the iPad;
 - the small floating keyboard and Split View on an iPad: the simulator could not be made to float the keyboard;
-- other apps, such as messengers, browsers other than Apple's web view, and office apps;
+- other apps one by one, such as messengers, browsers and office apps, beyond the owner's first try;
 - typing with "Underline the word being typed" switched on, since it stopped being the default;
 - VoiceOver used by a person, and larger text sizes;
 - TestFlight, App Store upload and review.
